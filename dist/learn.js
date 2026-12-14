@@ -34,39 +34,31 @@ export const termsEn=[
  ['sleep() and wakeup()', 'When r equals w and no bytes have been read, the process sleeps on &t->r and releases the lock. Once input is committed, wakeup() makes the sleeping reader RUNNABLE. The scheduler chooses when it runs again. The reader then rechecks the condition and copies available data.'],
  ['Foreground Process Group · fgpgid', 'consoleread() checks the reader’s pgid. When fgpgid is set and the groups differ, the usual path sends SIGTTIN to the reading group and checks for a stop. A partial read returns its byte count. If the process ignores SIGTTIN and has read nothing, the call returns -1.']
 ]
-export const languages=lang=>`<div class="languages" role="group" aria-label="Ngôn ngữ nội dung / Content language">${['en','vi'].map(l=>`<button data-lang="${l}" aria-pressed="${l===lang}" title="${l==='en'?'English':'Tiếng Việt'}">${l.toUpperCase()}</button>`).join('')}</div>`
 const fold=x=>x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replaceAll('đ','d')
 const keywords=terms.map(([title,body,path],i)=>fold([title,body,path,...termsEn[i]].join(' ')))
-export function renderGlossary(el,lang,registerIndex){
- const en=lang==='en', search=en?'Search terms':'Tìm thuật ngữ'
- const query=el.querySelector('input')?.value||''
+export function renderGlossary(el,registerIndex){
  const others=el.querySelector('#otherTerms')
- const expanded=Array.from(others.querySelectorAll('details'),d=>d.open)
- el.lang=lang
- el.querySelector('.heading').innerHTML=`<h1>${en?'Glossary':'Thuật ngữ'}</h1>${languages(lang)}<input type="search" id="search" placeholder="${search}…" aria-label="${search}">`
- const entries=en?termsEn:terms
- const diagrams=termDiagrams(lang)
- const selected=new Map([...el.querySelectorAll('[data-diagram]')].map(fig=>[fig.dataset.diagram,Number(fig.dataset.stage)]))
+ el.lang='vi'
+ el.querySelector('.heading').innerHTML=`<h1>Thuật ngữ</h1><input type="search" id="search" placeholder="Tìm thuật ngữ…" aria-label="Tìm thuật ngữ">`
+ const diagrams=termDiagrams('vi')
  function content(i,definition){
   const [,,path,id]=terms[i]
   const diagram=diagrams[id]
-  return diagramFigure(id,diagram,selected.get(id))+
-    `<p>${definition}</p><div class="term-links">${git(path)}<a href="#so-do/${diagram.target}">${icon('tree',16)}${en?'Open block diagram':'Xem sơ đồ khối'}</a></div>`
+  return diagramFigure(id,diagram)+
+    `<p>${definition}</p><div class="term-links">${git(path)}<a href="#so-do/${diagram.target}">${icon('tree',16)}Xem sơ đồ khối</a></div>`
  }
- const [title,body]=entries[0]
- // Keep the live explorer mounted while switching glossary languages.
+ const [title,body]=terms[0]
  const panel=el.querySelector('#registerPanel')
  panel.querySelector('summary').innerHTML=`<span>${title}</span><small>UART · PLIC · CSR · GPR</small>${icon('down')}`
  panel.querySelector('#registerIntro').innerHTML=content(0,body)
- others.innerHTML=entries.slice(1).map(([heading,definition],i)=>
-  `<details class="box" ${expanded[i]?'open':''}><summary>${heading}${icon('down')}</summary>${content(i+1,definition)}</details>`
+ others.innerHTML=terms.slice(1).map(([heading,definition],i)=>
+  `<details class="box"><summary>${heading}${icon('down')}</summary>${content(i+1,definition)}</details>`
  ).join('')
  bindDiagrams(el,diagrams)
  const empty=el.querySelector('#empty')
- empty.textContent=en?'No matching terms.':'Không có thuật ngữ phù hợp.'
+ empty.textContent='Không có thuật ngữ phù hợp.'
  const input=el.querySelector('input'), list=[panel,...others.querySelectorAll('details')]
  const registerWords=fold([...registerIndex.keys()].join(' ')+' UART PLIC CSR GPR Thanh ghi')
- input.value=query
  input.oninput=()=>{
   const q=fold(input.value.trim())
   list.forEach((d,i)=>{d.hidden=!keywords[i].includes(q)&&!(i===0&&registerWords.includes(q))})

@@ -1,7 +1,4 @@
 .header-actions{display:flex;align-items:center;gap:10px}
-#theme{height:37px;width:37px;background:#171a24;border:1px solid #303443;color:#d8ddeb;border-radius:9px}
-#theme:hover{background:#24283a}
-[data-theme=light] #theme>:last-child,[data-theme=dark] #theme>:first-child{display:none}
 @media(min-width:1021px) and (max-width:1230px){
  #repo span{display:none}
  #repo{padding:0;width:37px}
@@ -9,10 +6,8 @@
 @media(min-width:636px) and (max-width:1020px){
  .top{gap:8px}
  .header-actions{gap:6px}
- #theme{height:34px;width:35px}
 }
 @media(max-width:635px){
- #theme{height:32px;width:32px}
  .header-actions{gap:7px}
 }
 @media(max-width:350px){
@@ -33,10 +28,10 @@
  :focus-visible{outline-color:var(--purple)}
  button:disabled{opacity:.5}
  nav button:hover,.tabbar button:hover,.tabbar a:hover{color:var(--ac)}
- #theme,#repo,select,.controls button,.speed select,.reggroupbar button,#search{
+ #repo,select,.controls button,.speed select,.reggroupbar button,#search{
   color:var(--text);border-color:var(--border);background:var(--surface)
  }
- #theme:hover,#repo:hover,select:hover,.controls button:hover:not(:disabled),.keys button:hover,
+ #repo:hover,select:hover,.controls button:hover:not(:disabled),.keys button:hover,
  .reggroupbar button:hover,.bare:hover{background:var(--hover);border-color:#aab6d2;color:var(--ink)}
  .select .icon,.keys-label,.bare,.foot,.foot button,.legend,.pointers,#capacity,#readout,
  .fact,.code-caption,.history,.popover p{color:var(--dim)}
@@ -109,11 +104,11 @@
  #blocks .sky{--tone:#006887;--rgb:0,130,167}
  #blocks .green{--tone:#087052;--rgb:0,137,95}
  #blocks .gold{--tone:#88500b;--rgb:188,121,21}
- .viewtabs,.languages{background:var(--surface);border-color:var(--line)}
- .viewtabs button,.languages button,.gtitle>span,.direct small,.unit small,.buildrow,
+ .viewtabs{background:var(--surface);border-color:var(--line)}
+ .viewtabs button,.gtitle>span,.direct small,.unit small,.buildrow,
  .stepsmenu small,.persistence,.stepcircle{color:var(--dim)}
- .viewtabs button:hover,.stepsmenu button:hover,.languages button:hover{color:var(--ink);background:var(--hover)}
- .viewtabs button[aria-pressed=true],.languages button[aria-pressed=true],.stepsmenu button[aria-pressed=true]{
+ .viewtabs button:hover,.stepsmenu button:hover{color:var(--ink);background:var(--hover)}
+ .viewtabs button[aria-pressed=true],.stepsmenu button[aria-pressed=true]{
   background:#eae4ff;color:#4c29a3;box-shadow:inset 0 0 0 1px #c8bbf2
  }
  .cluster{background:linear-gradient(rgba(var(--rgb),.06),rgba(var(--rgb),.025)),white}
@@ -136,4 +131,41 @@
  .completion progress,.completion progress::-webkit-progress-bar{background:var(--hover)}
  .completion progress::-webkit-progress-value{background:var(--purple)}
  .checkpoint p.finished{color:var(--green)}
+}
+
+/* Light / Dark. The highlighted half shows the active theme. */
+#theme{
+  display:grid;grid-template-columns:1fr 1fr;place-items:center;
+  position:relative;isolation:isolate;gap:0;padding:3px;flex:none;
+  width:74px;height:38px;border:1px solid var(--border,var(--line));border-radius:999px;
+  background:var(--surface);color:var(--dim)
+}
+#theme::before{
+  content:"";position:absolute;z-index:-1;left:3px;top:3px;
+  width:calc(50% - 3px);height:calc(100% - 6px);border-radius:999px;
+  background:var(--panel);box-shadow:0 1px 4px #13234726;
+  transition:transform .18s ease
+}
+#theme:hover{border-color:var(--ac)}
+#theme[aria-checked=true]::before{transform:translateX(100%);background:#453574}
+#theme[aria-checked=false] svg:first-child{color:var(--ac)}
+#theme[aria-checked=true] svg:last-child{color:#efeaff}
+@media(max-width:815px),(pointer:coarse){
+  .heading #theme{width:76px;height:42px}
+  #blocks .viewtabs{order:1;width:100%}
+  #terms .heading h1,#road .studyhead h1{margin-right:auto}
+  #terms #search{order:1;width:100%}
+}
+@media(max-width:815px),(pointer:coarse) and (max-width:860px){
+  #sim .heading{display:grid;grid-template-columns:auto 1fr;align-items:center}
+  #sim .heading h1{grid-column:1/-1;grid-row:1;padding-right:84px;font-size:clamp(17px,5.26vw,24px)}
+  #sim #theme{grid-column:2;grid-row:1;justify-self:end}
+  #sim .mode{justify-self:end}
+}
+@media(max-width:390px){
+  #road .download{font-size:0;gap:0;padding:0;width:38px;height:38px}
+}
+@media(max-width:350px){
+  .heading #theme{width:68px;height:38px}
+  #sim .heading h1{padding-right:74px}
 }

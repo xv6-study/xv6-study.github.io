@@ -95,7 +95,7 @@ function syllabus(s,i){
     <button data-lesson="${n}" aria-current="${n===i?'step':'false'}"><i></i><span>${title}</span></button>`).join('')}</div>`:''}`).join('')
 }
 
-export function initCourse(reference,highlight){
+export function initCourse(reference,highlight,placeTheme){
  const host=document.getElementById('road')
  const progress=courseProgress(),checks=progress.checks
  let [s,i]=progress.active
@@ -134,7 +134,7 @@ export function initCourse(reference,highlight){
   const final=last&&s===stages.length-1
   const next=final?'Về đầu lộ trình':last?'Giai đoạn '+(s+2):'Bài tiếp'
   host.innerHTML=`<div class="heading studyhead"><h1>Lộ trình học TTY</h1>
-   <a class="download" download="Lo-trinh-TTY.md">${icon('download',16)}Tải .md</a></div>
+   <a class="download" aria-label="Tải Lộ trình dạng Markdown" download="Lo-trinh-TTY.md">${icon('download',16)}Tải .md</a></div>
    <div class="coursegrid">
    <aside class="box checklist" aria-label="Mục lục">
     <div class="completion"><h2>Tiến độ học</h2><b aria-live="polite"></b><progress max="${total}" aria-label="Số bài hoàn thành"></progress></div>
@@ -156,6 +156,7 @@ export function initCourse(reference,highlight){
     </details>`:''}
    </article></div>
    <dialog class="courseDialog" aria-labelledby="termTitle"></dialog>`
+  placeTheme()
   const id=item.diagram||(s===4&&!item.samples.length?guides[i].diagram:null)
   if(id)bindDiagrams(get('.lessonBody'),{['course-'+id]:diagramSet[id]})
   if(s===3){

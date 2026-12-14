@@ -5,10 +5,6 @@
 #blocks .sky{--tone:#69daf6;--rgb:81,202,244}
 #blocks .gold{--tone:#ecc484;--rgb:232,180,104}
 #blocks{--wire:#899bc0}
-.languages{display:flex;align-items:center;border:1px solid #383d55;background:#0f121c;border-radius:8px;padding:3px;gap:2px;margin-left:auto}
-.languages button{color:#a5afc7;font-size:12px;font-weight:640;border-radius:5px;line-height:26px;width:36px}
-.languages button:hover{color:white}
-.languages button[aria-pressed=true]{background:#392f5b;color:#e0d6ff}
 #terms .heading{flex-wrap:wrap}
 @media(max-width:600px){#search{width:100%}}
 @media(min-width:1021px) and (max-width:1110px){#repo span{display:none}}

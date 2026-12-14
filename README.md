@@ -12,7 +12,7 @@ Mở từ biểu tượng mới khi còn mạng để thiết bị lưu nội du
 
 ## Giao diện trên điện thoại và tablet
 
-Ứng dụng cài từ biểu tượng TTY Lab vẫn giữ thanh trạng thái của máy, nên giờ và pin luôn hiện. Nội dung cuộn tràn tới mép màn hình. Chỉ có một dải mờ mỏng ở mép trên để chữ nhạt dần khi cuộn qua. Bốn tab nằm trên thanh nổi ở cạnh dưới, và đây là thanh điều khiển duy nhất. Giao diện sáng tối giữ theo lựa chọn đã lưu.
+Ứng dụng cài từ biểu tượng TTY Lab vẫn giữ thanh trạng thái của máy, nên giờ và pin luôn hiện. Nội dung cuộn tràn tới mép màn hình. Chỉ có một dải mờ mỏng ở mép trên để chữ nhạt dần khi cuộn qua. Bốn tab nằm trên thanh nổi ở cạnh dưới, và đây là thanh điều khiển duy nhất. Công tắc mặt trời và mặt trăng nằm cạnh tiêu đề mỗi tab, cuộn theo nội dung. Trên máy tính, công tắc nằm trong thanh công cụ. Lựa chọn Light hoặc Dark được lưu trên trình duyệt này và đồng bộ giữa các tab.
 
 ## Toàn màn hình trên máy tính
 
@@ -40,7 +40,7 @@ python3 -m http.server 8080 --bind 127.0.0.1 --directory dist
 
 Mở [TTY Lab](http://127.0.0.1:8080/). Trong **Thuật ngữ**, mở **Registers** để tra cứu. Mục **MMIO** có sơ đồ riêng cho hai thao tác load và store. Nếu nhập tên chính xác như `scause` trước khi mở, bảng sẽ chọn sẵn thanh ghi đó. Các liên kết dạng [#thanh-ghi/csr/scause](http://127.0.0.1:8080/#thanh-ghi/csr/scause) cũng mở thẳng bảng.
 
-Giao diện mặc định dùng tiếng Việt và giữ tên kỹ thuật bằng tiếng Anh, chẳng hạn `Input Buffer`, `UART Driver` và `System Call`. Nút VI/EN đổi ngôn ngữ nội dung trong Sơ đồ khối và Thuật ngữ. Trình duyệt lưu lựa chọn này.
+Giao diện dùng tiếng Việt và giữ tên kỹ thuật bằng tiếng Anh, chẳng hạn `Input Buffer`, `UART Driver` và `System Call`. Bạn vẫn có thể tìm thuật ngữ bằng tên tiếng Anh hoặc từ khóa tiếng Việt không dấu.
 
 Sơ đồ hiện cả hai chiều trên một màn hình: lưới Input từ Keyboard tới `read()` ở trên, dải Output ở dưới gồm hai làn Application và Kernel Echo cùng đổ vào UART TX rồi tới Terminal. Trên điện thoại, trang tự cuộn tới phần đang chạy. Keyboard mang màu Host vì phím được gõ trên máy thật, ngoài máy ảo. Mũi tên nét đứt biểu diễn tín hiệu ngắt IRQ, không phải byte dữ liệu. Trong Input Buffer, số phía trên mỗi ô là chỉ số vật lý, các nhãn bên dưới cho biết vị trí của `r`, `w` và `e`. Mở rộng để xem đủ 128 ô.
 

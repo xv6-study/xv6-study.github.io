@@ -3,11 +3,10 @@ import {functions as ttyFunctions} from './tty-functions.js'
 import {registerLab,registerTargets,registerIndex} from './registers.js'
 import {icon} from './icons.js'
 import {esc} from './steps.js'
-import {base,renderGlossary,languages} from './learn.js'
+import {base,renderGlossary} from './learn.js'
 import {revision,sources} from './sources.js'
 import {extra} from './blocks-source.js'
 import {blocks} from './blocks-data.js'
-import {english} from './english.js'
 import {views,diagrams} from './maps.js'
 import {initCourse} from './course.js'
 import {guides} from './course-data.js'
@@ -19,25 +18,23 @@ const short=revision.slice(0,7)
 const blockLink=(ref,label)=>`<a href="#so-do/${ref}">${icon('tree',16)}${label||blocks[ref.split('/')[1]].title}</a>`
 const simulation=(n,label="Mô phỏng bước")=>`<a href="#mo-phong/${n}">${icon('pulse',16)}${label} ${n}</a>`
 let selectedView='ma-nguon',selected={}
-let lang='vi',kernelPath='',selectedEvent=0
-const t=(en,vi)=>lang==='en'?en:vi
-const viewLabel=v=>t(({'ma-nguon':'Source Code','kien-truc':'Architecture',kernel:'Kernel Architecture','tty-functions':'TTY Functions'})[v]||views[v][0],views[v][0])
-const mapTitles={'ma-nguon':'Source tree','kien-truc':'System architecture',kernel:'Kernel and hardware',tty:'Inside console.c','tty-functions':'TTY functional groups','user-space':'User space in xv6'}
+let kernelPath='',selectedEvent=0
+const viewLabel=v=>views[v][0]
 function setup(){
- $('blocks').lang=lang
- renderGlossary($('terms'),lang,registerIndex)
+ $('blocks').lang='vi'
+ renderGlossary($('terms'),registerIndex)
  $('blocks').innerHTML=`
- <div class="heading studyhead"><h1>${t('Block Diagrams','Sơ đồ khối')}</h1>
+ <div class="heading studyhead"><h1>Sơ đồ khối</h1>
  <div class="viewtabs">${tabs.map(v=>`<button data-view="${v}">${icon(views[v][1],17)}${viewLabel(v)}</button>`).join('')}</div></div>
  <div class="studygrid">
   <section class="box blueprints">
-   <div class="bluehead">${icon('tree',19)}<h2 id="mapname"></h2>${languages(lang)}</div>
+   <div class="bluehead">${icon('tree',19)}<h2 id="mapname"></h2></div>
    <div id="mapcontent"></div>
   </section>
-  <aside class="box explanation" id="unitinfo" aria-label="${t('Block details','Chi tiết khối')}"></aside>
+  <aside class="box explanation" id="unitinfo" aria-label="Chi tiết khối"></aside>
  </div>
- <div class="foot"><span>${icon('github',16)}hedieuhanh-hust · ${short}</span><span>${t('Select a block to see its role and source code.','Chọn một khối để xem giải thích và mã nguồn.')}</span></div>
- <dialog id="unitdialog" aria-label="${t('Block details','Chi tiết khối')}"><div class="dialog-heading"><h2>${t('Block details','Chi tiết khối')}</h2><button class="bare" aria-label="${t('Close details','Đóng chi tiết')}">${icon('x')}</button></div><div id="compactinfo" class="explanation"></div></dialog>`
+ <div class="foot"><span>${icon('github',16)}hedieuhanh-hust · ${short}</span><span>Chọn một khối để xem giải thích và mã nguồn.</span></div>
+ <dialog id="unitdialog" aria-label="Chi tiết khối"><div class="dialog-heading"><h2>Chi tiết khối</h2><button class="bare" aria-label="Đóng chi tiết">${icon('x')}</button></div><div id="compactinfo" class="explanation"></div></dialog>`
  $('unitdialog').querySelector('button').onclick=()=>$('unitdialog').close()
  $('unitdialog').onclick=e=>{if(e.target===$('unitdialog'))$('unitdialog').close()}
 }
@@ -53,34 +50,27 @@ function reference(card,id,index,highlight){
  src.innerHTML=excerpt(ref).map((line,i)=>`<span><em>${a+i}</em>${highlight(line)}</span>`).join('')
  src.scrollTop=0
 }
-const ttyLabels=[
- ['Cấu trúc struct tty','TTY state'],
- ['Xử lý phím điều khiển','Control keys'],
- ['Flags và ioctl','Flags and ioctl'],
- ['Khởi tạo Console','Console initialization']
-]
+const ttyLabels=['Cấu trúc struct tty','Xử lý phím điều khiển','Flags và ioctl','Khởi tạo Console']
 function referenceLabel(id,i){
- if(id==='tty')return ttyLabels[i][lang==='vi'?0:1]+' · '
+ if(id==='tty')return ttyLabels[i]+' · '
  const label=guides.flatMap(g=>g.code).find(([unit,index])=>unit===id&&index===i)?.[2]
- return label&&lang==='vi'?label+' · ':''
+ return label?label+' · ':''
 }
 function explain(card,id,highlight,index=0){
- const {refs,related}=blocks[id]
- const {title:vi,description:desc,example:ex}=blocks[id]
- const [title,description,example]=t(english[id],[vi,desc,ex])
- const also=typeof related==='number'?simulation(related,t('Simulation step','Mô phỏng bước')):related&&related!==selectedView?blockLink(related,viewLabel(related)):''
+ const {refs,related,title,description,example}=blocks[id]
+ const also=typeof related==='number'?simulation(related):related&&related!==selectedView?blockLink(related,viewLabel(related)):''
  const peer=ttyFunctions[id]?.peer
- const crossLink=peer?blockLink('tty/'+peer,t('See in console.c','Xem trong console.c')):
+ const crossLink=peer?blockLink('tty/'+peer,'Xem trong console.c'):
   id==='kTTY'?blockLink('tty-functions',viewLabel('tty-functions'))+blockLink('tty','console.c'):
   selectedView==='tty'?blockLink('tty-functions',viewLabel('tty-functions'))+blockLink('kernel/kTTY',viewLabel('kernel')):
   selectedView==='kien-truc'&&['drivers','syscall','memory','process','files','tty'].includes(id)?blockLink('kernel',viewLabel('kernel')):''
  card.innerHTML=`<div class="meta">${icon('detail',16)}${viewLabel(selectedView)}</div>
  <h2>${title}</h2><p>${description}</p><p class="subnote">${example}</p>
- <div class="source-head"><label class="select"><select aria-label="${t('Source lines','Dòng mã đối chiếu')}">${refs.map(([p,a,b],i)=>`<option value="${i}">${referenceLabel(id,i)}${p} · L${a}${a!==b?'–'+b:''}</option>`).join('')}</select>${icon('down')}</label>
- <a class="githubline" target="_blank" rel="noreferrer" aria-label="${t('View source on GitHub','Mở đoạn mã trên GitHub')}" title="${t('Open on GitHub','Mở trên GitHub')}">${icon('github',21)}</a></div>
+ <div class="source-head"><label class="select"><select aria-label="Dòng mã đối chiếu">${refs.map(([p,a,b],i)=>`<option value="${i}">${referenceLabel(id,i)}${p} · L${a}${a!==b?'–'+b:''}</option>`).join('')}</select>${icon('down')}</label>
+ <a class="githubline" target="_blank" rel="noreferrer" aria-label="Mở đoạn mã trên GitHub" title="Mở trên GitHub">${icon('github',21)}</a></div>
  <pre tabindex="0"></pre>${also||crossLink?'<div class="quick">'+crossLink+also+'</div>':''}`
  const step=({uart:2,plic:3,cpu:4,driver:5,echo:6,syscall:1,reader:8,interrupt:4})[id]
- if(step)card.insertAdjacentHTML('beforeend','<div class="quick"><a href="#thanh-ghi/'+registerTargets[step-1]+'">'+icon('chip',16)+t('Explore registers','Xem Registers')+'</a></div>')
+ if(step)card.insertAdjacentHTML('beforeend','<div class="quick"><a href="#thanh-ghi/'+registerTargets[step-1]+'">'+icon('chip',16)+'Xem Registers'+'</a></div>')
  card.querySelector('select').selectedIndex=index
  reference(card,id,index,highlight)
  card.querySelector('select').onchange=e=>reference(card,id,+e.target.value,highlight)
@@ -99,8 +89,8 @@ function showFields(id,units,chosen){
  const fields=fieldAccess[id]
  const legend=$('mapcontent').querySelector('.cLegend')
  const name=id==='switch'?'switchtty()':chosen.querySelector('strong').textContent
- legend.textContent=fields?name+' · '+t('R = read, W = write (depending on branch)','R = đọc, W = ghi (tùy nhánh)'):
-  t('Select a function to see which fields it reads and writes.','Chọn hàm để xem những trường dữ liệu hàm đó đọc và ghi.')
+ legend.textContent=fields?name+' · R = đọc, W = ghi (tùy nhánh)':
+  'Chọn hàm để xem những trường dữ liệu hàm đó đọc và ghi.'
  for(const element of units){
   const access=fields?.[element.dataset.unit]
   element.querySelector('.cAccess')?.remove()
@@ -131,9 +121,9 @@ function showUnit(id,highlight,inspect,button){
 }
 function map(view,target,highlight){
  selectedView=view
- $('mapname').textContent=t(mapTitles[view],names[view])
+ $('mapname').textContent=names[view]
  $('blocks').querySelectorAll('[data-view]').forEach(e=>e.setAttribute('aria-pressed',e.dataset.view===view))
- $('mapcontent').innerHTML=diagrams(lang,kernelPath)[view]
+ $('mapcontent').innerHTML=diagrams('vi',kernelPath)[view]
  if(view==='kernel'){
   const switchPath=value=>{
    kernelPath=value;selectedEvent=0
@@ -152,9 +142,20 @@ function map(view,target,highlight){
  showUnit(valid?target:(selected[view]||views[view][2]),highlight,!!valid)
 }
 export function initStudy({navigate,jump,highlight,getSample,tryDemo,loadExample}){
- const course=initCourse(reference,highlight)
+ // A single switch follows the active heading when the desktop toolbar is hidden.
+ const theme=$('theme')
+ const mobile=matchMedia('(max-width:815px), (pointer:coarse)')
+ function placeTheme(){
+  if(mobile.matches){
+   const heading=document.querySelector('main > section:not([hidden]) .heading')
+   if(heading&&theme.parentElement!==heading)heading.append(theme)
+  }else if(theme.parentElement!==$('repo').parentElement){
+   $('repo').before(theme)
+  }
+ }
+ mobile.addEventListener('change',placeTheme)
+ const course=initCourse(reference,highlight,placeTheme)
  const showRegisters=registerLab(getSample,highlight)
- try{if(localStorage.getItem('hust.tty.language')==='en')lang='en'}catch{}
  setup()
  const panel=$('registerPanel')
  panel.ontoggle=()=>{
@@ -170,20 +171,6 @@ export function initStudy({navigate,jump,highlight,getSample,tryDemo,loadExample
   if(group||!$('registers').hasChildNodes())showRegisters(group,name)
   history.replaceState(null,'','#thanh-ghi/'+$('registers').dataset.target)
  }
- function changeLanguage(e){
-  const btn=e.target.closest('[data-lang]')
-  if(!btn||lang===btn.dataset.lang)return
-  const panel=e.currentTarget
-  const ref=$('unitinfo').querySelector('select')?.selectedIndex||0
-  lang=btn.dataset.lang
-  try{localStorage.setItem('hust.tty.language',lang)}catch{}
-  setup()
-  map(selectedView,null,highlight)
-  const select=$('unitinfo').querySelector('select')
-  if(ref){select.selectedIndex=ref;select.onchange({target:select})}
-  panel.querySelector('[data-lang="'+lang+'"]').focus({preventScroll:true})
- }
- for(const id of ['blocks','terms'])$(id).addEventListener('click',changeLanguage)
  const apply=()=>{
   if($('unitdialog').open)$('unitdialog').close()
   const [prefix,v,focus,pathName,eventNumber,returnIndex]=location.hash.slice(1).split('/')
@@ -213,6 +200,7 @@ export function initStudy({navigate,jump,highlight,getSample,tryDemo,loadExample
    map(tabs.includes(v)?v:selectedView,focus,highlight)
   }
   if(page==='road')course.open(v,focus)
+  else placeTheme()
   if(page==='sim'){
    const sample=v==='bai'&&/^[0-7]$/.test(focus)&&/^\d$/.test(pathName)?guides[focus].samples[pathName]:null
    const back=eventNumber==='kien-truc'&&/^[1-3]$/.test(returnIndex)?'#lo-trinh/kien-truc/'+returnIndex:null

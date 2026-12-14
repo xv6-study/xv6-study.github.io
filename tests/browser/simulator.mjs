@@ -106,7 +106,7 @@ test('glossary opens registers on demand and searches their names', async t => {
   await page.waitForSelector('#regInspector h2')
   assert.equal(await page.textContent('#regInspector h2'), 'sepc')
   await page.selectOption('#regMode','raw')
-  await page.click('#terms [data-lang="en"]')
+  await page.click('#theme')
   assert.equal(await page.inputValue('#regMode'), 'raw')
   assert.equal(await page.textContent('#regInspector h2'), 'sepc')
   assert.equal(await page.inputValue('#search'), 'SEPC')
@@ -200,15 +200,18 @@ test('Vietnamese UI keeps technical names and bilingual glossary search', async 
   }
   await page.fill('#search','thanh ghi')
   assert.ok(await page.isVisible('#registerPanel'))
-  await page.click('#terms [data-lang="en"]')
+  await page.evaluate(()=>localStorage.setItem('hust.tty.language','en'))
   await page.reload()
-  assert.equal(await page.getAttribute('#terms','lang'), 'en')
+  await page.waitForSelector('#search')
+  assert.equal(await page.locator('[data-lang],.languages').count(),0)
+  assert.equal(await page.getAttribute('#terms','lang'), 'vi')
+  assert.equal(await page.textContent('#terms h1'),'Thuật ngữ')
   assert.deepEqual(await nav(), labels)
-  await page.click('#terms [data-lang="vi"]')
   assert.equal(await page.getAttribute('#blocks','lang'), 'vi')
+  assert.equal(await page.textContent('#blocks h1'),'Sơ đồ khối')
 })
 
-test('glossary diagram controls update independently and preserve language and simulator state', async t => {
+test('glossary diagram controls update independently and preserve state when the theme changes', async t => {
   const page = await openLab(t)
   await page.keyboard.press('x')
   await finish(page)
@@ -227,7 +230,7 @@ test('glossary diagram controls update independently and preserve language and s
   await expand('irq')
   await choose('irq',1)
   assert.match(await figure('irq').textContent(),/uartgetc/)
-  await page.click('#terms [data-lang="en"]')
+  await page.click('#theme')
   assert.equal(await ring.getAttribute('data-stage'),'1')
   assert.equal(await figure('irq').getAttribute('data-stage'),'1')
   await choose('buffer',2)
@@ -240,11 +243,12 @@ test('glossary diagram controls update independently and preserve language and s
   assert.equal(await page.textContent('#screen'),'x')
 })
 
-test('all glossary examples fit narrow screens in both languages', async t => {
+test('all glossary examples fit narrow screens in both themes', async t => {
   const page = await openLab(t, '#thuat-ngu')
   await page.setViewportSize({width:320,height:680})
-  for(const language of ['vi','en']){
-    await page.click('#terms [data-lang="'+language+'"]')
+  for(const theme of ['light','dark']){
+    if(theme==='dark')await page.click('#theme')
+    assert.equal(await page.getAttribute('html','data-theme'),theme)
     const issues=await page.evaluate(()=>{
       const issues=[]
       for(const f of document.querySelectorAll('.term-diagram')){
@@ -294,10 +298,11 @@ test('step, arrow and speed use one pausable clock', async t => {
   assert.equal(await page.locator('.node.on .packet').evaluate(el=>el.getAnimations().length),0)
 })
 
-test('register lookup and MMIO are independent in both languages', async t => {
+test('register lookup and MMIO are independent in both themes', async t => {
   const page=await openLab(t,'#thuat-ngu')
-  for(const lang of ['vi','en']){
-    await page.click('#terms [data-lang="'+lang+'"]')
+  for(const theme of ['light','dark']){
+    if(theme==='dark')await page.click('#theme')
+    assert.equal(await page.getAttribute('html','data-theme'),theme)
     await page.fill('#search','mmio')
     assert.equal(await page.isVisible('#registerPanel'),false)
     const mmio=page.locator('details:has([data-diagram="mmio"])')
