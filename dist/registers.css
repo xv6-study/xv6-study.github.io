@@ -14,7 +14,7 @@
 #registers .heading{flex-wrap:wrap;margin:16px 0}
 #registers .heading h2{font-size:20px}
 #regGit{display:flex}
-.regcontrols,.reggroups button,.reggroupbar,.regname,.regmeta,.regfoot,.regnote{display:flex;align-items:center}
+.regcontrols,.reggroups button,.reggroupbar,.regname,.regmeta,.regnote{display:flex;align-items:center}
 .regcontrols{gap:10px;color:#acb7d0;font-size:14px}
 .regcontrols select{min-width:110px}
 .regcontrols code{color:var(--cyan);font-size:16px;margin-right:8px}
@@ -30,14 +30,13 @@
 .reggroupbar button{width:38px;height:34px;border:1px solid #383c53;background:#1b1f30;border-radius:7px}
 .regpanel h2{font-weight:630;font-size:23px;letter-spacing:-.035em}
 .regpanel p{font-size:16px;line-height:1.55;margin:8px 0 0;color:#bbc6da}
-#regList{display:grid;gap:7px;margin:18px 0 14px}
+#regList{display:grid;gap:7px;margin-top:18px}
 #regList button{font:15px var(--mono);min-height:48px;padding:10px 13px;text-align:left;justify-content:space-between;gap:8px;border:1px solid #2d354a;border-radius:8px;background:#171c2b;overflow-wrap:anywhere}
 #regList code{font-size:14px;color:#afbdd5;text-align:right;white-space:normal}
 #regList button[aria-pressed=true]{border-color:#58cbe0;background:#122a37;color:#a2f2ff}
 #regList button[aria-pressed=true] code,.regname code{color:var(--cyan)}
 #regList button:hover,.reggroupbar button:hover,.reggroups button:hover{border-color:#989fbc}
-.regfoot,.regnote{color:#a4afc6;font-size:14px;gap:9px}
-.regfoot{align-items:flex-start}.regfoot svg{margin-top:2px}
+.regnote{color:#a4afc6;font-size:14px;gap:9px}
 .regname,.regmeta,.regnote{justify-content:space-between;flex-wrap:wrap;gap:6px 12px}
 .regname h2{font-family:var(--mono)}
 .regname code{font-size:21px;font-weight:600}
@@ -62,7 +61,6 @@
  .regpanel{padding:16px}
  #regList{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0 0}
  #regList button{flex:1 0 auto;max-width:100%;min-height:40px;font-size:14px;justify-content:center}
- .regfoot{display:none}
  .reggroupbar{margin-bottom:6px}
  .regpanel h2{font-size:21px}
  #regEvent p{margin-top:4px}

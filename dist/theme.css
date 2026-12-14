@@ -88,7 +88,7 @@
  pre .hit em,pre .hit u{color:#534777}
 
  /* Register groups */
- .regcontrols,.reggroups small,.regfoot,.regnote,.regmeta,.bitgrid div{color:var(--dim)}
+ .regcontrols,.reggroups small,.regnote,.regmeta,.bitgrid div{color:var(--dim)}
  .reggroups button,#regList button,.bitgrid strong{background:var(--panel);color:var(--ink);border-color:var(--line)}
  .reggroups button:hover,#regList button:hover{border-color:#929fc0;background:var(--surface)}
  .reggroups button[aria-pressed=true]{color:#4d2ba1;background:var(--tint);border-color:var(--selected)}

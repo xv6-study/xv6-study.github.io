@@ -373,6 +373,29 @@ test('zoom stays accessible after rotation and Escape restores focus',async t=>{
   }
 })
 
+test('output connectors fit between the function labels and have a visible shaft',async t=>{
+  const page=await openLab(t)
+  await page.evaluate(()=>document.fonts.ready)
+  for(const width of [320,360,390,630,768,1024,1050,1280,1440,1720]){
+    await page.setViewportSize({width,height:800})
+    const errors=await page.evaluate(()=>{
+      const issues=[]
+      for(const button of document.querySelectorAll('.lane button')){
+        const prev=button.previousElementSibling
+        if(button.scrollWidth>button.clientWidth+1)issues.push('overflow '+button.textContent)
+        if(!prev.matches('button'))continue
+        const a=prev.getBoundingClientRect(),b=button.getBoundingClientRect()
+        const arrow=parseFloat(getComputedStyle(button,'::before').width)
+        if(a.top!==b.top||arrow<12||Math.abs(b.left-a.right-arrow-4)>1)issues.push('arrow '+button.textContent)
+      }
+      const tx=getComputedStyle(document.querySelector('.sharedTX'),'::before')
+      if(tx.content!=='none'&&parseFloat(tx.height)<14)issues.push('UART TX arrow')
+      return issues
+    })
+    assert.deepEqual(errors,[],width+' '+errors.join(', '))
+  }
+})
+
 test('input, echo and application share stable controls through the trace',async t=>{
   const page=await openLab(t)
   await page.emulateMedia({reducedMotion:'reduce'})

@@ -209,7 +209,6 @@ export function registerLab(getSample,highlight){
    <div class="reggrid">
     <section class="box regpanel"><div class="reggroupbar"><span class="meta" id="regGroup"></span><button id="regBack" aria-label="Nhóm trước">${icon('prev',16)}</button><button id="regNext" aria-label="Nhóm tiếp">${icon('next',16)}</button></div>
      <div id="regEvent" aria-live="polite"></div><div id="regList"></div>
-     <div class="regfoot">${icon('detail',17)}Chọn một hàng để xem giá trị và dòng mã tương ứng.</div>
     </section>
     <article class="box regpanel" id="regInspector"></article>
    </div>
