@@ -54,7 +54,6 @@ test('touch and keyboard share optional cues; navigation and rewinds stay silent
   const {notes:[key,irq]}=await log()
   assert.notEqual(key,irq)
   assert.deepEqual((await log()).notes,[key,irq])
-  await page.tap('#more')
   await page.tap('[data-byte="13"]')
   await jump(8)
   await jump(7)

@@ -12,7 +12,7 @@
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,Arial,sans-serif;letter-spacing:-.014em}
 button,select,input{font:inherit;letter-spacing:inherit;color:inherit}button,select,a{touch-action:manipulation;cursor:pointer;-webkit-tap-highlight-color:transparent}
-button,a,.select,.brand,.keys-label,.mode,.section-label,.progress,.speed,.tabbar,.manual,.keys,.legend,.foot>span,.foot,.heading,.controls,.keybar,.dialog-heading,.top,nav,.pointers,.data-title,.tty,#readout{display:flex;align-items:center}
+button,a,.select,.brand,.mode,.section-label,.progress,.speed,.tabbar,.manual,.keys,.legend,.foot>span,.foot,.heading,.controls,.keybar,.dialog-heading,.top,nav,.pointers,.data-title,.tty,#readout{display:flex;align-items:center}
 button,a{gap:9px;justify-content:center}
 button{background:none;border:0;padding:0;font-size:14px;font-weight:520;line-height:1.3}
 button,a,select,input,summary,details.box,#mode span{transition:var(--ui-transition)}
@@ -78,8 +78,8 @@ dialog,.popover{border-radius:var(--radius-popup);box-shadow:var(--shadow-popup)
 .simTools{display:flex;justify-self:end}
 .simTools button{width:40px;height:40px}
 #sound[aria-pressed=true]{color:var(--ac);background:var(--active-bg)}
-.keys-label{gap:10px;font-size:14px;color:#bdc4d7;white-space:nowrap;font-weight:500}
-.keys-label .icon{width:21px;height:21px}
+
+
 .keys{gap:9px}
 .keys button{height:40px;min-width:42px;padding:0 12px;border-radius:var(--radius-key);background:linear-gradient(#252938,#1e2230);border-color:#3b4050;box-shadow:0px 2px 0 #080b13,inset 0 -2px 0 #ffffff07;gap:7px}
 .keys button.selected,.keys button[aria-expanded=true]{background:#392f62;border-color:#a78aff;color:#d5c5ff;box-shadow:0 0 0 1px #8c6bff28,0 1px 9px #8661ec21,inset 0 -2px #8563e54a}
@@ -94,9 +94,6 @@ dialog,.popover{border-radius:var(--radius-popup);box-shadow:var(--shadow-popup)
 .popover button:hover,.popover button.selected{background:var(--active-bg);box-shadow:inset 0 0 0 1px var(--ac)}
 .popover button span{color:var(--ink)}
 .popover p{font-size:14px;color:var(--dim);margin-top:12px}
-.sampleKeys{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;}
-.sampleKeys button{grid-column:span 2;justify-content:center;gap:6px;padding-inline:4px;margin:0}
-.sampleKeys button:nth-child(n+4){grid-column:span 3}
 .map{display:flex;flex-direction:column;justify-content:center;flex:1;background:radial-gradient(circle,#5464863b .94px,transparent 1.05px) center/18px 18px,#0e121d;position:relative;isolation:isolate;min-height:370px;padding:17px 0 16px}
 .nodes{display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(2,1fr);padding:0 2%;--span:69%;--clear:3px;--row-gap:32px;row-gap:var(--row-gap);position:relative;flex:1}
 .node{display:flex;justify-content:center;align-items:center;position:relative;min-width:0;--type:var(--ac);--halo:143,104,255}
@@ -266,7 +263,7 @@ dialog::backdrop{background:#060712be;backdrop-filter:blur(4px)}
  .legend span{gap:5px}.legend{gap:12px}.legend span:before{width:6px;height:6px}
 }
 @container board (max-width:365px){
- .keys-label{font-size:13px;gap:6px}
+
  .node .name{white-space:normal;font-size:12px}
  .node .value{font-size:12px;letter-spacing:-.06em}.node.on button:before{display:none}
  .legend{gap:8px}
@@ -367,29 +364,26 @@ pre span{min-height:1.6em}
  .code-caption{line-height:1.5}
 }
 
-/* The sample keys and playback share one inline toolbar. */
-@container board (max-width:780px){
- .keys-label span{display:none}
+/* Playback occupies row 1; sample keys use the full second row. */
+.keybar{grid-template-columns:minmax(0,1fr) auto;gap:6px 8px;padding:8px var(--pad)}
+.keybar .controls{grid-row:1;grid-column:1;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;min-width:0}
+.keybar .manual{display:contents}
+.keybar .controls button,.keybar .controls #reset,.keybar .controls .speed select{width:100%;min-width:0;height:40px}
+.keybar .speed{justify-self:stretch;min-width:0}
+.keybar .simTools{grid-row:1;grid-column:2}
+.keybar .keys{grid-row:2;grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1.3fr) minmax(0,1.85fr) minmax(0,1.35fr) minmax(0,1fr);gap:5px}
+.keybar .keys button{min-width:0;padding-inline:4px;white-space:nowrap}
+.keybar .keys #more{padding-inline:4px}
+.keybar #morePanel{left:auto;right:min(var(--pad),2.5%)}
+@container board (max-width:515px){
+ .keybar{padding-inline:8px;column-gap:5px}
+ .keybar .simTools button{width:34px;min-width:0}
+ .keybar .keys{grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1.3fr) repeat(3,minmax(0,1fr));gap:4px}
+ .keybar .keys .keyText{display:none}
 }
-@container board (max-width:610px){
- .keys-label{display:none}
- .keybar{padding-inline:8px;gap:6px}
- .controls{--side-width:48px;gap:5px}
- .keys,.manual{gap:5px}
-}
-@container board (max-width:445px){
- .keybar{grid-template-columns:auto 1fr auto;padding-inline:5px;gap:3px}
- .controls{--side-width:44px;gap:2px}
- .speed select{font-size:13px}
- .keys button{min-width:38px;padding-inline:6px}
- .keys,.manual{gap:3px}
-}
-@container board (max-width:398px){
- .keybar{grid-template-columns:1fr auto;gap:6px;padding:7px 10px}
- .keys-label,.keys-label span{display:flex}
- .keys{gap:8px}
- .controls{grid-row:2;grid-column:1/-1}
-}
-@container board (max-width:320px){
- .keys-label span{display:none}
+@container board (max-width:360px){
+ .keybar{padding-inline:6px}
+ .keybar .controls{gap:3px}
+ .keybar .keys button{font-size:12px}
+ .keybar .keys button .icon{width:16px}
 }

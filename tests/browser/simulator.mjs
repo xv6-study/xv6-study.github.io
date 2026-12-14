@@ -26,8 +26,9 @@ async function openLab(t, hash = '', owner = browser) {
 }
 
 async function sampleKey(page,byte){
-  if(byte!==97)await page.click('#more')
-  await page.click('[data-byte="'+byte+'"]')
+  const key=page.locator('[data-byte="'+byte+'"]')
+  if(!await key.isVisible())await page.click('#more')
+  await key.click()
 }
 
 const finish = page => page.click('#nodes [data-index="8"]')
@@ -895,22 +896,22 @@ test('simulator has two equal tabs and playback controls scroll with the board',
  assert.equal(await page.locator('.controls').evaluate(el=>getComputedStyle(el).position),'relative')
 })
 
-test('A sits next to the more button and the popup handles all other sample keys',async t=>{
+test('sample keys occupy the second row and the popup handles extra controls',async t=>{
  const page=await openLab(t)
  await page.setViewportSize({width:320,height:568})
  await page.emulateMedia({reducedMotion:'reduce'})
- assert.deepEqual(await page.locator('#keys button').evaluateAll(btns=>btns.map(b=>b.dataset.byte||b.id)),['97','more'])
+ assert.deepEqual(await page.locator('#keys button').evaluateAll(btns=>btns.map(b=>b.dataset.byte||b.id)),['97','98','99','32','127','13','more'])
  await page.focus('#more')
  await page.keyboard.press('Enter')
  await page.keyboard.press('Tab')
- assert.equal(await page.evaluate(()=>document.activeElement.dataset.byte),'98')
+ assert.equal(await page.evaluate(()=>document.activeElement.id),'tryDemo')
  await page.keyboard.press('Escape')
  assert.equal(await page.evaluate(()=>document.activeElement.id),'more')
  for(const byte of [98,99,32,127,13,21,23,4,97]){
   await sampleKey(page,byte)
   assert.equal(await page.getAttribute('#more','aria-expanded'),'false')
   assert.equal(await page.locator('[data-byte][aria-pressed=true]').getAttribute('data-byte'),String(byte))
-  assert.equal(await page.locator('#more.selected').count(),byte===97?0:1)
+  assert.equal(await page.locator('#more.selected').count(),[21,23,4].includes(byte)?1:0)
  }
 })
 
@@ -1034,4 +1035,18 @@ test('a failed source pack leaves a usable excerpt and can be retried',async t=>
  await retry.click()
  await page.waitForSelector('#unitinfo pre.fullSource')
  assert.equal(await page.locator('#unitinfo pre > span').count(),3538)
+})
+
+test('playback is above the sample key row at every viewport width',async t=>{
+ const page=await openLab(t)
+ for(const width of [320,360,390,768,1440]){
+  await page.setViewportSize({width,height:720})
+  const pos=await page.locator('.keybar').evaluate(el=>{
+   const r=child=>child.getBoundingClientRect()
+   const controls=r(el.querySelector('.controls')),keys=r(el.querySelector('#keys'))
+   const bar=r(el)
+   return {ordered:controls.bottom<=keys.top,fit:[...el.querySelectorAll('#keys button, .controls button, #speed')].every(node=>r(node).left>=bar.left-1&&r(node).right<=bar.right+1)}
+  })
+  assert.deepEqual(pos,{ordered:true,fit:true},String(width))
+ }
 })
