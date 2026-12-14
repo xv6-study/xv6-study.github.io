@@ -1,6 +1,37 @@
-/* Leave the system gesture area clear in standalone windows. */
-body{padding-bottom:env(safe-area-inset-bottom)}
-.zoom .simulator{inset:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+/* In landscape the notch can be on either side of the display. */
+:root{
+  --safe-top:env(safe-area-inset-top,0px);
+  --safe-bottom:env(safe-area-inset-bottom,0px);
+  --safe-side:max(env(safe-area-inset-left,0px),env(safe-area-inset-right,0px));
+  --usable-height:calc(100dvh - var(--safe-top) - var(--safe-bottom));
+  scroll-padding-block:var(--safe-top) var(--safe-bottom)
+}
+body{min-height:100dvh;padding-bottom:var(--safe-bottom)}
+header{padding:var(--safe-top) var(--safe-side) 0;container:toolbar/inline-size}
+main.wrap{max-width:calc(100% - 2 * var(--safe-side))}
+dialog{
+  inset:var(--safe-top) var(--safe-side) var(--safe-bottom);
+  max-width:calc(100% - 2 * var(--safe-side) - 16px);
+  max-height:min(88dvh,var(--usable-height) - 16px)
+}
+.zoom .simulator{inset:var(--safe-top) var(--safe-side) var(--safe-bottom)}
+#registerPanel[open]>summary{top:var(--safe-top)}
+#unitinfo{top:calc(var(--safe-top) + 16px);max-height:calc(var(--usable-height) - 32px)}
+@media(min-width:816px){
+  .checklist{top:calc(var(--safe-top) + 12px);max-height:calc(var(--usable-height) - 24px)}
+}
+#appFullscreen{
+  width:37px;height:37px;border:1px solid var(--border,var(--line));border-radius:9px;
+  background:var(--surface);color:var(--text,var(--ink))
+}
+#appFullscreen:hover,#appFullscreen[aria-pressed=true]{
+  background:var(--tint,#292244);color:var(--ac);border-color:var(--selected,#493b76)
+}
+#appFullscreen svg{display:none}
+#appFullscreen[data-mode=enter] svg:first-child,
+#appFullscreen[data-mode=exit] svg:nth-child(2),
+#appFullscreen[data-mode=toolbar] svg:last-child{display:block}
+#screenStatus:not(:empty){padding:6px 12px;color:var(--dim);text-align:center;font-size:13px}
 #installApp{
   height:37px;padding:0 12px;gap:7px;white-space:nowrap;font-weight:600;
   background:var(--tint,#292244);color:var(--ac);border-radius:9px;
@@ -27,25 +58,49 @@ body{padding-bottom:env(safe-area-inset-bottom)}
   #repo span{display:none}
   #repo{padding:0;width:37px}
 }
-@media(min-width:636px) and (max-width:759px){
+@media(min-width:636px) and (max-width:860px){
   #installApp span{display:none}
   #installApp{padding:0;width:36px;height:36px}
+}
+@media(min-width:636px) and (max-width:1020px){
+  #appFullscreen{width:35px;height:34px}
 }
 @media(max-width:635px){
   #repo span{display:none}
   #repo,#theme,#installApp{height:38px}
-  #repo,#theme{width:38px;padding:0}
+  #repo,#theme,#appFullscreen{width:38px;height:38px;padding:0}
   #installApp{font-size:13px;padding:0 9px}
 }
-@media(max-width:350px){
+@media(max-width:370px){
   #installApp span{display:none}
   #installApp{width:38px;padding:0}
 }
-@media(display-mode:standalone){
+@media(display-mode:standalone),(display-mode:fullscreen){
   #installApp{display:none}
 }
 @media(pointer:coarse){
-  #repo,#theme,#installApp{min-width:42px;min-height:42px}
+  #repo,#theme,#installApp,#appFullscreen{min-width:42px;min-height:42px}
   nav{min-height:44px}
   #search,select{font-size:16px}
+}
+@container toolbar (max-width:945px){
+  nav button svg{display:none}
+}
+@container toolbar (max-width:650px){
+  .top{padding-inline:0}
+  .header-actions{gap:4px}
+  .brand{font-size:17px;gap:5px}
+  .brand img{width:26px;height:26px}
+}
+@container toolbar (max-width:590px){
+  .top{flex-wrap:wrap;height:auto;gap:0;padding-top:8px}
+  nav{order:3;width:100%;height:44px;justify-content:space-around;margin-top:4px;gap:6px}
+}
+/* Keep all four tabs and the restore control reachable without browser APIs. */
+.compactToolbar .brand,.compactToolbar .header-actions>:not(#appFullscreen){display:none}
+.compactToolbar .top{padding-block:0;flex-wrap:nowrap;height:50px;gap:4px}
+.compactToolbar nav{order:0;flex:1;height:100%;margin:0;justify-content:space-evenly;gap:4px}
+.compactToolbar #appFullscreen svg{transform:rotate(180deg)}
+@media(max-width:380px){
+  .compactToolbar nav button{font-size:11px}
 }

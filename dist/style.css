@@ -320,7 +320,3 @@ pre span{min-height:1.6em}
  .codeblock{min-height:clamp(192px,28vh,305px)}
  .code-caption{line-height:1.5}
 }
-@media (max-width:445px){
- .node .value{max-width:106%}
- .node button{justify-content:flex-start;padding-top:9px}
-}

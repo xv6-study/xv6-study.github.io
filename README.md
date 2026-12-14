@@ -10,6 +10,12 @@ Mở [TTY Lab](https://xv6-study.github.io/) trong trình duyệt rồi chọn *
 
 Mở từ biểu tượng mới khi còn mạng để thiết bị lưu nội dung. Cả bốn tab hoạt động ngoại tuyến sau khi tải xong. Các liên kết GitHub cần mạng. Tiến độ lưu trên thiết bị và có thể tách biệt giữa trình duyệt và ứng dụng. Bản mới tải ngầm khi có mạng và áp dụng sau khi đóng mọi cửa sổ TTY Lab rồi mở lại.
 
+## Toàn màn hình
+
+Mở từ biểu tượng TTY Lab để ứng dụng ưu tiên toàn màn hình theo chiều dọc hoặc ngang. Khi trình duyệt cho phép, dùng nút bốn góc cạnh nút đổi giao diện để bật hoặc thoát toàn màn hình cho cả bốn tab. Nút phóng to trong Mô phỏng chỉ mở rộng sơ đồ.
+
+Nếu máy đã mở toàn màn hình hoặc trình duyệt không hỗ trợ chuyển chế độ, nút ở đầu trang cho phép thu gọn và hiện lại thanh công cụ. Một số thiết bị vẫn hiển thị thanh trạng thái và vùng cử chỉ hệ thống.
+
 ## Chạy trên máy
 
 Trên máy mới, clone repo web và mở thư mục vừa clone làm thư mục gốc cho Agent. [AGENTS.md](AGENTS.md) ghi rõ nơi push, cách kiểm thử và kiểm tra bản live.

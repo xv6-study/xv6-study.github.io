@@ -1,6 +1,6 @@
 .map{--edge:2%;--connector:#8394b1;padding-block:12px;gap:0}
 .nodes{flex:0 0 auto;--row-gap:22px;padding-inline:var(--edge)}
-.node button{min-height:110px;padding:5px 1px 8px}
+.node button{min-height:110px;padding:5px 1px;align-items:center;justify-content:center;text-align:center}
 .node .device{width:clamp(70px,10cqw,93px);margin-bottom:3px}
 .node.echoing .wire{color:var(--connector)}
 .node.echoing .wire:before{display:none}
@@ -237,6 +237,9 @@
 .zoom .routeStage{height:clamp(294px,46dvh,530px)}
 .zoom .routeStage .nodes{--row-gap:clamp(18px,4dvh,48px)}
 .zoom .node .device{width:min(12cqw,11dvh,130px)}
+@container board (max-width:590px){
+ .zoom .node .device{width:min(16cqw,12dvh,84px)}
+}
 .zoom .simulator{background:var(--panel);overscroll-behavior:contain;scroll-padding:72px 0}
 @media(max-height:500px){
  .zoom .keybar,.zoom .controls{min-height:48px}

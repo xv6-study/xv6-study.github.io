@@ -89,3 +89,103 @@ test('standalone can reopen a lesson offline, keep progress and navigate all tab
   assert.equal(await offline.inputValue('#mode'),'raw')
   assert.deepEqual(errors,[])
 })
+
+test('app fullscreen covers the document across tabs and leaves diagram zoom independent',async t=>{
+  for (const device of ['Pixel 5','iPad (gen 7)']) {
+    const page=await browser.newPage(devices[device])
+    t.after(()=>page.close())
+    page.setDefaultTimeout(6500)
+    await page.goto(url)
+    await page.tap('#appFullscreen')
+    await page.waitForFunction(()=>document.fullscreenElement===document.documentElement)
+    await page.waitForSelector('#appFullscreen[data-mode="exit"]')
+    assert.equal(await page.isVisible('#installApp'),false)
+    await page.tap('#expand')
+    await page.waitForSelector('body.zoom')
+    await page.tap('#expand')
+    const {width,height}=page.viewportSize()
+    await page.setViewportSize({width:height,height:width})
+    for(const tab of ['terms','road','blocks','sim']){
+      await page.tap('nav [data-page="'+tab+'"]')
+      await page.waitForSelector('#'+tab+':not([hidden])')
+      assert.ok(await page.evaluate(()=>document.fullscreenElement===document.documentElement))
+    }
+    await page.tap('#appFullscreen')
+    await page.waitForSelector('#appFullscreen[data-mode="enter"]')
+    assert.ok(await page.evaluate(()=>!document.fullscreenElement))
+    await page.tap('#appFullscreen')
+    await page.waitForSelector('#appFullscreen[data-mode="exit"]')
+    await page.evaluate(()=>document.exitFullscreen())
+    await page.waitForSelector('#appFullscreen[data-mode="enter"]')
+    assert.equal(await page.isVisible('#installApp'),true)
+    await page.close()
+  }
+})
+
+test('installed fullscreen, unavailable APIs and rejected requests keep the four tabs usable',async t=>{
+  for(const scenario of ['installed','unsupported','denied']){
+    const page=await browser.newPage({...devices['iPhone 13'],viewport:{width:320,height:650}})
+    t.after(()=>page.close())
+    page.setDefaultTimeout(6000)
+    await page.addInitScript(mode=>{
+      if(mode==='installed'){
+        const media=window.matchMedia.bind(window)
+        window.matchMedia=query=>query==='(display-mode: fullscreen)' ? media('all') : media(query)
+      }else if(mode==='unsupported'){
+        Object.defineProperty(document,'fullscreenEnabled',{value:false})
+        Object.defineProperty(document,'webkitFullscreenEnabled',{value:false})
+      }else{
+        Element.prototype.requestFullscreen=()=>Promise.reject(new TypeError('policy'))
+      }
+    },scenario)
+    await page.goto(url)
+    await page.waitForSelector('#appFullscreen')
+    if(scenario==='installed')assert.equal(await page.isVisible('#installApp'),false)
+    await page.tap('#appFullscreen')
+    await page.waitForSelector('html.compactToolbar')
+    assert.equal(await page.locator('nav [data-page]:visible').count(),4)
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+    await page.tap('nav [data-page="road"]')
+    await page.waitForSelector('#courseTitle')
+    await page.tap('#appFullscreen')
+    assert.ok(await page.isVisible('#theme'))
+    await page.close()
+  }
+})
+
+test('all eight step tiles center their icons and captions across rotations and zoom',async t=>{
+  const page=await browser.newPage(devices['iPhone 13'])
+  t.after(()=>page.close())
+  page.setDefaultTimeout(6000)
+  await page.goto(url)
+  await page.waitForSelector('#nodes .on')
+  await page.evaluate(()=>document.fonts.ready)
+  for(const [width,height,side] of [[320,640,0],[390,844,0],[430,932,0],[667,375,44],[844,390,47],[768,1024,0],[1024,768,0]]){
+    await page.setViewportSize({width,height})
+    await page.evaluate(side=>{
+      document.documentElement.style.setProperty('--safe-side',side+'px')
+      document.documentElement.style.setProperty('--safe-bottom','22px')
+    },side)
+    for(const zoom of [false,true]){
+      if(zoom)await page.tap('#expand')
+      const issues=await page.evaluate(({side,zoom})=>{
+        const problems=[]
+        const buttons=document.querySelectorAll('#nodes button')
+        if(buttons.length!==8)problems.push('count')
+        for(const button of buttons){
+          const box=button.getBoundingClientRect()
+          const [icon,name,value]=[...button.children].map(el=>el.getBoundingClientRect())
+          if(Math.abs((icon.top-box.top)-(box.bottom-value.bottom))>1 ||
+             [icon,name,value].some(r=>Math.abs(r.left+r.right-box.left-box.right)>2) ||
+             icon.top<box.top || value.bottom>box.bottom)problems.push(button.dataset.index)
+        }
+        const area=document.querySelector(zoom?'.simulator':'.top').getBoundingClientRect()
+        if(area.left<side-1||area.right>innerWidth-side+1||(zoom&&area.bottom>innerHeight-21))problems.push('insets')
+        if(document.documentElement.scrollWidth>innerWidth+1)problems.push('overflow')
+        return problems
+      },{side,zoom})
+      assert.deepEqual(issues,[],width+' zoom='+zoom+' '+issues)
+      if(zoom)await page.tap('#expand')
+    }
+  }
+})

@@ -2,7 +2,7 @@
 <html lang="vi" data-theme="light">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>TTY Lab · Đường đi của một phím bấm</title>
 <meta name="theme-color" content="#f5f7fc">
 <meta name="mobile-web-app-capable" content="yes">
@@ -36,10 +36,13 @@
   </nav>
   <div class="header-actions">
     <button id="installApp" aria-label="Cài TTY Lab" aria-haspopup="dialog" title="Cài TTY Lab" hidden><i data-icon="download"></i><span>Cài app</span></button>
+    <button id="appFullscreen" type="button" aria-label="Toàn màn hình" hidden>
+      <i data-icon="fullscreen"></i><i data-icon="windowed"></i><i data-icon="toolbar"></i>
+    </button>
     <button id="theme" type="button" aria-label="Giao diện tối" aria-pressed="false"><i data-icon="moon"></i><i data-icon="sun"></i></button>
     <a id="repo" aria-label="GitHub hedieuhanh-hust" href="https://github.com/kudohieu1209/hedieuhanh-hust" target="_blank" rel="noreferrer"><i data-icon="github"></i><span>hedieuhanh-hust</span></a>
   </div>
-</div></header>
+</div><div id="screenStatus" role="status"></div></header>
 <main class="wrap">
   <section id="sim">
     <a id="returnLesson" hidden></a>

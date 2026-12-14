@@ -5,16 +5,66 @@
   const steps = document.getElementById('installSteps')
   const status = document.getElementById('offlineStatus')
   const standalone = matchMedia('(display-mode: standalone)')
+  const fullscreen = matchMedia('(display-mode: fullscreen)')
+  const toggle = document.getElementById('appFullscreen')
+  const message = document.getElementById('screenStatus')
+  const root = document.documentElement
   const apple = /iPhone|iPad|iPod/.test(navigator.userAgent) ||
     (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
   const android = /Android/.test(navigator.userAgent)
   let promptEvent
 
-  function updateButton() {
-    button.hidden = standalone.matches || navigator.standalone === true
+  // A fullscreen PWA window has no fullscreenElement. Only a session
+  // requested by the page can be closed with exitFullscreen().
+  const current = () => document.fullscreenElement || document.webkitFullscreenElement
+  const supported = () => !!(
+    (document.fullscreenEnabled && root.requestFullscreen && document.exitFullscreen) ||
+    (document.webkitFullscreenEnabled && root.webkitRequestFullscreen && document.webkitExitFullscreen)
+  )
+  let installed = false
+  let compact = false
+  function updateDisplay() {
+    const active = current() === root
+    const windowFull = fullscreen.matches && !active
+    button.hidden = installed || standalone.matches || navigator.standalone === true || fullscreen.matches || active
+    const toolbarOnly = compact || (!active && (windowFull || !supported()))
+    toggle.hidden = false
+    toggle.dataset.mode = toolbarOnly ? 'toolbar' : active ? 'exit' : 'enter'
+    toggle.title = toolbarOnly
+      ? (compact ? 'Hiện thanh công cụ' : 'Thu gọn thanh công cụ')
+      : (active ? 'Thoát toàn màn hình' : 'Toàn màn hình')
+    toggle.setAttribute('aria-label', toggle.title)
+    toggle.setAttribute('aria-pressed', String(active || compact))
+    root.classList.toggle('compactToolbar',compact)
   }
-  updateButton()
-  standalone.addEventListener('change', updateButton)
+  toggle.onclick = async () => {
+    message.textContent = ''
+    try {
+      if (toggle.dataset.mode === 'toolbar') {
+        compact = !compact
+      } else if (current() === root) {
+        if (document.exitFullscreen) await document.exitFullscreen()
+        else await document.webkitExitFullscreen()
+      } else if (document.fullscreenEnabled && root.requestFullscreen) {
+        await root.requestFullscreen({navigationUI:'hide'})
+      } else {
+        await root.webkitRequestFullscreen()
+      }
+    } catch {
+      if (current() === root) {
+        message.textContent = 'Hãy dùng thao tác thoát toàn màn hình của thiết bị.'
+      } else {
+        compact = true
+        message.textContent = 'Trình duyệt chặn toàn màn hình. Đã thu gọn thanh công cụ.'
+      }
+    }
+    updateDisplay()
+  }
+  document.addEventListener('fullscreenchange', updateDisplay)
+  document.addEventListener('webkitfullscreenchange', updateDisplay)
+  standalone.addEventListener('change', updateDisplay)
+  fullscreen.addEventListener('change', updateDisplay)
+  updateDisplay()
 
   const instructions = apple ? [
     'Mở trang này trong Safari rồi nhấn Chia sẻ.',
@@ -45,7 +95,8 @@
   })
   window.addEventListener('appinstalled', () => {
     setPrompt(null)
-    button.hidden = true
+    installed = true
+    updateDisplay()
     dialog.close()
   })
   button.onclick = () => dialog.showModal()
