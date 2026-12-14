@@ -2,6 +2,7 @@ import {viewport,reduced} from './ui-motion.js'
 import {bufferHTML} from './buffer.js'
 import {modes,blank,byteText,keyText,display,snapshot,bytes,traceFor,hex} from './model.js'
 import {createPlayback} from './playback.js'
+import {createSounds,stepCue} from './sound.js'
 import {sources} from './sources.js'
 import {lesson,esc,names,outputNames} from './steps.js'
 import {animateStep} from './motion.js'
@@ -18,6 +19,11 @@ let mode='cooked',prior=blank(),step=1,byte=97,playing=false,code=false,current,
 let phase='tty',end=8,preview=true
 const queue=[]
 const playback=createPlayback(advance)
+const sounds=createSounds({unavailable:()=>{
+  showSound()
+  tell('Trình duyệt không phát được âm thanh mô phỏng.')
+}})
+let reached=1
 let finished=false
 const sourceByStep=new Map()
 const position=()=>step===6&&phase!=='tty'?phase:step
@@ -250,8 +256,25 @@ function showPlay(){
 function pause(){
   playback.pause();playing=false;showPlay()
 }
+function showSound(){
+  $('sound').setAttribute('aria-pressed',String(sounds.enabled))
+  $('sound').title=(sounds.enabled?'Tắt':'Bật')+' âm thanh mô phỏng'
+  html('sound',icon(sounds.enabled?'speaker':'muted',20))
+}
+function startKey(b){
+  byte=b;reached=1;seek(1)
+}
+// A cue belongs to the first forward visit for this byte, not to a render.
+function presentStep(source){
+  render()
+  const cue=stepCue(step,reached,current.results)
+  reached=Math.max(step,reached)
+  if(!cue||document.hidden)return
+  if(source==='manual')sounds.gesture(cue)
+  if(source==='auto')sounds.play(cue)
+}
 function takeQueuedKey(){
-  prior=current.s.ended?blank():current.s;byte=queue.shift();seek(1)
+  prior=current.s.ended?blank():current.s;startKey(queue.shift())
   if(queue.length)tell('Còn '+queue.length+' phím chờ')
   else $('notice').hidden=true
 }
@@ -260,7 +283,7 @@ function advance(){
     if(!queue.length){finished=true;pause();return}
     takeQueuedKey()
   }else seek(adjacent(1))
-  render()
+  presentStep('auto')
 }
 function togglePlay(){
   if(playing){pause();return}
@@ -269,12 +292,12 @@ function togglePlay(){
   else {showPlay();followStep()}
   playback.start()
 }
-function jump(k){
+function jump(k,source='manual'){
   pause()
   if(k>end&&queue.length)takeQueuedKey()
   else seek(typeof k==='number'?Math.max(1,Math.min(end,k)):k)
   if(step>1)preview=false
-  render()
+  presentStep(source)
   followStep()
   playback.start(true)
 }
@@ -288,6 +311,7 @@ function key(b,physical=false){
     if(physical && document.activeElement?.matches('button'))document.activeElement.blur()
     if(queue.length>=128){tell('Hàng chờ phím đã đầy');return}
     queue.push(b);tell('Chờ ('+queue.length+') · '+queue.slice(-6).map(keyText).join('  '))
+    sounds.gesture('key')
     $('next').disabled=false
     return
   }
@@ -296,7 +320,8 @@ function key(b,physical=false){
     prior=final.ended?blank():final
     if(step<end)tell('Đã xử lý xong phím '+keyText(byte))
   }
-  preview=false;byte=b;seek(1);render()
+  sounds.gesture('key')
+  preview=false;startKey(b);render()
   if(!physical)playback.start(true)
   let el=document.querySelector('[data-byte="'+b+'"]')
   if(el){el.classList.remove('tap');void el.offsetWidth;el.classList.add('tap')}
@@ -311,19 +336,19 @@ function loadExample(sample,lesson,back){
   if(!sample&&!freeSession)return
   $('notice').hidden=true
   if(sample){
-    freeSession??={mode,prior,byte,preview,position:position(),queue:queue.slice(),code}
+    freeSession??={mode,prior,byte,preview,reached,position:position(),queue:queue.slice(),code}
     const [label,preset,prefix,key,target]=sample
     mode=preset;prior=blank();byte=key;preview=false;code=false
     queue.length=0
     for(const c of prefix)prior=snapshot(prior,c.charCodeAt(0),mode,8).s
-    seek(target)
+    seek(target);reached=step
     link.href=back||'#lo-trinh/'+lesson+'/2'
     link.textContent='← Về bài học · '+label
   }else{
     const saved=freeSession
     mode=saved.mode;prior=saved.prior;byte=saved.byte;preview=saved.preview;code=saved.code
     queue.splice(0,queue.length,...saved.queue)
-    seek(saved.position)
+    seek(saved.position);reached=saved.reached
     freeSession=null
   }
   $('mode').querySelector(`input[value="${mode}"]`).checked=true
@@ -335,12 +360,12 @@ function tryDemo(play=true){
     for(const b of [97,98,99])prior=snapshot(prior,b,mode,8).s
     byte=13
   }
-  seek(8);preview=false;render()
+  seek(8);preview=false;presentStep(play?'manual':'silent')
   if(play)togglePlay()
   else followStep()
 }
 function reset(){
-  pause();more(false);queue.length=0;prior=blank();seek(1);byte=97;preview=true;$('notice').hidden=true;render()
+  pause();more(false);queue.length=0;prior=blank();startKey(97);preview=true;$('notice').hidden=true;render()
 }
 function more(show){
   const panel=$('morePanel')
@@ -403,7 +428,13 @@ function init(){
     if(end===9)return jump(9)
     dialog('read() đang chờ','<p>Chưa có dữ liệu được chốt nên ứng dụng chưa thể in. Chọn Enter sau khi chạy phím đầu tiên, hoặc chọn “Thử abc + Enter” để xem ví dụ có sẵn.</p>')
   }
-  $('play').onclick=togglePlay;$('reset').onclick=reset
+  $('play').onclick=()=>{
+    if(!playing)sounds.gesture(preview?'key':undefined)
+    togglePlay()
+  }
+  $('reset').onclick=reset
+  showSound()
+  $('sound').onclick=()=>{sounds.toggle();showSound()}
   $('speed').onchange=()=>{playback.setSpeed(+$('speed').value);$('speed').blur()}
   html('mode',Object.entries(modes).map(([value,{label}])=>
     `<label><input type="radio" name="ttyMode" value="${value}" ${value===mode?'checked':''}><span>${label}</span></label>`
@@ -457,6 +488,6 @@ function init(){
   }).observe($('cells'))
   render()
   document.fonts.ready.then(()=>keyLabel($('keyLetter').textContent))
-  initStudy({navigate,jump,highlight,tryDemo,loadExample,getSample:()=>({byte,mode,prior,step})})
+  initStudy({navigate,jump:k=>jump(k,'silent'),highlight,tryDemo,loadExample,getSample:()=>({byte,mode,prior,step})})
 }
 init()

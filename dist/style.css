@@ -75,7 +75,9 @@ dialog,.popover{border-radius:var(--radius-popup);box-shadow:var(--shadow-popup)
 .simulator{container:board/inline-size}
 .keybar{position:relative;padding:0 var(--pad);gap:18px;min-height:72px}
 .keybar{display:grid;grid-template-columns:1fr auto 1fr;border-top:1px solid var(--line)}
-#expand{width:40px;height:40px}
+.simTools{display:flex;justify-self:end}
+.simTools button{width:40px;height:40px}
+#sound[aria-pressed=true]{color:var(--ac);background:var(--active-bg)}
 .keys-label{gap:10px;font-size:14px;color:#bdc4d7;white-space:nowrap;font-weight:500}
 .keys-label .icon{width:21px;height:21px}
 .keys{gap:9px}
@@ -382,9 +384,12 @@ pre span{min-height:1.6em}
  .keys button{min-width:38px;padding-inline:6px}
  .keys,.manual{gap:3px}
 }
-@container board (max-width:356px){
+@container board (max-width:398px){
  .keybar{grid-template-columns:1fr auto;gap:6px;padding:7px 10px}
  .keys-label,.keys-label span{display:flex}
  .keys{gap:8px}
  .controls{grid-row:2;grid-column:1/-1}
+}
+@container board (max-width:320px){
+ .keys-label span{display:none}
 }

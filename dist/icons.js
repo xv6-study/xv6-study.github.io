@@ -13,6 +13,8 @@ const glyphs={
   process:'<circle cx="12" cy="7" r="4"/><path d="M4 21v-2a8 6 0 0 1 16 0v2Z"/>',
   play:'<path d="M6 4.8a1 1 0 011.55-.83l11 7.2a1 1 0 010 1.66l-11 7.2A1 1 0 016 19.2z" fill="currentColor"/>',
   pause:'<path d="M7 5v14M17 5v14" stroke-width="4"/>',
+  speaker:'<path d="M3 9h4l5-4v14l-5-4H3zM16 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/>',
+  muted:'<path d="M3 9h4l5-4v14l-5-4H3zM16 9l6 6m0-6-6 6"/>',
   next:'<path d="M5 5l10 7-10 7z" fill="currentColor" stroke-width="1"/><path d="M19 5v14"/>',
   prev:'<path d="M19 5L9 12l10 7z" fill="currentColor" stroke-width="1"/><path d="M5 5v14"/>',
   reset:'<path d="M3 10a9 9 0 1 1 2 8M3 4v6h6"/>',
