@@ -83,9 +83,10 @@ for(const lang of ['en','vi']){
 
 for(const lang of ['en','vi']){
  const ar=diagrams(lang)['kien-truc']
- const common=ar.match(/<section class="architectureShared"[^>]*>.*?<\/section>/s)?.[0]
+ const common=ar.match(/<div class="architectureShared">.*?<\/div>/s)?.[0]
  assert(common && ['arch/','lock/','lib/'].every(dir=>common.includes(dir)))
- assert.deepEqual(listed(common),[])
+ assert.deepEqual(listed(common),['shared'])
+ assert.match(common,/<button class="unit [^"]*" data-unit="shared"/)
  const boot=ar.match(/<section class="cluster gold architectureBoot">.*?<\/section>/s)?.[0]
  assert(boot && boot.includes('<code>mret</code>') && boot.includes('Kernel Space (S-mode)'))
  assert.deepEqual(listed(boot),['firmware','boot','core'])

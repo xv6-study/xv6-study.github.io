@@ -338,12 +338,8 @@ p.finished{color:var(--green);margin-top:15px}
 
 .onlyRange{font:13px var(--mono);color:var(--dim);margin-right:auto}
 
-/* Shared helpers are a support strip, not another runtime step. */
-.architectureShared{border-top:1px solid var(--line);margin-top:var(--tight);padding-top:var(--tight);color:var(--text)}
-.architectureShared h4{margin:0 0 5px;font-size:13px;font-weight:650}
-.architectureShared ul{display:flex;flex-wrap:wrap;gap:5px 12px;list-style:none;margin:0;padding:0}
-.architectureShared li{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px;font-size:12px}
-.architectureShared code{color:var(--tone)}
+.architectureShared{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--tight);margin-top:var(--tight)}
+@container blue (max-width:515px){.architectureShared{grid-template-columns:minmax(0,1fr)}}
 .architectureBoot .architectureBootPath{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1.15fr) auto minmax(0,1fr);align-items:stretch;gap:5px}
 .architectureBootPath .unit{min-width:0}
 .architectureBootArrow{display:flex;flex-direction:column;justify-content:center;align-items:center;color:var(--tone);gap:2px}

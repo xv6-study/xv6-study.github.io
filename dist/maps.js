@@ -22,14 +22,7 @@ const namesOf=(...paths)=>`<span class="architectureFileNames">${paths.map(path=
  const status=pathOrigin(path)
  return status?`<code class="fileOriginBadge" data-origin="${status}" title="${originLabel(status,en)}">${name}<span class="fileOriginSr"> · ${originLabel(status,en)}</span></code>`:`<code>${name}</code>`
  }).join(' · ')}</span>`
-const sharedKernel=()=>`<section class="architectureShared" aria-label="${t('Shared kernel components','Thành phần dùng chung trong kernel')}">
- <h4>${t('Shared kernel components','Thành phần dùng chung')}</h4>
- <ul>
-  <li><code>arch/</code><span>${t('RISC-V registers and address map','Thanh ghi RISC-V và bản đồ địa chỉ')}</span></li>
-  <li><code>lock/</code><span>${t('Spinlocks and sleep locks','Spinlock và sleeplock')}</span></li>
-  <li><code>lib/</code><span>${t('Kernel utilities','Hàm tiện ích kernel')}</span></li>
- </ul>
- </section>`
+const sharedKernel=()=>`<div class="architectureShared">${b('shared',t('Shared components','Thành phần dùng chung'),'arch/ · lock/ · lib/')}</div>`
 const functionTree=()=>`
  <div class="apex violet">${b('ttyPurpose','TTY Layer','kernel/tty/console.c','','terminal')}</div>
  <div class="functionFork" aria-hidden="true"></div>
