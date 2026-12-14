@@ -5,6 +5,11 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>TTY Lab · Đường đi của một phím bấm</title>
 <meta name="theme-color" content="#f5f7fc">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="TTY Lab">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
 <script src="theme.js"></script>
 <meta name="description" content="Theo dõi một byte từ QEMU qua UART, PLIC, CPU, UART Driver và TTY đến read() trên xv6-riscv. Hệ điều hành HUST.">
 <link rel="icon" href="mark.svg"><link rel="preload" href="inter.woff2" as="font" type="font/woff2" crossorigin>
@@ -16,6 +21,8 @@
 <link rel="stylesheet" href="echo.css">
 <link rel="stylesheet" href="kernel.css">
 <link rel="stylesheet" href="course.css">
+<link rel="stylesheet" href="pwa.css">
+<script defer src="pwa.js"></script>
 <script type="module" src="app.js"></script>
 </head>
 <body>
@@ -28,6 +35,7 @@
     <button data-page="terms"><i data-icon="book"></i>Thuật ngữ</button>
   </nav>
   <div class="header-actions">
+    <button id="installApp" aria-label="Cài TTY Lab" aria-haspopup="dialog" title="Cài TTY Lab" hidden><i data-icon="download"></i><span>Cài app</span></button>
     <button id="theme" type="button" aria-label="Giao diện tối" aria-pressed="false"><i data-icon="moon"></i><i data-icon="sun"></i></button>
     <a id="repo" aria-label="GitHub hedieuhanh-hust" href="https://github.com/kudohieu1209/hedieuhanh-hust" target="_blank" rel="noreferrer"><i data-icon="github"></i><span>hedieuhanh-hust</span></a>
   </div>
@@ -155,6 +163,22 @@
     </div>
   </section>
 </main>
+<dialog id="installGuide" aria-labelledby="installTitle">
+  <div class="dialog-heading">
+    <img src="icon-180.png" width="44" height="44" alt="">
+    <h2 id="installTitle">Cài TTY Lab</h2>
+    <form method="dialog"><button class="bare" aria-label="Đóng"><i data-icon="x"></i></button></form>
+  </div>
+  <div class="installBody">
+    <p>Mở TTY Lab từ biểu tượng ứng dụng để học trong cửa sổ riêng, không có thanh địa chỉ.</p>
+    <button id="installNow" hidden><i data-icon="download"></i>Cài ứng dụng</button>
+    <ol id="installSteps"></ol>
+    <div class="offlineInfo">
+      <strong role="status" id="offlineStatus">Đang chuẩn bị nội dung ngoại tuyến…</strong>
+      <p>Các liên kết tới GitHub vẫn cần kết nối mạng.</p>
+    </div>
+  </div>
+</dialog>
 <dialog id="modal"><div class="dialog-heading"><h2 id="modtitle"></h2><button class="bare" aria-label="Đóng" id="close"><i data-icon="x"></i></button></div><div id="modcontent"></div></dialog>
 <div class="sr" aria-live="polite" id="announce"></div>
 <noscript>Cần bật JavaScript để sử dụng mô phỏng.</noscript>

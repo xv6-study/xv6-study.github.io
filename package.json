@@ -3,9 +3,10 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "build:pwa": "node scripts/build-pwa.mjs",
     "test": "npm run test:unit && npm run test:ui",
     "test:unit": "node --test tests/*.mjs",
-    "test:ui": "node --test tests/browser/simulator.mjs"
+    "test:ui": "npm run build:pwa && node --test tests/browser/*.mjs"
   },
   "devDependencies": {
     "playwright-core": "1.66.0"

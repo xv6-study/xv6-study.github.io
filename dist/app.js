@@ -406,7 +406,7 @@ function init(){
   }
   document.addEventListener('click',e=>{if(!e.target.closest('#morePanel, #more'))more(false)})
   document.addEventListener('keydown',e=>{
-    if($('modal').open||page!=='sim'||e.isComposing||e.ctrlKey||e.altKey||e.metaKey)return
+    if(document.querySelector('dialog[open]')||page!=='sim'||e.isComposing||e.ctrlKey||e.altKey||e.metaKey)return
     if(e.key==='Escape'){if(!$('morePanel').hidden)more(false);else if(document.body.classList.contains('zoom'))zoom();else pause();return}
     if(e.target.closest('select,input,textarea,pre'))return
     if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();jump(adjacent(e.key==='ArrowRight'?1:-1));return}

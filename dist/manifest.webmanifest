@@ -1,0 +1,23 @@
+{
+  "name": "TTY Lab · xv6 Study",
+  "short_name": "TTY Lab",
+  "description": "Khám phá TTY trên xv6 qua mô phỏng, sơ đồ khối và bài học tương tác.",
+  "lang": "vi",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f5f7fc",
+  "theme_color": "#f5f7fc",
+  "categories": ["education"],
+  "icons": [
+    {"src":"icon-192.png","sizes":"192x192","type":"image/png"},
+    {"src":"icon-512.png","sizes":"512x512","type":"image/png","purpose":"any maskable"}
+  ],
+  "shortcuts": [
+    {"name":"Mô phỏng","url":"./#mo-phong"},
+    {"name":"Sơ đồ khối","url":"./#so-do"},
+    {"name":"Lộ trình","url":"./#lo-trinh"},
+    {"name":"Thuật ngữ","url":"./#thuat-ngu"}
+  ]
+}

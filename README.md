@@ -4,6 +4,12 @@
 
 GitHub Actions chạy kiểm thử mô hình và nội dung mỗi khi có thay đổi trên nhánh `main` của [xv6-study/xv6-study.github.io](https://github.com/xv6-study/xv6-study.github.io). Khi kiểm thử thành công, GitHub Pages xuất bản thư mục `dist/`.
 
+## Cài TTY Lab trên điện thoại và tablet
+
+Mở [TTY Lab](https://xv6-study.github.io/) trong trình duyệt rồi chọn **Cài app** ở đầu trang hoặc biểu tượng tải xuống trên màn hình hẹp. Trên iPhone và iPad, dùng Safari, chọn **Chia sẻ → Thêm vào màn hình chính** và bật **Mở dưới dạng ứng dụng web** nếu có. Trên Android, chọn **Cài ứng dụng** trong Chrome.
+
+Mở từ biểu tượng mới khi còn mạng để thiết bị lưu nội dung. Cả bốn tab hoạt động ngoại tuyến sau khi tải xong. Các liên kết GitHub cần mạng. Tiến độ lưu trên thiết bị và có thể tách biệt giữa trình duyệt và ứng dụng. Bản mới tải ngầm khi có mạng và áp dụng sau khi đóng mọi cửa sổ TTY Lab rồi mở lại.
+
 ## Chạy trên máy
 
 Trên máy mới, clone repo web và mở thư mục vừa clone làm thư mục gốc cho Agent. [AGENTS.md](AGENTS.md) ghi rõ nơi push, cách kiểm thử và kiểm tra bản live.
@@ -15,9 +21,10 @@ cd tty-lab-hust
 
 Nếu dùng nvm, chạy `nvm install` để chọn phiên bản Node.js trong `.nvmrc`.
 
-Ứng dụng tĩnh mô phỏng đường đi của một byte trên xv6-riscv. Mã nguồn, phông chữ và giấy phép nằm trong `dist/`. Có thể chạy trực tiếp từ thư mục dự án mà không cần build.
+Mã nguồn, phông chữ và giấy phép nằm trong `dist/`. Lệnh `npm run build:pwa` chỉ sinh `dist/sw.js` từ [scripts/sw.js](scripts/sw.js) và nội dung web. Chạy lại sau khi sửa để làm mới bản ngoại tuyến. GitHub Actions chạy bước này trước khi xuất bản.
 
 ```sh
+npm run build:pwa
 python3 -m http.server 8080 --bind 127.0.0.1 --directory dist
 ```
 
