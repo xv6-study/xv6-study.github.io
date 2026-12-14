@@ -30,10 +30,15 @@ const labels={added:['Mới','New'],modified:['Mở rộng','Extended'],neutral:
 function originBadge(status,en){
  return `<small class="fileOriginBadge" data-origin="${status}">${labels[status][en?1:0]}</small>`
 }
+export function originLabel(status,en){return labels[status][en?1:0]}
+export function pathOrigin(path){return Object.hasOwn(sourceStatus,path)?sourceStatus[path]:null}
+export function originLegend(en){
+ return revision===provenanceRevision?`<div class="fileOriginLegend" aria-label="${en?'File provenance':'Phân loại file so với xv6 gốc'}">${Object.keys(labels).map(status=>originBadge(status,en)).join('')}</div>`:''
+}
 function file(path,en){
  const name=path.split('/').pop()
  const unit=lessons[path]?' data-unit="'+lessons[path]+'"':''
- const status=Object.hasOwn(sourceStatus,path)?sourceStatus[path]:null
+ const status=pathOrigin(path)
  return `<button class="fileRow" data-file="${esc(path)}"${unit} title="${esc(path)}">${icon('file',15)}<strong>${esc(name)}</strong>${status?originBadge(status,en):''}</button>`
 }
 // These are display groups only. All Git paths stay directly under user/.
@@ -81,7 +86,7 @@ function folder(prefix,en){
 }
 export function sourceTree(en=false){
  return `<div class="sourceTree">
-  ${revision===provenanceRevision?`<div class="fileOriginLegend" aria-label="${en?'File provenance':'Phân loại file so với xv6 gốc'}">${Object.keys(labels).map(status=>originBadge(status,en)).join('')}</div>`:''}
+  ${originLegend(en)}
   <div class="split"><div class="violet">${folder('kernel/',en)}</div><div class="green">${userFolder(en)}</div></div>
   <div class="split gold">${folder('mkfs/',en)}${folder('.github/',en)}</div>
   <div class="rootLabel">${en?'Files at repository root':'File ở thư mục gốc'}</div>

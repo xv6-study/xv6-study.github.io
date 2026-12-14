@@ -1,4 +1,4 @@
-import {sourceTree} from './source-tree.js'
+import {sourceTree,originLabel,originLegend,pathOrigin} from './source-tree.js'
 import {kernelDiagram} from './kernel-map.js'
 import {branches,functions as ttyFunctions} from './tty-functions.js'
 import {icon} from './icons.js'
@@ -17,6 +17,11 @@ const junction=label=>`<div class="junction">${arrow()}<span>${label}</span></di
 const fork=label=>`<div class="fork"><span>${label}</span></div>`
 const root=(id,title,color='violet',glyph='github')=>`<div class="apex ${color}">${button(id,title,'','',glyph)}</div>`
 const b=button
+const namesOf=(...paths)=>`<span class="architectureFileNames">${paths.map(path=>{
+ const name=path.split('/').at(-1)
+ const status=pathOrigin(path)
+ return status?`<code class="fileOriginBadge" data-origin="${status}" title="${originLabel(status,en)}">${name}<span class="fileOriginSr"> · ${originLabel(status,en)}</span></code>`:`<code>${name}</code>`
+ }).join(' · ')}</span>`
 const functionTree=()=>`
  <div class="apex violet">${b('ttyPurpose','TTY Layer','kernel/tty/console.c','','terminal')}</div>
  <div class="functionFork" aria-hidden="true"></div>
@@ -34,18 +39,18 @@ return {
  'tty-functions':functionTree(),
  'ma-nguon':root('repo','hedieuhanh-hust/')+repository[lang]+
   `<div class="buildrow sky"><span><code>kernel/kernel</code> + <code>fs.img</code></span>${arrow('right')}${b('qemu','QEMU virt','','','chip')}</div>`,
- 'kien-truc':group('User Space','U-mode','green',
-   row(b('init',t('init and shell','init và shell'),'init.c · sh.c'),b('apps',t('Applications','Ứng dụng'),'cat · ttydemo · spin'),b('stub',t('Library and syscall stubs','Thư viện và System Call Stubs'),'ulib.c · usys.S')),'process')+
+ 'kien-truc':`<div class="architectureOriginLegend">${originLegend(en)}</div>`+group('User Space','U-mode','green',
+   row(b('init',t('init and shell','init và shell'),namesOf('user/init.c','user/sh.c')),b('apps',t('Applications','Ứng dụng'),namesOf('user/cat.c','user/ttydemo.c','user/spin.c')),b('stub',t('Library and syscall stubs','Thư viện và System Call Stubs'),namesOf('user/ulib.c','user/usys.S'))),'process')+
    `<div class="junction double"><span>${t('ecall to kernel','ecall vào kernel')}</span>${arrow()}${arrow('up')}<span>${t('sret to user','sret về user')}</span></div>`+
   group('Kernel Space',t('S-mode at runtime','S-mode khi vận hành'),'violet',
-   row(b('syscall',t('Traps and system calls','Trap và System Call'),'trap.c · syscall.c'),b('process','Processes','proc.c · sysproc.c'),b('memory','Memory','vm.c · kalloc.c'))+
+   row(b('syscall',t('Traps and system calls','Trap và System Call'),namesOf('kernel/trap/trap.c','kernel/trap/syscall.c')),b('process','Processes',namesOf('kernel/proc/proc.c','kernel/proc/sysproc.c')),b('memory','Memory',namesOf('kernel/mm/vm.c','kernel/mm/kalloc.c')))+
    '<div class="architectureSubsystems">'+
-    b('files','File System','fs.c · file.c')+
+    b('files','File System',namesOf('kernel/fs/fs.c','kernel/fs/file.c'))+
     group('I/O Management',t('Functional group','Nhóm chức năng'),'sky architectureIO',
-     row(b('tty','TTY Layer','console.c · termios.h'),b('drivers','Device Drivers','uart.c · plic.c · virtio_disk.c')))+
+     row(b('tty','TTY Layer',namesOf('kernel/tty/console.c','kernel/tty/termios.h')),b('drivers','Device Drivers',namesOf('kernel/drivers/uart.c','kernel/drivers/plic.c','kernel/drivers/virtio_disk.c'))))+
    '</div>','chip')+
   `<div class="bootrow"><div class="direct sky">${arrow()}<div><strong>MMIO</strong><small>${t('Runtime','Khi vận hành')}</small><strong>IRQ</strong></div>${arrow('up')}</div>${group(t('Firmware and startup','Firmware và khởi động'),t('Boot only','Chỉ lúc khởi động'),'gold',
-    '<div class="bootpath">'+b('firmware','QEMU Boot ROM','-bios none')+arrow('right')+b('boot',t('xv6 startup','Mã khởi động xv6'),'entry.S · start.c · M-mode')+'</div>','pulse')}</div>`+
+    '<div class="bootpath">'+b('firmware','QEMU Boot ROM','-bios none')+arrow('right')+b('boot',t('xv6 startup','Mã khởi động xv6'),namesOf('kernel/boot/entry.S','kernel/boot/start.c')+' · M-mode')+'</div>','pulse')}</div>`+
   group('Hardware',t('Emulated by QEMU virt','Máy ảo QEMU virt'),'sky',
    row(b('cpu','CPU','RISC-V'),b('ram','RAM','128 MiB'),b('uart','UART0','IRQ 10'),b('plic','PLIC',t('Interrupt controller','Interrupt Controller')),b('disk','VirtIO',t('Disk · IRQ 1','Đĩa · IRQ 1'))),'chip'),
  kernel:kernelDiagram(lang,b,icon,focus),

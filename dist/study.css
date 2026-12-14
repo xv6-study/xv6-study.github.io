@@ -287,6 +287,11 @@ p.finished{color:var(--green);margin-top:15px}
 .fileOriginBadge{flex:none;border-radius:999px;padding:2px 7px;background:var(--surface);color:var(--text);font:600 11px/1.5 system-ui,sans-serif;white-space:nowrap}
 .fileOriginBadge[data-origin=added]{background:#c9f5df;color:#125639}
 .fileOriginBadge[data-origin=modified]{background:#ffe7af;color:#6c4706}
+.architectureOriginLegend:not(:empty){margin-bottom:var(--tight)}
+.architectureFileNames code{white-space:nowrap}
+.architectureFileNames .fileOriginBadge{display:inline-block;padding:0 4px;font-family:var(--mono);font-size:inherit}
+.fileOriginSr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
 .fileRow .fileOriginBadge{margin-left:auto}
 @container blue (max-width:420px){
  .fileRow:has(.fileOriginBadge){flex-wrap:wrap;column-gap:6px;row-gap:2px}

@@ -73,3 +73,10 @@ for(const en of [false,true]){
  assert.match(tree,/data-file="kernel\/tty\/console\.c"[^>]*>[^]*?<small class="fileOriginBadge" data-origin="modified"/)
  assert(tree.includes(en?'Unchanged or path-only changes':'Giữ nguyên hoặc chỉ đổi đường dẫn'))
 }
+
+for(const lang of ['en','vi']){
+ const ar=diagrams(lang)['kien-truc']
+ assert.match(ar,/<code class="fileOriginBadge" data-origin="modified"[^>]*>console\.c/)
+ assert.match(ar,/<code class="fileOriginBadge" data-origin="added"[^>]*>termios\.h/)
+ assert.match(ar,/<code>uart\.c<\/code>/)
+}
