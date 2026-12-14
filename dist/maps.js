@@ -22,6 +22,14 @@ const namesOf=(...paths)=>`<span class="architectureFileNames">${paths.map(path=
  const status=pathOrigin(path)
  return status?`<code class="fileOriginBadge" data-origin="${status}" title="${originLabel(status,en)}">${name}<span class="fileOriginSr"> · ${originLabel(status,en)}</span></code>`:`<code>${name}</code>`
  }).join(' · ')}</span>`
+const sharedKernel=()=>`<section class="architectureShared" aria-label="${t('Shared kernel components','Thành phần dùng chung trong kernel')}">
+ <h4>${t('Shared kernel components','Thành phần dùng chung')}</h4>
+ <ul>
+  <li><code>arch/</code><span>${t('RISC-V registers and address map','Thanh ghi RISC-V và bản đồ địa chỉ')}</span></li>
+  <li><code>lock/</code><span>${t('Spinlocks and sleep locks','Spinlock và sleeplock')}</span></li>
+  <li><code>lib/</code><span>${t('Kernel utilities','Hàm tiện ích kernel')}</span></li>
+ </ul>
+ </section>`
 const functionTree=()=>`
  <div class="apex violet">${b('ttyPurpose','TTY Layer','kernel/tty/console.c','','terminal')}</div>
  <div class="functionFork" aria-hidden="true"></div>
@@ -48,9 +56,15 @@ return {
     b('files','File System',namesOf('kernel/fs/fs.c','kernel/fs/file.c'))+
     group('I/O Management','','sky architectureIO',
      row(b('tty','TTY Layer',namesOf('kernel/tty/console.c','kernel/tty/termios.h')),b('drivers','Device Drivers',namesOf('kernel/drivers/uart.c','kernel/drivers/plic.c','kernel/drivers/virtio_disk.c'))))+
-   '</div>','chip')+
-  `<div class="bootrow"><div class="direct sky">${arrow()}<div><strong>MMIO</strong><small>${t('Runtime','Khi vận hành')}</small><strong>IRQ</strong></div>${arrow('up')}</div>${group(t('Firmware and startup','Firmware và khởi động'),t('Boot only','Chỉ lúc khởi động'),'gold',
-    '<div class="bootpath">'+b('firmware','QEMU Boot ROM','-bios none')+arrow('right')+b('boot',t('xv6 startup','Mã khởi động xv6'),namesOf('kernel/boot/entry.S','kernel/boot/start.c')+' · M-mode')+'</div>','pulse')}</div>`+
+   '</div>'+sharedKernel(),'chip')+
+  `<div class="bootrow"><div class="direct sky">${arrow()}<div><strong>MMIO</strong><small>${t('Runtime','Khi vận hành')}</small><strong>IRQ</strong></div>${arrow('up')}</div>${group(t('Firmware and startup','Firmware và khởi động'),t('Boot only','Chỉ lúc khởi động'),'gold architectureBoot',
+    '<div class="bootpath architectureBootPath">'+
+    b('firmware','QEMU Boot ROM','-bios none')+
+    '<span class="architectureBootArrow" aria-hidden="true">'+arrow('right')+'</span>'+
+    b('boot',t('xv6 startup','Mã khởi động xv6'),namesOf('kernel/boot/entry.S','kernel/boot/start.c')+' · M-mode')+
+    '<span class="architectureBootArrow"><code>mret</code>'+arrow('right')+'</span>'+
+    b('core','main()',namesOf('kernel/boot/main.c')+' · Kernel Space (S-mode)','architectureBootTarget')+
+    '</div>','pulse')}</div>`+
   group('Hardware',t('Emulated by QEMU virt','Máy ảo QEMU virt'),'sky',
    row(b('cpu','CPU','RISC-V'),b('ram','RAM','128 MiB'),b('uart','UART0','IRQ 10'),b('plic','PLIC',t('Interrupt controller','Interrupt Controller')),b('disk','VirtIO',t('Disk · IRQ 1','Đĩa · IRQ 1'))),'chip'),
  kernel:kernelDiagram(lang,b,icon,focus),

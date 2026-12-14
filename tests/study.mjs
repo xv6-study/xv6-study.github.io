@@ -82,7 +82,7 @@ const units=html=>Array.from(html.matchAll(/data-unit="([^"]+)"/g),m=>m[1])
 for(const [view,html] of Object.entries(en)){
  assert.deepEqual(units(html),units(drawingsByView[view]))
  assert(!/undefined|[À-ỹ]/.test(html))
- assert.equal((html.match(/class="arrow /g)||[]).length,{'ma-nguon':1,'kien-truc':5,'kernel':0,'tty':0,'tty-functions':0,'user-space':3}[view])
+ assert.equal((html.match(/class="arrow /g)||[]).length,{'ma-nguon':1,'kien-truc':6,'kernel':0,'tty':0,'tty-functions':0,'user-space':3}[view])
 }
 assert.match(en['kien-truc'],/ecall to kernel.*arrow down.*arrow up.*sret to user/)
 for(const id of all){

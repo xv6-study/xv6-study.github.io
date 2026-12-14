@@ -80,3 +80,14 @@ for(const lang of ['en','vi']){
  assert.match(ar,/<code class="fileOriginBadge" data-origin="added"[^>]*>termios\.h/)
  assert.match(ar,/<code>uart\.c<\/code>/)
 }
+
+for(const lang of ['en','vi']){
+ const ar=diagrams(lang)['kien-truc']
+ const common=ar.match(/<section class="architectureShared"[^>]*>.*?<\/section>/s)?.[0]
+ assert(common && ['arch/','lock/','lib/'].every(dir=>common.includes(dir)))
+ assert.deepEqual(listed(common),[])
+ const boot=ar.match(/<section class="cluster gold architectureBoot">.*?<\/section>/s)?.[0]
+ assert(boot && boot.includes('<code>mret</code>') && boot.includes('Kernel Space (S-mode)'))
+ assert.deepEqual(listed(boot),['firmware','boot','core'])
+ assert.match(ar,/class="direct sky".*?MMIO.*?IRQ.*?class="cluster gold architectureBoot"/s)
+}
