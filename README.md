@@ -6,15 +6,15 @@ GitHub Actions chạy kiểm thử mô hình và nội dung mỗi khi có thay �
 
 ## Cài TTY Lab trên điện thoại và tablet
 
-Mở [TTY Lab](https://xv6-study.github.io/) trong trình duyệt rồi chọn **Cài app** ở đầu trang. Trên điện thoại và tablet, mục này nằm trong nút **⋮ Tùy chọn** ở góc phải. Trên iPhone và iPad, dùng Safari, chọn **Chia sẻ → Thêm vào màn hình chính** và bật **Mở dưới dạng ứng dụng web** nếu có. Trên Android, chọn **Cài ứng dụng** trong Chrome.
+Trên máy tính, chọn **Cài app** ở đầu trang. Trên điện thoại và tablet, cài từ menu của trình duyệt. Trên iPhone và iPad, dùng Safari, chọn **Chia sẻ → Thêm vào màn hình chính** và bật **Mở dưới dạng ứng dụng web** nếu có. Trên Android, chọn **Cài ứng dụng** trong Chrome.
 
 Mở từ biểu tượng mới khi còn mạng để thiết bị lưu nội dung. Cả bốn tab hoạt động ngoại tuyến sau khi tải xong. Các liên kết GitHub cần mạng. Tiến độ lưu trên thiết bị và có thể tách biệt giữa trình duyệt và ứng dụng. Bản mới tải ngầm khi có mạng và áp dụng sau khi đóng mọi cửa sổ TTY Lab rồi mở lại.
 
 ## Giao diện trên điện thoại và tablet
 
-Ứng dụng cài từ biểu tượng TTY Lab vẫn giữ thanh trạng thái của máy, nên giờ và pin luôn hiện. Nội dung cuộn tràn tới mép màn hình, phía dưới các nút nổi. Bốn tab nằm trên thanh nổi ở cạnh dưới. Nút **☰** ở góc trái mở nhanh năm giai đoạn của lộ trình, Registers, Kiến trúc hệ thống và Chức năng TTY. Nút **⋮** ở góc phải chứa Cài app, đổi giao diện sáng tối và liên kết GitHub.
+Ứng dụng cài từ biểu tượng TTY Lab vẫn giữ thanh trạng thái của máy, nên giờ và pin luôn hiện. Nội dung cuộn tràn tới mép màn hình. Chỉ có một dải mờ mỏng ở mép trên để chữ nhạt dần khi cuộn qua. Bốn tab nằm trên thanh nổi ở cạnh dưới, và đây là thanh điều khiển duy nhất. Giao diện sáng tối giữ theo lựa chọn đã lưu.
 
-## Toàn màn hình
+## Toàn màn hình trên máy tính
 
 Khi trình duyệt cho phép, dùng nút bốn góc cạnh nút đổi giao diện để bật hoặc thoát toàn màn hình cho cả bốn tab. Nút phóng to trong Mô phỏng chỉ mở rộng sơ đồ.
 

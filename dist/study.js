@@ -10,7 +10,6 @@ import {blocks} from './blocks-data.js'
 import {english} from './english.js'
 import {views,diagrams} from './maps.js'
 import {initCourse} from './course.js'
-import {stages,route} from './roadmap.js'
 import {guides} from './course-data.js'
 
 const $=id=>document.getElementById(id)
@@ -153,8 +152,6 @@ function map(view,target,highlight){
  showUnit(valid?target:(selected[view]||views[view][2]),highlight,!!valid)
 }
 export function initStudy({navigate,jump,highlight,getSample,tryDemo,loadExample}){
- $('stageLinks').innerHTML=stages.map(({title},i)=>
-  `<a href="${route(i,0)}"><span>${i+1}</span>${esc(title)}</a>`).join('')
  const course=initCourse(reference,highlight)
  const showRegisters=registerLab(getSample,highlight)
  try{if(localStorage.getItem('hust.tty.language')==='en')lang='en'}catch{}

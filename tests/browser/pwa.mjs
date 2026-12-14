@@ -32,53 +32,58 @@ after(async () => {
   server.close()
 })
 
-// On touch screens the install, theme and GitHub controls live in the ⋮ sheet.
-async function openTool(page, id) {
-  if (await page.isVisible('#openTools')) {
-    await page.click('#openTools')
-    await page.waitForSelector('#mobileTools[open]')
-  }
-  await page.click(id)
-}
-async function toolVisible(page, id) {
-  if (!await page.isVisible('#openTools')) return page.isVisible(id)
-  await page.click('#openTools')
-  await page.waitForSelector('#mobileTools[open]')
-  const visible = await page.isVisible(id)
-  await page.keyboard.press('Escape')
-  await page.waitForSelector('#mobileTools:not([open])',{state:'attached'})
-  return visible
-}
+// Phones and tablets keep only the floating tab bar. The desktop header holds the other controls.
+const desktopSize = {viewport:{width:1100,height:760}, hasTouch:false, isMobile:false}
 
-test('install instructions and navigation fit both phone and tablet orientations', async t => {
-  for (const [device,platform] of [['iPhone 13','Safari'],['iPad (gen 7)','Safari'],['Pixel 5','Chrome']]) {
+test('phones and tablets show only the floating tab bar in both orientations', async t => {
+  for (const device of ['iPhone 13','iPad (gen 7)','Pixel 5']) {
     const context = await browser.newContext(devices[device])
     t.after(() => context.close())
     const page = await context.newPage()
     page.setDefaultTimeout(8000)
     await page.goto(url)
-    await openTool(page, '#installApp')
-    assert.equal(await page.isVisible('#mobileTools[open]'), false)
-    assert.match(await page.innerText('#installSteps'),new RegExp(platform))
+    await page.waitForSelector('#nodes .on')
     const {width,height} = page.viewportSize()
     for (const viewport of [{width,height},{width:height,height:width}]) {
       await page.setViewportSize(viewport)
-      await page.waitForSelector('#installGuide[open]')
-      const rect = await page.locator('#installGuide').boundingBox()
-      assert.ok(rect.x>=0 && rect.x+rect.width<=viewport.width && rect.y>=0 && rect.y+rect.height<=viewport.height+1)
-      await page.click('#installGuide button.bare')
       for (const tab of ['sim','blocks','road','terms']) {
         await page.click('nav [data-page="'+tab+'"]')
         await page.waitForSelector('#'+tab+':not([hidden])')
-        const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)
-        assert.ok(overflow<=1,device+' '+tab+' overflow '+overflow+'px at '+viewport.width)
-        // The tab bar floats inside the screen, above the bottom edge.
+        const state = await page.evaluate(() => ({
+          overflow: document.documentElement.scrollWidth - innerWidth,
+          header: getComputedStyle(document.querySelector('header')).backgroundColor,
+          fade: parseFloat(getComputedStyle(document.querySelector('header'),'::before').height)
+        }))
+        const where = device+' '+tab+' at '+viewport.width
+        assert.ok(state.overflow<=1, where+' overflow '+state.overflow+'px')
+        assert.equal(await page.isVisible('.header-actions'), false, where+' top controls')
+        assert.equal(await page.isVisible('header .brand'), false, where+' brand')
+        assert.equal(state.header, 'rgba(0, 0, 0, 0)', where+' header must not cover content')
+        assert.ok(state.fade < 40, where+' top fade '+state.fade+'px')
         const bar = await page.locator('header nav').boundingBox()
         assert.ok(bar.x>=0 && bar.x+bar.width<=viewport.width && bar.y+bar.height<viewport.height,
-          device+' '+tab+' tab bar at '+JSON.stringify(bar))
+          where+' tab bar at '+JSON.stringify(bar))
       }
-      await openTool(page, '#installApp')
     }
+    await context.close()
+  }
+})
+
+test('install instructions match the platform and fit the window', async t => {
+  for (const [device,platform] of [['iPhone 13','Safari'],['iPad (gen 7)','Safari'],['Pixel 5','Chrome']]) {
+    const context = await browser.newContext({userAgent:devices[device].userAgent, ...desktopSize})
+    t.after(() => context.close())
+    const page = await context.newPage()
+    page.setDefaultTimeout(8000)
+    await page.goto(url)
+    await page.click('#installApp')
+    assert.match(await page.innerText('#installSteps'),new RegExp(platform))
+    for (const viewport of [{width:1100,height:760},{width:860,height:560}]) {
+      await page.setViewportSize(viewport)
+      const rect = await page.locator('#installGuide').boundingBox()
+      assert.ok(rect.x>=0 && rect.x+rect.width<=viewport.width && rect.y>=0 && rect.y+rect.height<=viewport.height+1)
+    }
+    await page.click('#installGuide button.bare')
     await context.close()
   }
 })
@@ -114,40 +119,36 @@ test('standalone can reopen a lesson offline, keep progress and navigate all tab
 })
 
 test('app fullscreen covers the document across tabs and leaves diagram zoom independent',async t=>{
-  for (const device of ['Pixel 5','iPad (gen 7)']) {
-    const page=await browser.newPage(devices[device])
-    t.after(()=>page.close())
-    page.setDefaultTimeout(6500)
-    await page.goto(url)
-    await page.tap('#appFullscreen')
-    await page.waitForFunction(()=>document.fullscreenElement===document.documentElement)
-    await page.waitForSelector('#appFullscreen[data-mode="exit"]')
-    assert.equal(await toolVisible(page,'#installApp'),false)
-    await page.tap('#expand')
-    await page.waitForSelector('body.zoom')
-    await page.tap('#expand')
-    const {width,height}=page.viewportSize()
-    await page.setViewportSize({width:height,height:width})
-    for(const tab of ['terms','road','blocks','sim']){
-      await page.tap('nav [data-page="'+tab+'"]')
-      await page.waitForSelector('#'+tab+':not([hidden])')
-      assert.ok(await page.evaluate(()=>document.fullscreenElement===document.documentElement))
-    }
-    await page.tap('#appFullscreen')
-    await page.waitForSelector('#appFullscreen[data-mode="enter"]')
-    assert.ok(await page.evaluate(()=>!document.fullscreenElement))
-    await page.tap('#appFullscreen')
-    await page.waitForSelector('#appFullscreen[data-mode="exit"]')
-    await page.evaluate(()=>document.exitFullscreen())
-    await page.waitForSelector('#appFullscreen[data-mode="enter"]')
-    assert.equal(await toolVisible(page,'#installApp'),true)
-    await page.close()
+  const page=await browser.newPage(desktopSize)
+  t.after(()=>page.close())
+  page.setDefaultTimeout(6500)
+  await page.goto(url)
+  await page.click('#appFullscreen')
+  await page.waitForFunction(()=>document.fullscreenElement===document.documentElement)
+  await page.waitForSelector('#appFullscreen[data-mode="exit"]')
+  assert.equal(await page.isVisible('#installApp'),false)
+  await page.click('#expand')
+  await page.waitForSelector('body.zoom')
+  await page.click('#expand')
+  await page.setViewportSize({width:960,height:900})
+  for(const tab of ['terms','road','blocks','sim']){
+    await page.click('nav [data-page="'+tab+'"]')
+    await page.waitForSelector('#'+tab+':not([hidden])')
+    assert.ok(await page.evaluate(()=>document.fullscreenElement===document.documentElement))
   }
+  await page.click('#appFullscreen')
+  await page.waitForSelector('#appFullscreen[data-mode="enter"]')
+  assert.ok(await page.evaluate(()=>!document.fullscreenElement))
+  await page.click('#appFullscreen')
+  await page.waitForSelector('#appFullscreen[data-mode="exit"]')
+  await page.evaluate(()=>document.exitFullscreen())
+  await page.waitForSelector('#appFullscreen[data-mode="enter"]')
+  assert.equal(await page.isVisible('#installApp'),true)
 })
 
 test('installed fullscreen, unavailable APIs and rejected requests keep the four tabs usable',async t=>{
   for(const scenario of ['installed','unsupported','denied']){
-    const page=await browser.newPage({...devices['iPhone 13'],viewport:{width:320,height:650}})
+    const page=await browser.newPage({...desktopSize,viewport:{width:860,height:650}})
     t.after(()=>page.close())
     page.setDefaultTimeout(6000)
     await page.addInitScript(mode=>{
@@ -163,15 +164,15 @@ test('installed fullscreen, unavailable APIs and rejected requests keep the four
     },scenario)
     await page.goto(url)
     await page.waitForSelector('#appFullscreen')
-    if(scenario==='installed')assert.equal(await toolVisible(page,'#installApp'),false)
-    await page.tap('#appFullscreen')
+    if(scenario==='installed')assert.equal(await page.isVisible('#installApp'),false)
+    await page.click('#appFullscreen')
     await page.waitForSelector('html.compactToolbar')
     assert.equal(await page.locator('nav [data-page]:visible').count(),4)
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
-    await page.tap('nav [data-page="road"]')
+    await page.click('nav [data-page="road"]')
     await page.waitForSelector('#courseTitle')
-    await page.tap('#appFullscreen')
-    assert.ok(await toolVisible(page,'#theme'))
+    await page.click('#appFullscreen')
+    assert.ok(await page.isVisible('#theme'))
     await page.close()
   }
 })
@@ -202,7 +203,7 @@ test('all eight step tiles center their icons and captions across rotations and 
              [icon,name,value].some(r=>Math.abs(r.left+r.right-box.left-box.right)>2) ||
              icon.top<box.top || value.bottom>box.bottom)problems.push(button.dataset.index)
         }
-        const area=document.querySelector(zoom?'.simulator':'.top').getBoundingClientRect()
+        const area=document.querySelector(zoom?'.simulator':'header nav').getBoundingClientRect()
         if(area.left<side-1||area.right>innerWidth-side+1||(zoom&&area.bottom>innerHeight-21))problems.push('insets')
         if(document.documentElement.scrollWidth>innerWidth+1)problems.push('overflow')
         return problems
@@ -213,45 +214,17 @@ test('all eight step tiles center their icons and captions across rotations and 
   }
 })
 
-test('floating menus open lessons and tools, then hand the controls back to a desktop header',async t=>{
-  const context=await browser.newContext(devices['iPhone 13'])
-  t.after(()=>context.close())
-  const page=await context.newPage()
+test('a narrowing desktop window hands the header over to the floating tab bar and back',async t=>{
+  const page=await browser.newPage(desktopSize)
+  t.after(()=>page.close())
   page.setDefaultTimeout(6000)
   await page.goto(url)
-  await page.tap('#openShortcuts')
-  await page.waitForSelector('#shortcuts[open]')
-  const links=page.locator('#stageLinks a')
-  assert.equal(await links.count(),5)
-  const href=await links.nth(2).getAttribute('href')
-  await links.nth(2).tap()
-  await page.waitForSelector('#road:not([hidden])')
-  await page.waitForSelector('#shortcuts:not([open])',{state:'attached'})
-  assert.equal(await page.evaluate(()=>location.hash),href)
-  assert.equal(await page.getAttribute('nav [data-page="road"]','aria-current'),'page')
-
-  await page.tap('#openTools')
-  await page.waitForSelector('#mobileTools[open]')
-  const before=await page.getAttribute('#theme','aria-pressed')
-  await page.tap('#theme')
-  assert.notEqual(await page.getAttribute('#theme','aria-pressed'),before)
-  // A tap on the backdrop closes the sheet.
-  const {height}=page.viewportSize()
-  await page.mouse.click(10,height-120)
-  await page.waitForSelector('#mobileTools:not([open])',{state:'attached'})
-  await context.close()
-
-  const desktop=await browser.newPage({viewport:{width:1280,height:800}})
-  t.after(()=>desktop.close())
-  desktop.setDefaultTimeout(6000)
-  await desktop.goto(url)
-  await desktop.waitForSelector('#theme')
-  assert.equal(await desktop.isVisible('#openShortcuts'),false)
-  assert.equal(await desktop.isVisible('#theme'),true)
-  await desktop.setViewportSize({width:500,height:800})
-  await desktop.waitForSelector('#openTools',{state:'visible'})
-  assert.equal(await desktop.isVisible('#theme'),false)
-  await desktop.setViewportSize({width:1280,height:800})
-  await desktop.waitForSelector('#theme',{state:'visible'})
-  assert.equal(await desktop.isVisible('#openTools'),false)
+  await page.waitForSelector('#theme',{state:'visible'})
+  assert.equal(await page.isVisible('header .brand'),true)
+  await page.setViewportSize({width:500,height:800})
+  await page.waitForSelector('.header-actions',{state:'hidden'})
+  const bar=await page.locator('header nav').boundingBox()
+  assert.ok(bar.y+bar.height<800 && bar.y>600,'tab bar at '+JSON.stringify(bar))
+  await page.setViewportSize({width:1100,height:760})
+  await page.waitForSelector('#theme',{state:'visible'})
 })

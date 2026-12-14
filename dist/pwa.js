@@ -9,38 +9,10 @@
   const toggle = document.getElementById('appFullscreen')
   const message = document.getElementById('screenStatus')
   const root = document.documentElement
-  const shortcuts = document.getElementById('shortcuts')
-  const tools = document.getElementById('mobileTools')
-  const items = document.getElementById('toolItems')
-  const actions = items.parentElement
-  const mobile = matchMedia('(max-width:815px), (pointer:coarse)')
   const apple = /iPhone|iPad|iPod/.test(navigator.userAgent) ||
     (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
   const android = /Android/.test(navigator.userAgent)
   let promptEvent
-
-  // Reuse the desktop controls, including their keyboard and install handlers.
-  function positionTools() {
-    if (!mobile.matches) {
-      tools.close()
-      shortcuts.close()
-    }
-    ;(mobile.matches ? tools : actions).append(items)
-  }
-  positionTools()
-  mobile.addEventListener('change', positionTools)
-  document.getElementById('openShortcuts').onclick = () => shortcuts.showModal()
-  document.getElementById('openTools').onclick = () => tools.showModal()
-  for (const sheet of [shortcuts, tools]) {
-    sheet.addEventListener('click', event => {
-      if (event.target.closest('a')) sheet.close()
-      if (event.target !== sheet) return
-      const box = sheet.getBoundingClientRect()
-      if (event.clientX < box.left || event.clientX > box.right ||
-          event.clientY < box.top || event.clientY > box.bottom) sheet.close()
-    })
-    window.addEventListener('hashchange', () => sheet.close())
-  }
 
   // A fullscreen PWA window has no fullscreenElement. Only a session
   // requested by the page can be closed with exitFullscreen().
@@ -127,10 +99,7 @@
     updateDisplay()
     dialog.close()
   })
-  button.onclick = () => {
-    tools.close()
-    dialog.showModal()
-  }
+  button.onclick = () => dialog.showModal()
   install.onclick = async () => {
     const event = promptEvent
     if (!event) return
