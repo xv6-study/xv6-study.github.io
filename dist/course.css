@@ -124,7 +124,9 @@ pre em{white-space:nowrap;overflow-wrap:normal}
  #road .lessonBody .recall{padding:12px}
  #road .meta{font-size:11px}
 }
-@media(max-width:815px){
+@media(max-width:815px),(pointer:coarse) and (max-height:500px){
+ #road .coursegrid{grid-template-columns:1fr}
+ #road .checklist{position:static;max-height:none}
  #road .menuToggle{display:flex;gap:10px;width:100%;justify-content:flex-start;padding:11px 15px;color:var(--ac);text-align:left;font-size:15px;min-height:46px}
  #road .menuToggle svg:last-child{margin-left:auto}
  #road .menuToggle[aria-expanded=true] svg:last-child{transform:rotate(180deg)}

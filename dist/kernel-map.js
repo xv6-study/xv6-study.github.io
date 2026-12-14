@@ -23,10 +23,10 @@ add('kSys','violet','System Call Dispatcher','Điều phối syscall','syscall.c
  'read, write and ioctl have different handlers. A UART interrupt can arrive while a reader is asleep.',
  'syscall() đọc số hiệu trong a7 đã lưu, tra bảng syscalls[] và đặt kết quả trả về vào a0.',
  'read, write và ioctl có hàm xử lý riêng. Ngắt UART có thể đến trong khi tiến trình gọi read đang ngủ.')
-add('kFile','violet','File / Device Interface','Giao diện tệp và thiết bị','sysfile.c · file.c · devsw','file.c:117-141 file.c:143-163 file.c:107-113 sysfile.c:68-80 sysfile.c:82-95 sysfile.c:533-547 console.c:388-393',
+add('kFile','violet','File / Device Interface','File / Device Interface','sysfile.c · file.c · devsw','file.c:117-141 file.c:143-163 file.c:107-113 sysfile.c:68-80 sysfile.c:82-95 sysfile.c:533-547 console.c:388-393',
  'The file descriptor selects a struct file. Its type routes reads and writes to a pipe, an inode or a device. Only a device with an ioctl handler accepts ioctl here.',
  'For a console, the major number selects devsw[CONSOLE] and the minor number identifies tty0 or tty1.',
- 'Từ số fd, kernel tìm struct file. Kiểu tệp quyết định read và write đi tới pipe, inode hay thiết bị. ioctl chỉ dùng được với thiết bị có hàm ioctl.',
+ 'Từ số fd, kernel tìm struct file. Kiểu File quyết định read và write đi tới pipe, inode hay thiết bị. ioctl chỉ dùng được với thiết bị có hàm ioctl.',
  'Với console, major chọn devsw[CONSOLE], còn minor xác định tty0 hay tty1.')
 add('kTTY','sky','TTY Layer','Lớp TTY','console.c · lflag','console.c:38-63 console.c:132-145 console.c:304-315 console.c:353-370 console.c:87-106 console.c:210-241 console.c:388-393',
  'console.c manages two terminals. Each has buffers, input flags and a foreground process group. New bytes from the UART go to the active TTY.',
@@ -43,11 +43,11 @@ add('kUART','sky','UART Driver','Driver UART','uart.c · RHR / THR','uart.c:138-
  'RHR and THR share the same offset when DLAB is clear. A read receives a byte and a write sends one.',
  'uartintr() đọc byte nhận rồi gọi consoleintr(). Khi xuất, uartwrite() có thể ngủ chờ, còn uartputc_sync() liên tục kiểm tra trạng thái.',
  'Khi DLAB bằng 0, RHR và THR dùng chung độ lệch địa chỉ. Đọc để lấy byte, ghi để phát byte.')
-add('kFS','gold','File System','Hệ tệp','fs.c · log.c','fs.c:510-535 fs.c:544-570 log.c:203-232 file.c:143-163',
+add('kFS','gold','File System','File System','fs.c · log.c','fs.c:510-535 fs.c:544-570 log.c:203-232 file.c:143-163',
  'An inode identifies file data. readi() and writei() fetch blocks through bread(). The transaction log tracks modified blocks.',
  'Reading an ordinary file may reach the disk. Reading tty0 goes through the device table.',
- 'Inode mô tả dữ liệu tệp. readi() và writei() lấy khối qua bread(). Nhật ký giao dịch theo dõi các khối thay đổi.',
- 'Đọc tệp thường có thể cần truy cập đĩa. Đọc tty0 đi qua bảng thiết bị.')
+ 'Inode mô tả dữ liệu File. readi() và writei() lấy khối qua bread(). Nhật ký giao dịch theo dõi các khối thay đổi.',
+ 'Đọc File thường có thể cần truy cập đĩa. Đọc tty0 đi qua bảng thiết bị.')
 add('kCache','gold','Buffer Cache','Buffer Cache','bio.c · bread()','bio.c:90-115 fs.c:510-535',
  'bread() obtains a cached block. A valid block can be returned immediately. A miss starts disk I/O.',
  'This cache holds disk blocks. The TTY input buffer holds typed bytes.',
@@ -132,7 +132,7 @@ export const paths={
  ioctl:['ioctl() · TTY','ioctl() · TTY',[...sys('ioctl',5),['kFile','fileioctl() · FD_DEVICE','call',2],['kTTY','consoleioctl()','call',5]]],
  echo:['Kernel echo','Kernel echo',[['kUART'],['kTTY','consoleintr(c)','call',3],['kEcho','ECHO · consputc()','call',1],['kUART','uartputc_sync()','call',3],['hUART','THR','mmio',1]]],
  signal:['Ctrl+C / Ctrl+Z','Ctrl+C / Ctrl+Z',[['kUART'],['kTTY','consoleintr(c) · ISIG','call',2],['kProc','ksignal(-fgpgid, sig)','call']]],
- file:['File read · cache miss','Đọc tệp · thiếu khối',[...sys('read',3),['kFS','readi()','call'],['kCache','bread()','call'],['kDisk','virtio_disk_rw()','call'],['hDisk','QUEUE_NOTIFY','mmio',1]]],
+ file:['File read · cache miss','Đọc File · thiếu khối',[...sys('read',3),['kFS','readi()','call'],['kCache','bread()','call'],['kDisk','virtio_disk_rw()','call'],['hDisk','QUEUE_NOTIFY','mmio',1]]],
  pipe:['Pipe read','Đọc pipe',[...sys('read',3),['kPipe','piperead()','call',2]]]
 }
 

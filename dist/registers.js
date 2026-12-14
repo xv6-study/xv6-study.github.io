@@ -1,3 +1,4 @@
+import {enter,reveal} from './ui-motion.js'
 import {blank,hex,snapshot,byteText,echoBytes} from './model.js'
 import {esc} from './steps.js'
 import {revision,sources} from './sources.js'
@@ -154,6 +155,7 @@ export function registerLab(getSample,highlight){
  function showSource(i){
   const [path,a,b,h]=view.rows[index].refs[i]
   const text=sources[path].split('\n').slice(a-1,b)
+  get('regPath').textContent=path
   get('regGit').href=base+path+'#L'+a+'-L'+b
   const pre=get('regSource')
   pre.innerHTML=text.map((line,j)=>`<span class="${a+j===h?'hit':''}"><em>${a+j}</em>${highlight(line)}</span>`).join('')
@@ -168,7 +170,7 @@ export function registerLab(getSample,highlight){
   get('regInspector').innerHTML=`<div class="regname"><h2>${esc(r.name)}</h2><code>${esc(r.value)}</code></div>
    <div class="regmeta"><span>${view.kind}</span><span>${esc(r.where)}</span></div>
    ${bits}<h3>${esc(r.title)}</h3><p>${esc(r.detail)}</p>
-   <div class="source-head"><label class="select"><select id="regFile" aria-label="Mã nguồn liên quan đến Register">${options(r.refs.map(([p,a,b],k)=>[k,p+' · L'+a+'–'+b]),0)}</select>${icon('down')}</label>
+   <div class="refPath" id="regPath"></div><div class="source-head"><label class="select"><select id="regFile" aria-label="Mã nguồn liên quan đến Register">${options(r.refs.map(([p,a,b],k)=>[k,p.split('/').pop()+' · L'+a+'–'+b]),0)}</select>${icon('down')}</label>
    <a id="regGit" target="_blank" rel="noreferrer" aria-label="Mở mã trên GitHub" title="Mở mã trên GitHub">${icon('github',21)}</a></div>
    <pre id="regSource" tabindex="0" aria-label="Mã nguồn dự án"></pre>`
   showSource(0)
@@ -190,6 +192,8 @@ export function registerLab(getSample,highlight){
   groupIndex=n
   history.replaceState(null,'','#thanh-ghi/'+groups[n].id)
   render()
+  enter(get('regEvent'))
+  reveal(get('regEvent'),210,host.closest('details').querySelector('summary').offsetHeight)
  }
  const handy=(id,label,opts)=>`<label class="select"><select id="${id}" aria-label="${label}">${opts}</select>${icon('down')}</label>`
  return function open(id,focus){
@@ -239,6 +243,10 @@ export function registerLab(getSample,highlight){
    if(btn?.dataset.group)move(groups.findIndex(g=>g.id===btn.dataset.group))
    if(btn?.dataset.reg){
     focusRegister(+btn.dataset.reg)
+    const panel=get('regInspector')
+    enter(panel)
+    if(matchMedia('(max-width:890px)').matches)
+     reveal(panel,270,host.closest('details').querySelector('summary').offsetHeight)
     history.replaceState(null,'','#thanh-ghi/'+host.dataset.target)
    }
   }

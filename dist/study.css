@@ -28,7 +28,7 @@
 .apex .unit,.boundary .unit,.buildrow .unit{min-height:39px;padding:9px 20px;flex:none;width:auto}
 .apex .unit{background:#201c39;border-color:#7662b9}
 .apex.green .unit{background:#16322e;border-color:#3aab91}
-.apex strong,.directory strong{font-size:15px;font-family:var(--mono)}
+.apex strong{font-size:15px;font-family:var(--mono)}
 .split,.edges,.unitrow,.bootrow{display:grid;gap:var(--space);grid-template-columns:repeat(2,minmax(0,1fr))}
 /* The caption occupies its own track next to the trunk, above the two branches. */
 .fork{position:relative;display:grid;grid-template-columns:1fr 1fr;min-height:30px;padding-bottom:12px;align-items:center}
@@ -45,16 +45,6 @@
 .unitrow{gap:var(--tight)}
 .unitrow+.unitrow{margin-top:var(--tight)}
 .col3{grid-template-columns:repeat(3,minmax(0,1fr))}.col4{grid-template-columns:repeat(4,minmax(0,1fr))}.col5{grid-template-columns:repeat(5,minmax(0,1fr))}
-.directory{min-height:30px;background:none;border-color:transparent;justify-content:flex-start;text-align:left;padding:3px 5px;color:var(--tone)}
-.directory>span{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
-.directory small{margin:0;color:#b5bcd2}
-.leaves{--indent:18px;--step:6px;margin:3px 0 0 14px;display:grid;gap:var(--step);padding:4px 0 0 var(--indent)}
-.leaf{position:relative;justify-content:flex-start;text-align:left;padding:6px 12px;min-height:50px}
-.leaf:before,.leaf:after{position:absolute;content:'';left:calc(-1px - var(--indent));color:rgba(var(--rgb),.55)}
-.leaf:before{top:calc(-2px - var(--step));bottom:0;border-left:1px solid}
-.leaf:last-child:before{bottom:50%}
-.leaf:after{top:50%;width:var(--indent);border-bottom:1px solid}
-.leaf strong{font-family:var(--mono);font-size:14px;font-weight:500}
 .host{margin-top:var(--space)}
 .buildrow,.bootpath{justify-content:center;gap:16px}
 .buildrow{margin-top:15px;color:#8491ad}
@@ -162,9 +152,7 @@ p.finished{color:var(--green);margin-top:15px}
 @container blue (max-width:710px){
  #mapcontent{padding:14px;--panelpad:10px;--space:9px;--tight:6px}
  .unit{padding-inline:6px}.unit small{font-size:12px}
- .leaves{--indent:13px;margin-left:7px}
- .leaf strong{font-size:13px}
- .directory>span{gap:5px}.gtitle{gap:6px}
+ .gtitle{gap:6px}
  .bootpath .arrow.right{width:17px}.bootpath{gap:6px}
 }
 @container blue (max-width:560px){
@@ -172,10 +160,6 @@ p.finished{color:var(--green);margin-top:15px}
  .unit{padding:7px 4px;gap:5px}.unit strong{font-size:13px}
  .unit small{font-size:12px}
  .bluehead{padding:12px}.bluehead span{font-size:12px}
- .directory>span{display:block}.directory small{display:none}
- .leaf strong{font-size:12px;overflow-wrap:normal;word-break:normal}
- .leaves{margin-left:5px;--indent:8px;--step:5px}
- .leaf{min-height:62px}
  .col4{grid-template-columns:repeat(2,minmax(0,1fr))}
  .col5{grid-template-columns:repeat(6,1fr)}.col5 button{grid-column:span 2}.col5 button:nth-child(n+4){grid-column:span 3}
  .gtitle h3{font-size:14px}.gtitle>span{font-size:12px}
@@ -200,9 +184,6 @@ p.finished{color:var(--green);margin-top:15px}
  .col3 .unit:last-child strong,.col3 .unit:last-child small{display:inline}
  .col3 .unit:last-child small{margin-left:6px}
  #mapcontent{padding:8px;--panelpad:6px}
- .leaves{padding-left:0;margin-left:0}.leaf:after,.leaf:before{display:none}
- .unit.leaf{min-height:77px;text-align:center;justify-content:center}
- .unit.leaf strong{overflow-wrap:anywhere}
  .bootrow .gtitle>span{display:none}
  .gtitle{margin:2px 0 7px}.gtitle h3{font-size:13px}
  .bootrow .gtitle .icon{display:none}
@@ -265,4 +246,57 @@ p.finished{color:var(--green);margin-top:15px}
  .fnItem>span{display:grid;grid-template-columns:1fr 1.15fr;gap:7px;align-items:center;width:100%}
  .fnItem small{margin:0}
  .fnItem code{margin-top:3px;font-size:11px}
+}
+
+/* Source tree. Only directories that exist in Git are expandable. */
+.sourceTree{display:grid;gap:var(--space);margin:var(--space) 0}
+.sourceTree .split{align-items:start}
+.folderRow{position:relative;min-width:0}
+.sourceDir{background:var(--panel);border:1px solid rgba(var(--rgb),.3);border-radius:var(--radius-block)}
+.sourceDir>summary,.sourceNote>summary{padding:10px 12px;min-height:46px;gap:8px}
+.sourceDir>summary{justify-content:start;color:var(--tone)}
+.sourceDir>summary strong{font:600 15px var(--mono)}
+.sourceDir>summary span{font-size:12px;color:var(--dim);font-weight:450}
+.sourceDir>summary small{margin-left:auto;font:13px var(--mono);color:var(--dim)}
+.sourceDir[open]>summary>.icon:first-child{transform:none}
+.folderRow:has(>.dirInfo)>.sourceDir>summary{margin-right:44px}
+.dirInfo{position:absolute;right:2px;top:2px;width:44px;height:44px;color:var(--tone);border-radius:50%}
+.dirInfo:is(:hover,[aria-pressed=true]){background:rgba(var(--rgb),.14)}
+.fileList{display:grid;gap:4px;margin:0 8px 8px 20px;padding-left:10px;border-left:1px solid rgba(var(--rgb),.36)}
+.fileList .sourceDir{border:0;background:transparent}
+.fileList .sourceDir>summary{padding:6px;min-height:42px;border-radius:var(--radius-key)}
+.fileList .sourceDir>summary:is(:hover,details[open]>summary){background:rgba(var(--rgb),.08)}
+.fileList .fileList{margin:4px 0 6px 14px}
+.sourceTree .fileRow{justify-content:start;text-align:left;padding:7px 10px;gap:8px;min-height:42px;border-radius:var(--radius-key)}
+.fileRow strong{font:500 14px var(--mono);overflow-wrap:anywhere}
+.fileRow .icon{display:block}
+.rootFiles{display:grid;gap:5px;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr))}
+.sourceTree .gold{display:grid;gap:var(--space)}
+@container blue (max-width:650px){
+ .sourceTree .split{grid-template-columns:1fr}
+ .fileList{margin-left:13px;padding-left:7px}
+ .sourceDir>summary{gap:6px}
+}
+@container blue (max-width:355px){
+ .sourceDir>summary span{display:none}
+}
+.refPath{font:14px/1.45 var(--mono);color:var(--ac);margin:10px 0;overflow-wrap:anywhere}
+.sourceNote>summary{color:var(--ink);padding-inline:0;font-size:16px}
+.sourceNote p{margin-top:4px}
+.explanation .source-head a{display:flex;flex:none;width:40px;height:40px}
+#unitdialog{overscroll-behavior:contain}
+#unitdialog .dialog-heading{padding-block:6px}
+#unitdialog .dialog-heading h2{font-size:17px}
+#compactinfo{padding:4px 14px 14px}
+#compactinfo pre{max-height:min(48dvh,440px);font-size:13px}
+#compactinfo .sourceNote[open]~pre{max-height:none;overflow-y:hidden}
+#compactinfo .sourceNote[open]~.source-head{position:sticky;top:53px;background:var(--panel);z-index:1;padding-block:5px}
+@media(prefers-reduced-motion:no-preference){
+ .sourceDir[open]>.fileList,.sourceNote[open]>p,#unitdialog[open]{animation:studyIn .18s ease-out}
+ @keyframes studyIn{from{opacity:.55;translate:0 4px}}
+}
+
+.onlyRange{font:13px var(--mono);color:var(--dim);margin-right:auto}
+@container blue (min-width:775px){
+ [data-dir="user/"]>.fileList{grid-template-columns:repeat(2,minmax(0,1fr))}
 }

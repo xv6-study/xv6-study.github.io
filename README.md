@@ -46,6 +46,12 @@ Giao diện dùng tiếng Việt và giữ tên kỹ thuật bằng tiếng Anh,
 
 Sơ đồ hiện cả hai chiều trên một màn hình: lưới Input từ Keyboard tới `read()` ở trên, dải Output ở dưới gồm hai làn Application và Kernel Echo cùng đổ vào UART TX rồi tới Terminal. Trên điện thoại, trang tự cuộn tới phần đang chạy. Keyboard mang màu Host vì phím được gõ trên máy thật, ngoài máy ảo. Mũi tên nét đứt biểu diễn tín hiệu ngắt IRQ, không phải byte dữ liệu. Trong Input Buffer, số phía trên mỗi ô là chỉ số vật lý, các nhãn bên dưới cho biết vị trí của `r`, `w` và `e`. Mở rộng để xem đủ 128 ô.
 
+## Cây mã nguồn xv6
+
+[Mã nguồn](https://xv6-study.github.io/#so-do/ma-nguon) hiển thị các thư mục và File theo commit ghi trong `dist/sources.js`. Chọn File để đọc đoạn mã đã lưu ngoại tuyến. Biểu tượng GitHub mở bản đầy đủ ở cùng commit.
+
+Khi đổi commit tham chiếu, cập nhật các đoạn mã của bài học rồi chạy `node scripts/sync-tree.mjs /đường/dẫn/đến/hedieuhanh-hust`. Lệnh này kiểm tra từng đoạn mã với Git và tạo lại `dist/file-previews.js` từ danh sách File tại commit đó. Các File chưa có trong bài học được trích tối đa 24 dòng đầu. Chạy `npm test` để kiểm tra và tạo lại cache.
+
 ## Lộ trình
 
 [Lộ trình](https://xv6-study.github.io/#lo-trinh) gồm 31 bài theo 5 giai đoạn. Mở mục lục bằng cách chạm tên giai đoạn trên màn hình nhỏ.

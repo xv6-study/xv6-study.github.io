@@ -1,3 +1,4 @@
+import {enter,reveal} from './ui-motion.js'
 import {termDiagrams, diagramFigure, bindDiagrams} from './term-diagrams.js'
 import {revision} from './sources.js'
 import {icon} from './icons.js'
@@ -55,6 +56,13 @@ export function renderGlossary(el,registerIndex){
   `<details class="box"><summary>${heading}${icon('down')}</summary>${content(i+1,definition)}</details>`
  ).join('')
  bindDiagrams(el,diagrams)
+ for(const details of others.querySelectorAll('details')){
+  details.ontoggle=()=>{
+   if(!details.open||el.hidden)return
+   enter(details.querySelector('figure'))
+   reveal(details,380)
+  }
+ }
  const empty=el.querySelector('#empty')
  empty.textContent='Không có thuật ngữ phù hợp.'
  const input=el.querySelector('input'), list=[panel,...others.querySelectorAll('details')]

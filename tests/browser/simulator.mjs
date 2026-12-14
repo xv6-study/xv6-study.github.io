@@ -403,6 +403,7 @@ test('input, echo and application share stable controls through the trace',async
     await page.setViewportSize({width,height:768})
     const rows=await page.evaluate(()=>{
       const get=id=>document.getElementById(id)
+      window.scrollTo(0,0)
       get('reset').click()
       document.querySelector('[data-byte="13"]').click()
       return Array.from({length:16},(_,i)=>{
@@ -411,7 +412,10 @@ test('input, echo and application share stable controls through the trace',async
         if(i===7)get('explain').click()
         const board=document.querySelector('.simulator')
         const stage=document.querySelector('.routeStage')
-        return [get('play').getBoundingClientRect().top+scrollY,board.scrollWidth-board.clientWidth,
+        // Sticky controls stay fixed in viewport coordinates while the map scrolls.
+        const play=get('play').getBoundingClientRect()
+        const sticky=getComputedStyle(board.querySelector('.controls')).position==='sticky'
+        return [play.top+(sticky?0:scrollY),board.scrollWidth-board.clientWidth,
           get('outputPath').dataset.stage,stage.scrollHeight-stage.clientHeight]
       })
     })
@@ -646,4 +650,99 @@ test('rounded controls stay aligned across the four views, including reduced mot
   await page.click('#close')
   assert.equal(await radius('.keys button'),12)
   assert.equal(await page.locator('#mode span').first().evaluate(e=>getComputedStyle(e).transitionDuration),'0s')
+})
+
+test('source tree separates subsystems, keeps old links and opens individual User Space files',async t=>{
+ const page=await openLab(t)
+ await page.setViewportSize({width:320,height:568})
+ await page.emulateMedia({reducedMotion:'reduce'})
+ await page.goto('http://tty.test/#so-do/ma-nguon')
+ const dir=name=>page.locator('[data-dir="'+name+'/"]')
+ await dir('kernel').locator(':scope > summary').click()
+ for(const name of ['trap','drivers']){
+   const folder=dir('kernel/'+name)
+   await folder.locator('summary').click()
+   const paths=await folder.locator('[data-file]').evaluateAll(nodes=>nodes.map(b=>b.dataset.file))
+   assert(paths.length&&paths.every(p=>p.startsWith('kernel/'+name+'/')))
+ }
+ await dir('kernel').locator(':scope > summary').click()
+ await dir('user').locator(':scope > summary').click()
+ await page.click('[data-file="user/echo.c"]')
+ const check=async path=>{
+   await page.locator('#unitdialog[open]').waitFor()
+   assert.equal(await page.textContent('#compactinfo .refPath'),path)
+   assert((await page.getAttribute('#compactinfo .githubline','href')).includes('/'+path+'#L'))
+   assert(await page.locator('#compactinfo pre span').count()>3)
+   await page.click('#unitdialog .bare')
+ }
+ await check('user/echo.c')
+ await page.reload()
+ await check('user/echo.c')
+ await page.goto('http://tty.test/#so-do/ma-nguon/interrupt')
+ await check('kernel/trap/trap.c')
+ assert(await dir('kernel/trap').evaluate(d=>d.open))
+})
+
+test('phone playback follows visible targets above controls and navigation',async t=>{
+ const page=await openLab(t)
+ await page.emulateMedia({reducedMotion:'reduce'})
+ for(const [width,height] of [[320,568],[360,800],[390,844],[430,932],[768,1024]]){
+  await page.setViewportSize({width,height})
+  const issues=await page.evaluate(()=>{
+   const el=s=>document.querySelector(s)
+   const rect=s=>el(s).getBoundingClientRect()
+   const issues=[]
+   const check=()=>{
+    const active=rect('.node.on button,.lane [aria-pressed=true],#txNode[aria-pressed=true],#displayNode[aria-pressed=true]')
+    const play=rect('#play')
+    if(active.top<0||active.bottom>rect('.controls').top||play.bottom>rect('nav').top||
+     !el('#play').contains(document.elementFromPoint(play.x+8,play.y+15))||
+     el('.simulator').scrollWidth>el('.simulator').clientWidth)issues.push(el('#outputPath').dataset.stage)
+   }
+   scrollTo(0,0)
+   el('#tryDemo').click()
+   check()
+   el('#play').click()
+   for(let i=0;i<6;i++){el('#next').click();check()}
+   el('#reset').click()
+   el('#play').click()
+   check()
+   el('#play').click()
+   return issues
+  })
+  assert.deepEqual(issues,[],String(width))
+ }
+})
+
+test('glossary reveals a newly opened diagram and the chosen register on short screens',async t=>{
+ const page=await openLab(t,'#thuat-ngu')
+ await page.setViewportSize({width:320,height:568})
+ await page.emulateMedia({reducedMotion:'reduce'})
+ const term=page.locator('#otherTerms details').filter({has:page.locator('summary',{hasText:'Input Buffer'})})
+ await term.locator('summary').evaluate(e=>{scrollTo(0,e.getBoundingClientRect().top+scrollY-400);e.click()})
+ await page.waitForFunction(()=>document.querySelector('#otherTerms details[open] .td-scene')?.getBoundingClientRect().top<350)
+ await page.click('#registerPanel summary')
+ await page.click('#regList [data-reg="1"]')
+ await page.waitForFunction(()=>{
+  const top=document.querySelector('#regInspector').getBoundingClientRect().top
+  return top>=document.querySelector('#registerPanel summary').getBoundingClientRect().bottom&&top<240
+ })
+})
+
+test('mobile output animation uses visible buttons and respects reduced motion', async t=>{
+ const page=await openLab(t)
+ await page.setViewportSize({width:320,height:568})
+ for(const reduce of [false,true]){
+  await page.emulateMedia({reducedMotion:reduce?'reduce':'no-preference'})
+  const tracks=await page.evaluate(()=>{
+   document.querySelector('#tryDemo').click()
+   document.querySelector('#play').click()
+   return Array.from({length:6},()=>{
+    document.querySelector('#next').click()
+    const button=document.querySelector('[data-out][aria-pressed=true],#txNode[aria-pressed=true],#displayNode[aria-pressed=true]')
+    return button.getAnimations().some(a=>a.constructor.name==='Animation'&&button.offsetHeight>0)
+   })
+  })
+  assert.deepEqual(tracks,Array(6).fill(!reduce))
+ }
 })

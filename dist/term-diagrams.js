@@ -1,3 +1,4 @@
+import {enter,resizePanel} from './ui-motion.js'
 import {blank, snapshot, byteText, display, bytes} from './model.js'
 import {icon} from './icons.js'
 import {esc} from './steps.js'
@@ -262,7 +263,11 @@ export function bindDiagrams(el,diagrams){
       if(!button||figure.dataset.stage===button.dataset.stageIndex)return
       figure.dataset.stage=button.dataset.stageIndex
       for(const b of figure.querySelectorAll('button'))b.setAttribute('aria-pressed',b===button)
-      figure.querySelector('.td-scene').innerHTML=diagrams[figure.dataset.diagram].draw(+figure.dataset.stage)
+      const scene=figure.querySelector('.td-scene')
+      resizePanel(scene,()=>{
+       scene.innerHTML=diagrams[figure.dataset.diagram].draw(+figure.dataset.stage)
+      })
+      enter(scene)
     }
   }
 }

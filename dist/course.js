@@ -1,3 +1,4 @@
+import {enter,resizePanel} from './ui-motion.js'
 import {lessons,stages,route,total,resolveLesson,sampleLink,markdown,roadmapSource,theory,questions} from './roadmap.js'
 import {guides} from './course-data.js'
 import {courseProgress} from './course-progress.js'
@@ -65,9 +66,8 @@ function architecture(item,i){
 }
 function sourceView(item){
  return `<p>${inline(item.intro)}</p>
- <label class="select courseSelect"><select aria-label="Đoạn mã cần đọc">${guides[item.topic].code.map(([unit,ref,name],k)=>{
-  const [p,a,b]=blocks[unit].refs[ref]
-  return `<option value="${k}">${k+1}. ${name} · ${p} · L${a}–${b}</option>`
+ <label class="select courseSelect"><select aria-label="Đoạn mã cần đọc">${guides[item.topic].code.map(([,,name],k)=>{
+  return `<option value="${k}">${k+1}. ${name}</option>`
  }).join('')}</select>${icon('down')}</label>
  <p class="codePurpose"></p><div class="fileRef"><a class="githubline" target="_blank" rel="noreferrer"></a></div>
  <pre tabindex="0" aria-label="Mã nguồn của bài"></pre>`
@@ -101,13 +101,13 @@ export function initCourse(reference,highlight,placeTheme){
  let [s,i]=progress.active
  let url
  const get=selector=>host.querySelector(selector)
- const small=matchMedia('(max-width:815px)')
+ const small=matchMedia('(max-width:815px),(pointer:coarse) and (max-height:500px)')
  function refresh(){
   const count=checks.flat().filter(Boolean).length
   get('.completion b').textContent=count+' / '+total+' bài'
   get('progress').value=count
   get('.persistence').classList.toggle('unsaved',!progress.saved)
-  get('.persistence').textContent=progress.saved?'Tiến độ lưu trên thiết bị này.':'Chưa lưu được. Hãy tải tệp .md để giữ tiến độ.'
+  get('.persistence').textContent=progress.saved?'Tiến độ lưu trên thiết bị này.':'Chưa lưu được. Hãy tải File .md để giữ tiến độ.'
   get('.finished').hidden=count!==total
   host.querySelectorAll('[data-stage-id]').forEach((button,j)=>{
    const n=checks[j].filter(Boolean).length
@@ -175,7 +175,9 @@ export function initCourse(reference,highlight,placeTheme){
   if(get('#answered'))get('#answered').onchange=e=>{progress.answer(i,e.target.checked);refresh()}
   get('.menuToggle').onclick=e=>{
    const button=e.currentTarget
-   button.setAttribute('aria-expanded',button.getAttribute('aria-expanded')!=='true')
+   resizePanel(get('.checklist'),()=>{
+    button.setAttribute('aria-expanded',button.getAttribute('aria-expanded')!=='true')
+   })
   }
   refresh()
   if(!small.matches){
@@ -186,6 +188,7 @@ export function initCourse(reference,highlight,placeTheme){
   if(oldQuestion){
    get('.recall').scrollIntoView({block:'center'})
   }else if(focus){
+   enter(get('.lessonBody'))
    get('#courseTitle').focus({preventScroll:true})
    const top=get('.checkpoint').getBoundingClientRect().top
    if(top<0||top>innerHeight*.40)get('.checkpoint').scrollIntoView({block:'start'})

@@ -1,3 +1,4 @@
+import {viewport,reduced} from './ui-motion.js'
 import {bufferHTML} from './buffer.js'
 import {modes,blank,byteText,keyText,display,snapshot,bytes,traceFor,hex} from './model.js'
 import {createPlayback} from './playback.js'
@@ -39,19 +40,34 @@ function terminalHTML(s){
     return '<span class="'+(run[0]==='p'?'appColor':'echoColor')+'">'+esc(content)+'</span>'
   }).join('')
 }
-// Input and output share one stage. Mark the active part and, when it has
-// left the screen (mostly on phones), scroll just enough to show it.
-let route
-function showRoute(output){
-  if(route===output)return
-  const first=route===undefined
-  route=output
-  $('nodes').classList.toggle('current',!output)
-  $('outputPath').classList.toggle('current',output)
-  if(first)return
-  const target=$(output?'outputPath':'nodes'),box=target.getBoundingClientRect()
-  if(box.top<0||box.bottom>innerHeight)target.scrollIntoView({block:'nearest',
-    behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})
+// Follow the current row, leaving room for playback, navigation and safe areas.
+function followStep(){
+  const board=document.querySelector('.simulator')
+  const wide=document.body.classList.contains('zoom')
+  const mobile=matchMedia('(max-width:815px),(pointer:coarse)').matches
+  if(!mobile&&!wide&&innerHeight>=850)return
+  const active=document.querySelector('#nodes .on button,.lane [aria-pressed=true],#txNode[aria-pressed=true],#displayNode[aria-pressed=true]')
+  if(!active||page!=='sim')return
+  const view=viewport()
+  const top=wide?board.querySelector('.keybar').getBoundingClientRect().bottom+6:view.top+6
+  const controls=board.querySelector('.controls')
+  const sticky=getComputedStyle(controls).position==='sticky'
+  const bottom=(wide?board.getBoundingClientRect().bottom:view.bottom)-(sticky?controls.offsetHeight:0)-6
+  const box=active.getBoundingClientRect()
+  // Keep the whole Input or Output group in view where there is room.
+  const group=active.closest('#nodes,#outputPath')||active
+  const area=group.getBoundingClientRect()
+  let target=area.height<=bottom-top?area:box
+  if(step>=8||phase!=='tty'){
+    const start=step===8?box.top:$('outputPath').getBoundingClientRect().top
+    const end=$('displayNode').getBoundingClientRect().bottom
+    if(end-start<=bottom-top){
+      const note=$('flowNote').getBoundingClientRect()
+      target={top:start,bottom:note.bottom-start<=bottom-top?note.bottom:end}
+    }
+  }
+  const dy=target.top<top?target.top-top:target.bottom>bottom?target.bottom-bottom:0
+  if(dy)(wide?board:window).scrollBy({top:dy,behavior:reduced()||$('speed').value>=4?'instant':'smooth'})
 }
 function echoView(){
   const {s,op,m,tx,sent,shown,results}=current
@@ -210,7 +226,9 @@ function render(){
   const letter=({3:'^C',127:'DEL',13:'CR',32:'␣',4:'^D',21:'^U',23:'^W'})[byte]||keyText(byte)
   keyLabel(letter)
   const active=position()
-  showRoute(step>8||phase!=='tty')
+  const output=step>8||phase!=='tty'
+  $('nodes').classList.toggle('current',!output)
+  $('outputPath').classList.toggle('current',output)
   const hasOutput=step===6&&current.tx.length>0
   const {s}=current
   const pending=bytes(s).map(byteText).join('')
@@ -233,6 +251,7 @@ function render(){
   $('next').disabled=step===end&&!queue.length
   $('announce').textContent='Bước '+step+suffix+' · '+info.title
   showPlay();inspect();state()
+  if(playing)followStep()
   animateStep(playback.track,active,current,byte)
   for(const cell of all('#cells [data-change]:not([data-change=""]) .cell')){
     playback.track(cell,{transform:['scale(.82)','scale(1.06)','scale(1)']},0,.4,'ease-out')
@@ -260,7 +279,7 @@ function togglePlay(){
   if(playing){pause();return}
   preview=false;playing=true
   if(finished){seek(1);render()}
-  else {showRoute(step>8||phase!=='tty');showPlay()}
+  else {showPlay();followStep()}
   playback.start()
 }
 function jump(k){
@@ -269,6 +288,7 @@ function jump(k){
   else seek(typeof k==='number'?Math.max(1,Math.min(end,k)):k)
   if(step>1)preview=false
   render()
+  followStep()
   playback.start(true)
 }
 function tell(text){
@@ -329,8 +349,8 @@ function tryDemo(play=true){
     byte=13
   }
   seek(8);preview=false;render()
-  document.querySelector('.simulator').scrollIntoView({block:'nearest'})
   if(play)togglePlay()
+  else followStep()
 }
 function reset(){
   pause();more(false);queue.length=0;prior=blank();seek(1);byte=97;preview=true;$('notice').hidden=true;render()

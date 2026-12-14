@@ -43,7 +43,7 @@ export const functions={
   code:'consoleioctl()',refs:'console.c:210-227 termios.h:7-22 user/ulib.c:165-195',peer:'flags'
  },
  multiTTY:{
-  vi:['Quản lý nhiều TTY','Ctrl+T gọi switchtty() để đổi cons.active giữa tty0 và tty1. Kernel phát đầu ra đã giữ hoặc vẽ lại dòng hiển thị rồi khôi phục phần nhập đang sửa nếu chế độ cho phép.','Đổi terminal sẽ chuyển nơi nhận phím tiếp theo. Các mô tả tệp đã mở vẫn gắn với minor ban đầu.','Chuyển tty0 và tty1 bằng Ctrl+T'],
+  vi:['Quản lý nhiều TTY','Ctrl+T gọi switchtty() để đổi cons.active giữa tty0 và tty1. Kernel phát đầu ra đã giữ hoặc vẽ lại dòng hiển thị rồi khôi phục phần nhập đang sửa nếu chế độ cho phép.','Đổi terminal sẽ chuyển nơi nhận phím tiếp theo. Các File Descriptor đã mở vẫn gắn với minor ban đầu.','Chuyển tty0 và tty1 bằng Ctrl+T'],
   en:['Multi-TTY Management','Ctrl+T calls switchtty() to change cons.active between tty0 and tty1. The kernel flushes pending output or redraws the current line and restores editable text when the mode allows.','Switching changes where the next keystroke goes. Open file descriptors keep their original minor numbers.','Switch tty0 and tty1 with Ctrl+T'],
   code:'switchtty()',refs:'console.c:254-276 console.c:289-296 console.c:59-63 user/init.c:15-49',peer:'switch'
  },

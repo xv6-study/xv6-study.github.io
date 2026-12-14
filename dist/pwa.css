@@ -200,3 +200,25 @@ body.zoom #appUpdate{display:none}
   #appUpdate{flex-wrap:wrap;justify-content:flex-end;padding:12px 14px;gap:10px}
   #appUpdate div{width:100%}
 }
+
+@media(max-width:815px),(pointer:coarse){
+ body:not(.zoom) .simulator .controls{
+  position:sticky;bottom:var(--bottom-space);z-index:5;background:var(--panel);
+  border-radius:var(--radius-block);box-shadow:var(--float-shadow)
+ }
+ .keys button,.controls button,#expand{min-height:40px}
+ #ticks{gap:0}
+ #ticks button{height:36px;padding-inline:1.5px}
+}
+@media(max-width:445px){
+ .progress{flex-direction:column;align-items:stretch;gap:0;margin-bottom:6px}
+ .keys button,#expand{min-width:clamp(29px,8.6vw,38px)}
+ .keybar{padding-inline:4px;gap:4px}
+ .keys{gap:4px}
+ .controls #play{white-space:nowrap;gap:4px;padding-inline:4px}
+}
+@media(max-width:365px){
+ .keys{gap:3px}
+ .controls #play{font-size:12px}
+ .controls #play .icon{width:14px}
+}

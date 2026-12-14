@@ -131,3 +131,22 @@ assert(!examples.irq.draw(1).includes('PLIC'))
 assert.match(examples.discipline.draw(2),/SIGINT/)
 assert.match(examples.fg.draw(1),/SIGTTIN/)
 console.log(scenarios,'glossary diagram states in both languages, source diagram links OK')
+
+import {previews} from '../dist/file-previews.js'
+import {fileRefs} from '../dist/source-tree.js'
+import {kernelDirs} from '../dist/paths.js'
+const files=[...drawingsByView['ma-nguon'].matchAll(/data-file="([^"]+)"/g)].map(m=>m[1])
+assert.equal(files.length,93)
+assert.deepEqual(files.slice().sort(),Object.keys(previews).sort())
+const kernelFiles=Object.entries(kernelDirs).flatMap(([dir,names])=>names.map(n=>'kernel/'+dir+'/'+n))
+assert.deepEqual(files.filter(p=>p.startsWith('kernel/')).sort(),[...kernelFiles,'kernel/defs.h','kernel/param.h','kernel/types.h'].sort())
+assert.equal(files.filter(p=>/^user\/[^/]+$/.test(p)).length,29)
+for(const path of files){
+ const refs=fileRefs(path)
+ assert(refs.length,path)
+ for(const ref of refs){
+  assert.equal(ref[0],path)
+  const lines=excerpt(ref)
+  assert(lines.every(l=>typeof l==='string')&&lines.join('').trim(),path)
+ }
+}

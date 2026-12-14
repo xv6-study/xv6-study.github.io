@@ -84,7 +84,7 @@ export function lesson(frame,prior,byte,step){
   return item(commit?'read() trả về':'read() vẫn chờ',text,'Lời gọi hệ thống',
     [['Đã gọi từ trước','read(0, buf, '+m.count+')'],['Trạng thái',commit?'Đã trả về':'SLEEPING'],['Dữ liệu',res],['Kết quả',commit?out+' byte':'Chưa trả về']],
     [commit?con(169,197,...(kind==='eof'?[171,177]:[180,186])):con(147,167,162,165),con(132,145,133,140),span('user/usys.pl',14,28,19,21),span('trap.c',50,69,54,68),span('syscall.h',2,9,6),span('syscall.c',148,163,154,158),span('sysfile.c',68,80,79),span('file.c',117,131,127,130),con(386,393,390),span('trampoline.S',143,154,153)],
-    'Ứng dụng đã gọi read() qua ecall từ trước. IRQ của UART không gọi read() thay ứng dụng. Chọn tệp ở trên để lần theo syscall.')
+    'Ứng dụng đã gọi read() qua ecall từ trước. IRQ của UART không gọi read() thay ứng dụng. Chọn File ở trên để lần theo syscall.')
 }
 
 export const outputNames=['ttydemo','write()','consolewrite()','uartwrite()','UART TX','Terminal']

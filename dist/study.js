@@ -1,3 +1,6 @@
+import {fileRefs} from './source-tree.js'
+import {previews} from './file-previews.js'
+import {enter,reveal} from './ui-motion.js'
 import {paths} from './kernel-map.js'
 import {functions as ttyFunctions} from './tty-functions.js'
 import {registerLab,registerTargets,registerIndex} from './registers.js'
@@ -40,15 +43,17 @@ function setup(){
 }
 const names={'ma-nguon':'Cấu trúc mã nguồn','kien-truc':'Kiến trúc dự án',kernel:'Kernel và phần cứng',tty:'Bên trong console.c','tty-functions':'Các nhóm chức năng TTY','user-space':'User Space của đồ án'}
 export function excerpt([p,a,b]){
- const lines=sources[p]?.split('\n')||[]
+ const lines=(sources[p]??previews[p])?.split('\n')||[]
  return Array.from({length:b-a+1},(_,i)=>extra[p]?.[a+i]??lines[a+i-1])
 }
-function reference(card,id,index,highlight){
- const ref=blocks[id].refs[index], [p,a,b]=ref
+function reference(card,id,index,highlight,refs=blocks[id].refs){
+ const ref=refs[index], [p,a,b]=ref
  const src=card.querySelector('pre')
  card.querySelector('.githubline').href=base+p+'#L'+a+'-L'+b
  src.innerHTML=excerpt(ref).map((line,i)=>`<span><em>${a+i}</em>${highlight(line)}</span>`).join('')
- src.scrollTop=0
+ src.scrollTop=src.scrollLeft=0
+ const path=card.querySelector('.refPath')
+ if(path)path.textContent=p
 }
 const ttyLabels=['Cấu trúc struct tty','Xử lý phím điều khiển','Flags và ioctl','Khởi tạo Console']
 function referenceLabel(id,i){
@@ -56,24 +61,38 @@ function referenceLabel(id,i){
  const label=guides.flatMap(g=>g.code).find(([unit,index])=>unit===id&&index===i)?.[2]
  return label?label+' · ':''
 }
-function explain(card,id,highlight,index=0){
- const {refs,related,title,description,example}=blocks[id]
+function explain(card,id,highlight,index=0,path){
+ const {related,title,description,example}=blocks[id]||{}
+ const refs=path?fileRefs(path):blocks[id].refs
+ const compact=card.id==='compactinfo'
  const also=typeof related==='number'?simulation(related):related&&related!==selectedView?blockLink(related,viewLabel(related)):''
  const peer=ttyFunctions[id]?.peer
  const crossLink=peer?blockLink('tty/'+peer,'Xem trong console.c'):
   id==='kTTY'?blockLink('tty-functions',viewLabel('tty-functions'))+blockLink('tty','console.c'):
   selectedView==='tty'?blockLink('tty-functions',viewLabel('tty-functions'))+blockLink('kernel/kTTY',viewLabel('kernel')):
   selectedView==='kien-truc'&&['drivers','syscall','memory','process','files','tty'].includes(id)?blockLink('kernel',viewLabel('kernel')):''
- card.innerHTML=`<div class="meta">${icon('detail',16)}${viewLabel(selectedView)}</div>
- <h2>${title}</h2><p>${description}</p><p class="subnote">${example}</p>
- <div class="source-head"><label class="select"><select aria-label="Dòng mã đối chiếu">${refs.map(([p,a,b],i)=>`<option value="${i}">${referenceLabel(id,i)}${p} · L${a}${a!==b?'–'+b:''}</option>`).join('')}</select>${icon('down')}</label>
+ const note=title?`<p>${description}</p><p class="subnote">${example}</p>`:''
+ const intro=note&&(compact||path)?`<details class="sourceNote" ${!path?'open':''}><summary>${title}${icon('down',16)}</summary>${note}</details>`:note
+ const options=refs.map(([p,a,b],i)=>{
+  const label=referenceLabel(id,path&&blocks[id]?blocks[id].refs.indexOf(refs[i]):i)
+  return `<option value="${i}">${label||(path?'':p.split('/').pop()+' · ')}L${a}${a!==b?'–'+b:''}</option>`
+ }).join('')
+ const [file,start,end]=refs[0]
+ const range=path&&refs.length===1?`<span class="onlyRange">${previews[file]?'Xem trước · ':''}L${start}–${end}</span>`:
+  `<label class="select"><select aria-label="Dòng mã đối chiếu">${options}</select>${icon('down')}</label>`
+ card.innerHTML=`${compact||path?'':'<div class="meta">'+icon('detail',16)+viewLabel(selectedView)+'</div><h2>'+title+'</h2>'}
+ ${intro}<div class="refPath"></div>
+ <div class="source-head">${range}
  <a class="githubline" target="_blank" rel="noreferrer" aria-label="Mở đoạn mã trên GitHub" title="Mở trên GitHub">${icon('github',21)}</a></div>
  <pre tabindex="0"></pre>${also||crossLink?'<div class="quick">'+crossLink+also+'</div>':''}`
  const step=({uart:2,plic:3,cpu:4,driver:5,echo:6,syscall:1,reader:8,interrupt:4})[id]
  if(step)card.insertAdjacentHTML('beforeend','<div class="quick"><a href="#thanh-ghi/'+registerTargets[step-1]+'">'+icon('chip',16)+'Xem Registers'+'</a></div>')
- card.querySelector('select').selectedIndex=index
- reference(card,id,index,highlight)
- card.querySelector('select').onchange=e=>reference(card,id,+e.target.value,highlight)
+ const select=card.querySelector('select')
+ if(select){
+  select.selectedIndex=index
+  select.onchange=e=>reference(card,id,+e.target.value,highlight,refs)
+ }
+ reference(card,id,index,highlight,refs)
 }
 // Direct accesses to the displayed fields, grouped by function. The input
 // group includes all three indices, not only the bytes in buf.
@@ -102,19 +121,25 @@ function showFields(id,units,chosen){
   }
  }
 }
+const unitKey=btn=>btn.dataset.unit||'file/'+btn.dataset.file
 function showUnit(id,highlight,inspect,button){
  selected[selectedView]=id
- const units=[...$('mapcontent').querySelectorAll('[data-unit]')]
+ const units=[...$('mapcontent').querySelectorAll('[data-unit],[data-file]')]
  const tracing=selectedView==='kernel'&&kernelPath
- const chosen=button||(tracing?units[selectedEvent]:units.find(b=>b.dataset.unit===id))||units[0]
+ const chosen=button||(tracing?units[selectedEvent]:units.find(b=>unitKey(b)===id))||units[0]
  if(tracing)selectedEvent=units.indexOf(chosen)
+ const path=chosen.dataset.file
+ if(path){
+  for(let d=chosen.closest('details');d;d=d.parentElement.closest('details'))d.open=true
+  if(inspect&&!button)chosen.scrollIntoView({block:'center'})
+ }
  const index=Number(chosen.closest('[data-ref]')?.dataset.ref||0)
  units.forEach(e=>e.setAttribute('aria-pressed',e===chosen))
  if(selectedView==='tty')showFields(id,units,chosen)
- explain($('unitinfo'),id,highlight,index)
+ explain($('unitinfo'),id,highlight,index,path)
  $('unitinfo').scrollTop=0
  if(inspect&&matchMedia('(max-width: 1020px)').matches){
-  explain($('compactinfo'),id,highlight,index)
+  explain($('compactinfo'),id,highlight,index,path)
   $('unitdialog').showModal()
   $('unitdialog').scrollTop=0
  }
@@ -137,9 +162,20 @@ function map(view,target,highlight){
   const back=$('mapcontent').querySelector('[data-overview]')
   if(back)back.onclick=()=>switchPath('')
  }
+ const smallTree=view==='ma-nguon'&&$('mapcontent').clientWidth<=650
+ if(view==='ma-nguon'){
+  const dirs=$('mapcontent').querySelectorAll('[data-dir]')
+  for(const dir of dirs){
+   if(!smallTree&&['kernel/','user/'].includes(dir.dataset.dir))dir.open=true
+   dir.querySelector('summary').onclick=()=>{
+    if(!dir.open)requestAnimationFrame(()=>{if(dir.open)reveal(dir,220)})
+   }
+  }
+ }
  $('mapcontent').dataset.map=view
- const valid=target&&Array.from($('mapcontent').querySelectorAll('[data-unit]')).some(e=>e.dataset.unit===target)
- showUnit(valid?target:(selected[view]||views[view][2]),highlight,!!valid)
+ enter($('mapcontent'))
+ const valid=target&&Array.from($('mapcontent').querySelectorAll('[data-unit],[data-file]')).some(e=>unitKey(e)===target)
+ showUnit(valid?target:(selected[view]||(smallTree?'repo':views[view][2])),highlight,!!valid)
 }
 export function initStudy({navigate,jump,highlight,getSample,tryDemo,loadExample}){
  // A single switch follows the active heading when the desktop toolbar is hidden.
@@ -170,6 +206,7 @@ export function initStudy({navigate,jump,highlight,getSample,tryDemo,loadExample
   const group=registerIndex.get(name)
   if(group||!$('registers').hasChildNodes())showRegisters(group,name)
   history.replaceState(null,'','#thanh-ghi/'+$('registers').dataset.target)
+  reveal(panel,340)
  }
  const apply=()=>{
   if($('unitdialog').open)$('unitdialog').close()
@@ -197,7 +234,7 @@ export function initStudy({navigate,jump,highlight,getSample,tryDemo,loadExample
      selected.kernel=list[selectedEvent][0]
     }else if(!focus)selected.kernel=views.kernel[2]
    }
-   map(tabs.includes(v)?v:selectedView,focus,highlight)
+   map(tabs.includes(v)?v:selectedView,v==='ma-nguon'&&focus==='file'?location.hash.split('/').slice(2).join('/'):focus,highlight)
   }
   if(page==='road')course.open(v,focus)
   else placeTheme()
@@ -215,9 +252,9 @@ export function initStudy({navigate,jump,highlight,getSample,tryDemo,loadExample
   const btn=e.target.closest('button')
   if(!btn)return
   if(btn.dataset.view)go('so-do/'+btn.dataset.view)
-  if(btn.dataset.unit){
-   showUnit(btn.dataset.unit,highlight,true,btn)
-   history.replaceState(null,'','#so-do/'+selectedView+'/'+(selectedView==='kernel'&&kernelPath?'path/'+kernelPath+'/'+selectedEvent:btn.dataset.unit))
+  if(btn.dataset.unit||btn.dataset.file){
+   showUnit(unitKey(btn),highlight,true,btn)
+   history.replaceState(null,'','#so-do/'+selectedView+'/'+(selectedView==='kernel'&&kernelPath?'path/'+kernelPath+'/'+selectedEvent:unitKey(btn)))
   }
  })
  window.addEventListener('hashchange',apply)

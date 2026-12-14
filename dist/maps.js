@@ -1,9 +1,11 @@
+import {sourceTree} from './source-tree.js'
 import {kernelDiagram} from './kernel-map.js'
 import {branches,functions as ttyFunctions} from './tty-functions.js'
 import {icon} from './icons.js'
 import {english} from './english.js'
 import {blocks} from './blocks-data.js'
 export const views={'ma-nguon':['Mã nguồn','folder','tty'],'kien-truc':['Kiến trúc','layers','firmware'],kernel:['Kiến trúc Kernel','chip','kFile'],tty:['console.c','code','devsw'],'tty-functions':['Chức năng TTY','tree','ttyPurpose'],'user-space':['User Space','process','edit']}
+const repository=sourceTree()
 export function diagrams(lang,focus){
 const en=lang==='en'
 const t=(english,vietnamese)=>en?english:vietnamese
@@ -13,9 +15,7 @@ const group=(title,meta,color,contents,glyph='layers')=>`<section class="cluster
 const arrow=(dir='down')=>`<i aria-hidden="true" class="arrow ${dir}"></i>`
 const junction=label=>`<div class="junction">${arrow()}<span>${label}</span></div>`
 const fork=label=>`<div class="fork"><span>${label}</span></div>`
-const tree=(color,root,children)=>`<section class="cluster branch ${color}">${root}<div class="leaves">${children.join('')}</div></section>`
 const root=(id,title,color='violet',glyph='github')=>`<div class="apex ${color}">${button(id,title,'','',glyph)}</div>`
-const leaf=(id,title,sub)=>button(id,title,sub,'leaf')
 const b=button
 const functionTree=()=>`
  <div class="apex violet">${b('ttyPurpose','TTY Layer','kernel/tty/console.c','','terminal')}</div>
@@ -32,22 +32,7 @@ const functionTree=()=>`
  }).join('')}</div>`
 return {
  'tty-functions':functionTree(),
- 'ma-nguon':root('repo','hedieuhanh-hust/')+fork('')+
-  `<div class="split">${tree('violet',b('kernel','kernel/','xv6 Kernel','directory','folder'),[
-   leaf('tty','tty/console.c · tty/termios.h',t('TTY and input modes','TTY và chế độ nhập')),
-   leaf('interrupt','trap/trap.c · drivers/plic.c · drivers/uart.c','Interrupts & Drivers'),
-   leaf('files','trap/syscall.c · fs/sysfile.c · fs/file.c',t('System calls, files and devices','System Call, tệp và thiết bị')),
-   leaf('process','proc/proc.c · proc/proc.h · proc/signal.h','Processes & Signals'),
-   leaf('core','boot/main.c · mm/vm.c · fs/fs.c',t('Startup, memory and file system','Khởi tạo, Memory và File System'))
-  ])}${tree('green',b('user','user/',t('Programs and libraries','Chương trình và thư viện'),'directory','folder'),[
-   leaf('init','init.c',t('Launch two shells','Khởi chạy hai shell')),
-   leaf('shell','sh.c',t('Line editing and job control','Soạn dòng và Job Control')),
-   leaf('ulib','ulib.c · user.h',t('Terminal helpers','Các hàm hỗ trợ terminal')),
-   leaf('stub','usys.pl',t('Generate system call stubs','Sinh System Call Stubs')),
-   leaf('demo','ttydemo.c',t('Test three TTY modes','Thử ba chế độ TTY'))
-  ])}</div>`+
-  group(t('Tools and documentation','Công cụ và tài liệu'),'Host','gold host',
-   row(b('mkfs','mkfs/mkfs.c',t('Create disk image','Tạo Disk Image')),b('build','Makefile · test-jobctl.py',t('Build and test','Biên dịch và kiểm thử')),b('docs','README.md · DESIGN.md',t('Usage and design','Hướng dẫn và thiết kế'))),'folder')+
+ 'ma-nguon':root('repo','hedieuhanh-hust/')+repository+
   `<div class="buildrow sky"><span><code>kernel/kernel</code> + <code>fs.img</code></span>${arrow('right')}${b('qemu','QEMU virt','','','chip')}</div>`,
  'kien-truc':group('User Space','U-mode','green',
    row(b('init',t('init and shell','init và shell'),'init.c · sh.c'),b('apps',t('Applications','Ứng dụng'),'cat · ttydemo · spin'),b('stub',t('Library and syscall stubs','Thư viện và System Call Stubs'),'ulib.c · usys.S')),'process')+
