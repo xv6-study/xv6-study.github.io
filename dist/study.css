@@ -338,8 +338,9 @@ p.finished{color:var(--green);margin-top:15px}
 
 .onlyRange{font:13px var(--mono);color:var(--dim);margin-right:auto}
 
-.architectureShared{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--tight);margin-top:var(--tight)}
-@container blue (max-width:515px){.architectureShared{grid-template-columns:minmax(0,1fr)}}
+.architectureShared{display:grid;grid-template-columns:minmax(0,1fr);margin-top:var(--tight)}
+.architectureSharedNotes{display:flex;flex-wrap:wrap;gap:4px 12px}
+.architectureSharedNotes code{color:var(--tone)}
 .architectureBoot .architectureBootPath{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1.15fr) auto minmax(0,1fr);align-items:stretch;gap:5px}
 .architectureBootPath .unit{min-width:0}
 .architectureBootArrow{display:flex;flex-direction:column;justify-content:center;align-items:center;color:var(--tone);gap:2px}
@@ -350,3 +351,6 @@ p.finished{color:var(--green);margin-top:15px}
  .architectureBootArrow{flex-direction:row;gap:5px}
  .architectureBootPath .architectureBootArrow .arrow.right{transform:rotate(90deg);width:18px}
 }
+
+.architectureShared .unit{border-style:dashed}
+.architectureJobControl{display:block;margin-top:3px}

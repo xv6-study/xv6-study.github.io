@@ -92,3 +92,14 @@ for(const lang of ['en','vi']){
  assert.deepEqual(listed(boot),['firmware','boot','core'])
  assert.match(ar,/class="direct sky".*?MMIO.*?IRQ.*?class="cluster gold architectureBoot"/s)
 }
+
+for(const lang of ['en','vi']){
+ const ar=diagrams(lang)['kien-truc']
+ const user=ar.match(/<section class="cluster green">.*?<\/section>/s)?.[0]
+ assert(user)
+ assert.deepEqual(listed(user),['init','apps','stub','userFsTools','userTests'])
+ assert.match(user,/Job Control: <code>jobs<\/code> · <code>fg<\/code> · <code>bg<\/code>/)
+ assert.match(user,/data-unit="userFsTools".*?ls\.c.*?mkdir\.c.*?rm\.c.*?ln\.c/s)
+ assert.match(user,/data-unit="userTests".*?usertests\.c.*?forktest\.c/s)
+ assert(!user.includes('test-jobctl.py'))
+}

@@ -22,7 +22,12 @@ const namesOf=(...paths)=>`<span class="architectureFileNames">${paths.map(path=
  const status=pathOrigin(path)
  return status?`<code class="fileOriginBadge" data-origin="${status}" title="${originLabel(status,en)}">${name}<span class="fileOriginSr"> · ${originLabel(status,en)}</span></code>`:`<code>${name}</code>`
  }).join(' · ')}</span>`
-const sharedKernel=()=>`<div class="architectureShared">${b('shared',t('Shared components','Thành phần dùng chung'),'arch/ · lock/ · lib/')}</div>`
+const sharedKernel=()=>`<div class="architectureShared">${b('shared',t('Shared components','Thành phần dùng chung'),
+ `<span class="architectureSharedNotes">
+  <span><code>arch/</code> · ${t('RISC-V registers and address map','Thanh ghi RISC-V và bản đồ địa chỉ')}</span>
+  <span><code>lock/</code> · ${t('Synchronization locks','Khóa đồng bộ')}</span>
+  <span><code>lib/</code> · ${t('Kernel helpers','Hàm tiện ích kernel')}</span>
+ </span>`)}</div>`
 const functionTree=()=>`
  <div class="apex violet">${b('ttyPurpose','TTY Layer','kernel/tty/console.c','','terminal')}</div>
  <div class="functionFork" aria-hidden="true"></div>
@@ -41,7 +46,11 @@ return {
  'ma-nguon':root('repo','hedieuhanh-hust/')+repository[lang]+
   `<div class="buildrow sky"><span><code>kernel/kernel</code> + <code>fs.img</code></span>${arrow('right')}${b('qemu','QEMU virt','','','chip')}</div>`,
  'kien-truc':`<div class="architectureOriginLegend">${originLegend(en)}</div>`+group('User Space','U-mode','green',
-   row(b('init',t('init and shell','init và shell'),namesOf('user/init.c','user/sh.c')),b('apps',t('Applications','Ứng dụng'),namesOf('user/cat.c','user/ttydemo.c','user/spin.c')),b('stub',t('Library and syscall stubs','Thư viện và System Call Stubs'),namesOf('user/ulib.c','user/usys.S'))),'process')+
+   row(b('init',t('init and shell','init và shell'),namesOf('user/init.c','user/sh.c')+'<span class="architectureJobControl">Job Control: <code>jobs</code> · <code>fg</code> · <code>bg</code></span>'),
+       b('apps',t('Applications','Ứng dụng'),namesOf('user/cat.c','user/echo.c','user/grep.c','user/ttydemo.c','user/spin.c')),
+       b('stub',t('Library and syscall stubs','Thư viện và System Call Stubs'),namesOf('user/ulib.c','user/usys.S')))+
+   row(b('userFsTools',t('File System utilities','Tiện ích File System'),namesOf('user/ls.c','user/mkdir.c','user/rm.c','user/ln.c')),
+       b('userTests',t('Test programs','Chương trình kiểm thử'),namesOf('user/usertests.c','user/forktest.c'))),'process')+
    `<div class="junction double"><span>${t('ecall to kernel','ecall vào kernel')}</span>${arrow()}${arrow('up')}<span>${t('sret to user','sret về user')}</span></div>`+
   group('Kernel Space',t('S-mode at runtime','S-mode khi vận hành'),'violet',
    row(b('syscall',t('Traps and system calls','Trap và System Call'),namesOf('kernel/trap/trap.c','kernel/trap/syscall.c')),b('process','Processes',namesOf('kernel/proc/proc.c','kernel/proc/sysproc.c')),b('memory','Memory',namesOf('kernel/mm/vm.c','kernel/mm/kalloc.c')))+
