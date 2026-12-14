@@ -46,7 +46,7 @@ return {
    row(b('syscall',t('Traps and system calls','Trap và System Call'),namesOf('kernel/trap/trap.c','kernel/trap/syscall.c')),b('process','Processes',namesOf('kernel/proc/proc.c','kernel/proc/sysproc.c')),b('memory','Memory',namesOf('kernel/mm/vm.c','kernel/mm/kalloc.c')))+
    '<div class="architectureSubsystems">'+
     b('files','File System',namesOf('kernel/fs/fs.c','kernel/fs/file.c'))+
-    group('I/O Management',t('Functional group','Nhóm chức năng'),'sky architectureIO',
+    group('I/O Management','','sky architectureIO',
      row(b('tty','TTY Layer',namesOf('kernel/tty/console.c','kernel/tty/termios.h')),b('drivers','Device Drivers',namesOf('kernel/drivers/uart.c','kernel/drivers/plic.c','kernel/drivers/virtio_disk.c'))))+
    '</div>','chip')+
   `<div class="bootrow"><div class="direct sky">${arrow()}<div><strong>MMIO</strong><small>${t('Runtime','Khi vận hành')}</small><strong>IRQ</strong></div>${arrow('up')}</div>${group(t('Firmware and startup','Firmware và khởi động'),t('Boot only','Chỉ lúc khởi động'),'gold',
