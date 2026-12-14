@@ -319,7 +319,7 @@ function loadExample(sample,lesson,back){
     seek(saved.position)
     freeSession=null
   }
-  $('mode').value=mode
+  $('mode').querySelector(`input[value="${mode}"]`).checked=true
   render()
 }
 function tryDemo(play=true){
@@ -380,7 +380,12 @@ function init(){
   }
   $('play').onclick=togglePlay;$('reset').onclick=reset
   $('speed').onchange=()=>{playback.setSpeed(+$('speed').value);$('speed').blur()}
-  $('mode').onchange=e=>{mode=e.target.value;reset();$('mode').blur();tell('Phiên mới · '+modes[mode].label)}
+  html('mode',Object.entries(modes).map(([value,{label}])=>
+    `<label><input type="radio" name="ttyMode" value="${value}" ${value===mode?'checked':''}><span>${label}</span></label>`
+  ).join(''))
+  $('mode').onchange=e=>{mode=e.target.value;reset();tell('Phiên mới · '+modes[mode].label)}
+  // Return typing to the simulator after a tap, but keep native arrow navigation.
+  $('mode').onclick=e=>{if(e.detail&&e.target.matches('input'))e.target.blur()}
   $('explain').onclick=()=>{code=false;inspect()}
   $('source').onclick=()=>{code=true;inspect()}
   $('more').onclick=()=>more($('morePanel').hidden)
@@ -396,7 +401,7 @@ function init(){
     if(current.tx.length)return jump(target)
     const why=current.m.echo?'Chưa có ký tự trong phần đang sửa nên thao tác xóa không phát byte nào.':
       current.m.canon?'No-Echo vẫn giữ dữ liệu trong Input Buffer để giao cho read() khi chốt dòng.':'Raw giao byte trực tiếp cho ứng dụng. ttydemo dùng printf() để in mã phím sau khi đọc.'
-    dialog('Không gửi echo',`<p>${why}</p><p>Trong lượt này, kernel không ghi echo vào THR. Chọn Cả dòng (Cooked) rồi thử phím A để xem nhánh phát.</p>`)
+    dialog('Không gửi echo',`<p>${why}</p><p>Trong lượt này, kernel không ghi echo vào THR. Chọn Cooked rồi thử phím A để xem nhánh phát.</p>`)
   }
   $('consNode').onclick=()=>seeOutput(6)
   $('syncNode').onclick=()=>seeOutput('tx')

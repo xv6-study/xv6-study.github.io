@@ -114,7 +114,7 @@ test('standalone can reopen a lesson offline, keep progress and navigate all tab
   await offline.waitForSelector('#registerIntro .term-diagram')
   await offline.goto(url+'#mo-phong/bai/5/0')
   await offline.waitForSelector('#returnLesson')
-  assert.equal(await offline.inputValue('#mode'),'raw')
+  assert.equal(await offline.inputValue('#mode input:checked'),'raw')
   assert.deepEqual(errors,[])
 })
 

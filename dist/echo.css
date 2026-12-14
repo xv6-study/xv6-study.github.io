@@ -87,7 +87,7 @@
  .node .value{margin-top:2px}
 }
 
-#tryDemo{margin-left:auto;padding:8px 12px;border:1px solid var(--line);border-radius:9px;color:var(--ac);background:var(--panel);white-space:nowrap}
+#tryDemo{margin-left:auto;min-height:42px;padding:8px 12px;border:1px solid var(--line);border-radius:9px;color:var(--ac);background:var(--panel);white-space:nowrap}
 #tryDemo:hover{border-color:var(--ac)}
 #sim .heading{flex-wrap:wrap}
 /* Both paths leave the node above them. Only the last two rows are shared. */
@@ -141,8 +141,11 @@
 @media(max-width:760px){
  #sim .heading h1{width:100%}
  #tryDemo{margin-left:0}
- #sim .mode{width:auto}
- #sim .mode>span:first-child{display:none}
+}
+@media(max-width:359px){
+ #mode,#tryDemo{font-size:12px}
+ #mode label{min-width:40px}
+ #tryDemo{padding-inline:7px}
 }
 @container board (max-width:590px){
   .lane{--gapY:13px;--h:32px;padding-inline:5px;grid-template-rows:40px repeat(4,var(--h))}

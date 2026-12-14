@@ -135,9 +135,34 @@ test('old register links open the glossary with the requested row on mobile', as
   await page.waitForSelector('#registerPanel:not([open])')
 })
 
+test('input modes fit a phone and support keyboard navigation without stepping the simulator',async t=>{
+  const page=await openLab(t)
+  const modes=page.getByRole('radiogroup',{name:'Chế độ nhập'})
+  assert.deepEqual(await modes.locator('span').allTextContents(),['Cooked','Raw','No-Echo'])
+  for(const width of [320,360,390,768]){
+    await page.setViewportSize({width,height:800})
+    const row=await modes.boundingBox()
+    const demo=await page.locator('#tryDemo').boundingBox()
+    assert.ok(row.x>=demo.x+demo.width && row.x+row.width<=width)
+    assert.ok(Math.abs(row.y+row.height/2-demo.y-demo.height/2)<1)
+  }
+  await modes.getByRole('radio',{name:'Cooked'}).focus()
+  for(const name of ['Raw','No-Echo','Cooked']){
+    await page.keyboard.press('ArrowRight')
+    assert.ok(await modes.getByRole('radio',{name}).isChecked())
+    assert.equal(await page.textContent('#notice'),'Phiên mới · '+name)
+    assert.equal(await page.getAttribute('#outputPath','data-stage'),'1')
+  }
+  await modes.getByRole('radio',{name:'Raw'}).click()
+  await page.keyboard.press('b')
+  assert.equal(await page.textContent('#keyLetter'),'B')
+  await finish(page)
+  assert.equal(await page.textContent('#appData'),'b')
+})
+
 test('simulator links preserve the live byte and mode in the register panel', async t => {
   const page = await openLab(t)
-  await page.selectOption('#mode', 'raw')
+  await page.getByRole('radio',{name:'Raw'}).check()
   await page.click('[data-byte="98"]')
   await page.click('#nodes [data-index="2"]')
   await page.click('#regLink')
@@ -474,7 +499,7 @@ test('roadmap presets load the correct input, mode and output and leave free inp
       await page.goto('http://tty.test/#lo-trinh/'+i+'/2')
       await page.click('#road .samples a[href="#mo-phong/bai/'+i+'/'+j+'"]')
       await page.waitForSelector('#returnLesson')
-      assert.equal(await page.inputValue('#mode'),mode)
+      assert.equal(await page.inputValue('#mode input:checked'),mode)
       assert.equal(await page.getAttribute('#outputPath','data-stage'),String(position))
       if(i===5&&j===0){
         assert.equal(await page.textContent('#cells [data-slot="0"] .cell'),'a')
@@ -491,7 +516,7 @@ test('roadmap presets load the correct input, mode and output and leave free inp
   await page.click('[data-page="sim"]')
   await page.waitForSelector('#sim')
   assert.equal(await page.textContent('#screen'),'b')
-  assert.equal(await page.inputValue('#mode'),'cooked')
+  assert.equal(await page.inputValue('#mode input:checked'),'cooked')
 })
 
 test('five stages restore legacy progress and export a partial course',async t=>{

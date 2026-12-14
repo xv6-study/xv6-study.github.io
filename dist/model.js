@@ -1,8 +1,8 @@
 // A single foreground reader, no competing UART bytes, one possible schedule.
 export const modes = {
-  cooked:{label:'Cooked (cả dòng)', flags:7, canon:true, echo:true, count:127},
-  raw:{label:'Raw (từng ký tự)', flags:0, canon:false, echo:false, count:1},
-  noecho:{label:'No-Echo (ẩn ký tự)', flags:6, canon:true, echo:false, count:64}
+  cooked:{label:'Cooked', flags:7, canon:true, echo:true, count:127},
+  raw:{label:'Raw', flags:0, canon:false, echo:false, count:1},
+  noecho:{label:'No-Echo', flags:6, canon:true, echo:false, count:64}
 }
 export const hex=b=>'0x'+b.toString(16).toUpperCase().padStart(2,'0')
 export const byteText=b=>({3:'^C',4:'^D',8:'BS',10:'\\n',13:'\\r',21:'^U',23:'^W',32:'␣',127:'DEL'})[b]||String.fromCharCode(b)

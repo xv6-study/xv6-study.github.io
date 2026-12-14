@@ -49,11 +49,10 @@
     <div class="heading">
       <h1>Đường đi của một phím bấm</h1>
       <button id="tryDemo" title="Xem đầu ra của ttydemo với dữ liệu mẫu">Thử abc + Enter</button>
-      <label class="mode"><span>Chế độ nhập</span><span class="select"><select id="mode" aria-label="Chế độ nhập" title="Đổi chế độ sẽ bắt đầu lượt mô phỏng mới">
-        <option value="cooked">Cooked (cả dòng)</option>
-        <option value="raw">Raw (từng ký tự)</option>
-        <option value="noecho">No-Echo (ẩn ký tự)</option>
-      </select><i data-icon="down"></i></span></label>
+      <div class="mode">
+        <span>Chế độ nhập</span>
+        <div id="mode" role="radiogroup" aria-label="Chế độ nhập" title="Đổi chế độ sẽ bắt đầu lượt mô phỏng mới"></div>
+      </div>
     </div>
     <div class="workspace">
       <section class="box simulator" aria-label="Sơ đồ tương tác">
