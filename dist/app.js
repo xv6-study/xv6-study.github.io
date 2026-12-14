@@ -48,8 +48,9 @@ function followStep(){
   const active=document.querySelector('#nodes .on button,.lane [aria-pressed=true],#txNode[aria-pressed=true],#displayNode[aria-pressed=true]')
   if(!active||page!=='sim')return
   const view=viewport()
-  const top=wide?board.querySelector('.keybar').getBoundingClientRect().bottom+6:view.top+6
-  const bottom=(wide?board.getBoundingClientRect().bottom:view.bottom)-6
+  const bar=board.querySelector('.keybar').getBoundingClientRect()
+  const top=(wide?board.getBoundingClientRect().top:view.top)+6
+  const bottom=(wide?bar.top:view.bottom)-6
   const box=active.getBoundingClientRect()
   // Keep the whole Input or Output group in view where there is room.
   const group=active.closest('#nodes,#outputPath')||active
@@ -70,9 +71,8 @@ function followStep(){
     if(last)target={top:start,bottom:last}
   }
   // Include the inline controls only if they fit alongside the current step.
-  const bar=board.querySelector('.keybar').getBoundingClientRect()
-  if(!wide&&box.bottom-bar.top<=bottom-top){
-    target={top:bar.top,bottom:target.bottom-bar.top<=bottom-top?target.bottom:box.bottom}
+  if(!wide&&bar.bottom-box.top<=bottom-top){
+    target={top:bar.bottom-target.top<=bottom-top?target.top:box.top,bottom:bar.bottom}
   }
   const dy=target.top<top?target.top-top:target.bottom>bottom?target.bottom-bottom:0
   if(dy)(wide?board:window).scrollBy({top:dy,behavior:reduced()||$('speed').value>=4?'instant':'smooth'})

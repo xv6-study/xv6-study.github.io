@@ -213,14 +213,14 @@
  .simulator .map{--map-gap:5px;padding-block:7px}
 }
 .zoom .map{justify-content:center;min-height:max-content;flex:none;margin-block:auto}
-.zoom .keybar{position:sticky;top:0;background:var(--panel);z-index:6}
+.zoom .keybar{position:sticky;bottom:0;background:var(--panel);z-index:6}
 .zoom .routeStage{height:clamp(294px,46dvh,530px)}
 .zoom .routeStage .nodes{--row-gap:clamp(18px,4dvh,48px)}
 .zoom .node .device{width:min(12cqw,11dvh,130px)}
 @container board (max-width:590px){
  .zoom .node .device{width:min(16cqw,12dvh,84px)}
 }
-.zoom .simulator{background:var(--panel);overscroll-behavior:contain;scroll-padding-top:72px}
+.zoom .simulator{background:var(--panel);overscroll-behavior:contain;scroll-padding-bottom:72px}
 @media(max-height:500px){
  .zoom .keybar{min-height:48px}
  .zoom .routeStage{height:280px}

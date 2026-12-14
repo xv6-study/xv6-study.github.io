@@ -707,10 +707,10 @@ test('phone playback follows the current step, keeping inline controls visible w
    const check=()=>{
     const active=rect('.node.on button,.lane [aria-pressed=true],#txNode[aria-pressed=true],#displayNode[aria-pressed=true]')
     const play=rect('#play')
-    const controls=rect('.controls'),nav=rect('nav')
-    const fits=active.bottom-rect('.keybar').top<=nav.top-48
+    const controls=rect('.keybar'),nav=rect('nav')
+    const fits=controls.bottom-active.top<=nav.top-48
     const reachable=play.bottom<=nav.top&&el('#play').contains(document.elementFromPoint(play.x+8,play.y+15))
-    if(active.top<Math.max(0,controls.bottom)||active.bottom>nav.top||(fits&&!reachable)||
+    if(active.top<0||active.bottom>Math.min(controls.top,nav.top)||(fits&&!reachable)||
      el('.simulator').scrollWidth>el('.simulator').clientWidth)issues.push(el('#outputPath').dataset.stage)
    }
    scrollTo(0,0)
@@ -916,7 +916,7 @@ test('the inline toolbar keeps the demo in the key menu and the explanation in s
  assert.equal(await page.textContent('#nodes [data-index="6"] .name'),'TTY Layer')
  for(const width of [320,360,390,768,1440]){
   await page.setViewportSize({width,height:800})
-  assert.equal(await page.locator('.keybar :is(#keys,.controls,#expand)').count(),3)
+  assert.equal(await page.locator('.map + .keybar :is(#keys,.controls,#expand)').count(),3)
   assert.equal(await page.locator('#tryDemo').isVisible(),false)
   await sampleKey(page,98)
   assert.match(await page.textContent('#detail'),/0x62/)
@@ -934,4 +934,21 @@ test('the inline toolbar keeps the demo in the key menu and the explanation in s
  assert.equal(await page.textContent('#tryDemo'),'Thử phím A')
  await page.click('#tryDemo')
  assert.equal(await page.textContent('#appData'),'a')
+})
+
+test('diagram picker shares the title row and preserves selection across layouts',async t=>{
+ const page=await openLab(t,'#so-do/ma-nguon')
+ for(const width of [320,390,768,1024,1440]){
+  await page.setViewportSize({width,height:800})
+  const h=await page.locator('#blocks h1').boundingBox()
+  const picker=await page.locator(width<=1020?'#diagramView':'.viewtabs').boundingBox()
+  assert.ok(picker.x>=h.x+h.width&&picker.x+picker.width<=width)
+  assert.ok(Math.abs(h.y+h.height/2-picker.y-picker.height/2)<1)
+  if(width===320)await page.selectOption('#diagramView','kernel')
+  await page.waitForSelector('[data-view=kernel][aria-pressed=true]',{state:'attached'})
+ }
+ await page.click('[data-view=tty]')
+ await page.waitForURL('**/#so-do/tty')
+ await page.waitForSelector('[data-view=tty][aria-pressed=true]')
+ assert.equal(await page.inputValue('#diagramView'),'tty')
 })

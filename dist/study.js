@@ -28,6 +28,7 @@ function setup(){
  renderGlossary($('terms'),registerIndex)
  $('blocks').innerHTML=`
  <div class="heading studyhead"><h1>Sơ đồ khối</h1>
+ <div class="viewPicker"><select id="diagramView" aria-label="Chọn sơ đồ khối">${tabs.map(v=>`<option value="${v}">${viewLabel(v)}</option>`).join('')}</select>${icon('down',16)}</div>
  <div class="viewtabs">${tabs.map(v=>`<button data-view="${v}">${icon(views[v][1],17)}${viewLabel(v)}</button>`).join('')}</div></div>
  <div class="studygrid">
   <section class="box blueprints">
@@ -146,6 +147,7 @@ function showUnit(id,highlight,inspect,button){
 }
 function map(view,target,highlight){
  selectedView=view
+ $('diagramView').value=view
  $('mapname').textContent=names[view]
  $('blocks').querySelectorAll('[data-view]').forEach(e=>e.setAttribute('aria-pressed',e.dataset.view===view))
  $('mapcontent').innerHTML=diagrams('vi',kernelPath)[view]
@@ -178,19 +180,7 @@ function map(view,target,highlight){
  showUnit(valid?target:(selected[view]||(smallTree?'repo':views[view][2])),highlight,!!valid)
 }
 export function initStudy({navigate,jump,highlight,getSample,tryDemo,loadExample}){
- // A single switch follows the active heading when the desktop toolbar is hidden.
- const theme=$('theme')
- const mobile=matchMedia('(max-width:815px), (pointer:coarse)')
- function placeTheme(){
-  if(mobile.matches){
-   const heading=document.querySelector('main > section:not([hidden]) .heading')
-   if(heading&&theme.parentElement!==heading)heading.append(theme)
-  }else if(theme.parentElement!==$('repo').parentElement){
-   $('repo').before(theme)
-  }
- }
- mobile.addEventListener('change',placeTheme)
- const course=initCourse(reference,highlight,placeTheme)
+ const course=initCourse(reference,highlight)
  const showRegisters=registerLab(getSample,highlight)
  setup()
  const panel=$('registerPanel')
@@ -237,7 +227,6 @@ export function initStudy({navigate,jump,highlight,getSample,tryDemo,loadExample
    map(tabs.includes(v)?v:selectedView,v==='ma-nguon'&&focus==='file'?location.hash.split('/').slice(2).join('/'):focus,highlight)
   }
   if(page==='road')course.open(v,focus)
-  else placeTheme()
   if(page==='sim'){
    const sample=v==='bai'&&/^[0-7]$/.test(focus)&&/^\d$/.test(pathName)?guides[focus].samples[pathName]:null
    const back=eventNumber==='kien-truc'&&/^[1-3]$/.test(returnIndex)?'#lo-trinh/kien-truc/'+returnIndex:null
@@ -248,6 +237,7 @@ export function initStudy({navigate,jump,highlight,getSample,tryDemo,loadExample
  }
  const go=route=>{if(location.hash==='#'+route)apply();else location.hash=route}
  document.querySelectorAll('[data-page]').forEach(btn=>btn.onclick=()=>go(routes[btn.dataset.page]+(btn.dataset.page==='blocks'?'/'+selectedView:'')))
+ $('diagramView').onchange=e=>go('so-do/'+e.target.value)
  $('blocks').addEventListener('click',e=>{
   const btn=e.target.closest('button')
   if(!btn)return

@@ -14,7 +14,7 @@ Khi tải xong bản mới, TTY Lab hiện **Có phiên bản mới**. Chọn **
 
 ## Giao diện trên điện thoại và tablet
 
-Ứng dụng cài từ biểu tượng TTY Lab vẫn giữ thanh trạng thái của máy, nên giờ và pin luôn hiện. Nội dung cuộn tràn tới mép màn hình. Chỉ có một dải mờ mỏng ở mép trên để chữ nhạt dần khi cuộn qua. Bốn tab nằm trên thanh nổi ở cạnh dưới, và đây là thanh điều khiển duy nhất. Công tắc mặt trời và mặt trăng nằm cạnh tiêu đề mỗi tab, cuộn theo nội dung. Trên máy tính, công tắc nằm trong thanh công cụ. Lựa chọn Light hoặc Dark được lưu trên trình duyệt này và đồng bộ giữa các tab.
+Ứng dụng cài từ biểu tượng TTY Lab vẫn giữ thanh trạng thái của máy, nên giờ và pin luôn hiện. Nội dung cuộn tràn tới mép màn hình. Chỉ có một dải mờ mỏng ở mép trên để chữ nhạt dần khi cuộn qua. Bốn tab nằm trên thanh nổi ở cạnh dưới, và đây là thanh điều khiển duy nhất. Công tắc mặt trời và mặt trăng chỉ hiện trong tab **Thuật ngữ** trên mọi thiết bị. Lựa chọn Light hoặc Dark được lưu trên trình duyệt này và đồng bộ giữa các tab.
 
 ## Toàn màn hình trên máy tính
 
@@ -44,7 +44,7 @@ Mở [TTY Lab](http://127.0.0.1:8080/). Trong **Thuật ngữ**, mở **Register
 
 Giao diện dùng tiếng Việt và giữ tên kỹ thuật bằng tiếng Anh, chẳng hạn `Input Buffer`, `UART Driver` và `System Call`. Bạn vẫn có thể tìm thuật ngữ bằng tên tiếng Anh hoặc từ khóa tiếng Việt không dấu.
 
-Trong **Mô phỏng**, chọn Cooked, Raw hoặc No-Echo ở **Terminal Modes**. Mở menu `…` cạnh phím A để chọn phím khác hoặc chạy ví dụ có sẵn từ bước `read()`. Ví dụ sẽ đặt lại lượt hiện tại.
+Trong **Mô phỏng**, chọn Cooked, Raw hoặc No-Echo ở **Terminal Modes**. Trên thanh điều khiển dưới Terminal, mở menu `…` cạnh phím A để chọn phím khác hoặc chạy ví dụ có sẵn từ bước `read()`. Ví dụ sẽ đặt lại lượt hiện tại.
 
 Lưới Input ở trên mô tả đường đi từ Keyboard tới `read()`. Dải Output bên dưới gồm hai nhánh Application Output và Kernel Echo cùng đi qua UART TX tới Terminal. Trên điện thoại, trang tự cuộn tới phần đang chạy. Keyboard mang màu Host vì phím được gõ trên máy thật, ngoài máy ảo. Mũi tên nét đứt từ UART RX qua PLIC tới CPU biểu diễn tín hiệu ngắt IRQ. Trong nhánh Kernel Echo, mũi tên nét đứt `return` cho biết CPU quay về `consputc()` rồi tiếp tục chạy trong TTY Layer. Byte đi theo mũi tên liền từ UART TX tới Terminal. Trong Input Buffer, số phía trên mỗi ô là chỉ số vật lý, các nhãn bên dưới cho biết vị trí của `r`, `w` và `e`. Mở rộng để xem đủ 128 ô.
 

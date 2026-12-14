@@ -95,7 +95,7 @@ function syllabus(s,i){
     <button data-lesson="${n}" aria-current="${n===i?'step':'false'}"><i></i><span>${title}</span></button>`).join('')}</div>`:''}`).join('')
 }
 
-export function initCourse(reference,highlight,placeTheme){
+export function initCourse(reference,highlight){
  const host=document.getElementById('road')
  const progress=courseProgress(),checks=progress.checks
  let [s,i]=progress.active
@@ -156,7 +156,6 @@ export function initCourse(reference,highlight,placeTheme){
     </details>`:''}
    </article></div>
    <dialog class="courseDialog" aria-labelledby="termTitle"></dialog>`
-  placeTheme()
   const id=item.diagram||(s===4&&!item.samples.length?guides[i].diagram:null)
   if(id)bindDiagrams(get('.lessonBody'),{['course-'+id]:diagramSet[id]})
   if(s===3){
