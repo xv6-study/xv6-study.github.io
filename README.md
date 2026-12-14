@@ -8,7 +8,9 @@ GitHub Actions chạy kiểm thử mô hình và nội dung mỗi khi có thay �
 
 Trên máy tính, chọn **Cài app** ở đầu trang. Trên điện thoại và tablet, cài từ menu của trình duyệt. Trên iPhone và iPad, dùng Safari, chọn **Chia sẻ → Thêm vào màn hình chính** và bật **Mở dưới dạng ứng dụng web** nếu có. Trên Android, chọn **Cài ứng dụng** trong Chrome.
 
-Mở từ biểu tượng mới khi còn mạng để thiết bị lưu nội dung. Cả bốn tab hoạt động ngoại tuyến sau khi tải xong. Các liên kết GitHub cần mạng. Tiến độ lưu trên thiết bị và có thể tách biệt giữa trình duyệt và ứng dụng. Bản mới tải ngầm khi có mạng và áp dụng sau khi đóng mọi cửa sổ TTY Lab rồi mở lại.
+Mở từ biểu tượng mới khi còn mạng để thiết bị lưu nội dung. Cả bốn tab hoạt động ngoại tuyến sau khi tải xong. Các liên kết GitHub cần mạng. Tiến độ lưu trên thiết bị và có thể tách biệt giữa trình duyệt và ứng dụng.
+
+Khi tải xong bản mới, TTY Lab hiện **Có phiên bản mới**. Chọn **Cập nhật ngay** để tải lại cửa sổ hiện tại. Lượt mô phỏng bắt đầu lại, tiến độ học và giao diện đã lưu được giữ nguyên. Chọn **Để sau** để tiếp tục phiên hiện tại. Bản mới sẽ tự áp dụng khi đóng tất cả cửa sổ TTY Lab rồi mở lại.
 
 ## Giao diện trên điện thoại và tablet
 

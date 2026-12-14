@@ -118,15 +118,57 @@
     return
   }
   navigator.serviceWorker.register('./sw.js', {updateViaCache: 'none'}).then(reg => {
-    if (reg.installing && !reg.active) {
+    const banner = document.getElementById('appUpdate')
+    const apply = document.getElementById('updateNow')
+    const later = document.getElementById('updateLater')
+    let applying = false
+    let deferred
+    function offerUpdate() {
+      const worker = reg.waiting
+      if (!reg.active || !worker || worker === deferred) return
+      banner.hidden = false
+    }
+    function watchInstall() {
       const worker = reg.installing
+      if (!worker) return
       worker.addEventListener('statechange', () => {
+        if (worker.state === 'installed') offerUpdate()
         if (worker.state === 'redundant' && !reg.active) unavailable()
       })
+    }
+    reg.addEventListener('updatefound', watchInstall)
+    watchInstall()
+    offerUpdate()
+
+    later.onclick = () => {
+      deferred = reg.waiting
+      banner.hidden = true
+    }
+    // Activating the worker affects all windows. Only reload the one that opted in.
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (applying) location.reload()
+    })
+    apply.onclick = () => {
+      // Another window may already have activated this release.
+      if (!reg.waiting) return location.reload()
+      applying = true
+      apply.disabled = later.disabled = true
+      apply.textContent = 'Đang cập nhật…'
+      reg.waiting.postMessage('APPLY_UPDATE')
     }
     navigator.serviceWorker.ready.then(() => {
       status.textContent = 'Đã sẵn sàng học ngoại tuyến'
     })
-    window.addEventListener('online', () => reg.update().catch(() => {}))
+    // Also check long-running app windows that rarely navigate or reload.
+    let lastCheck = 0
+    function checkForUpdate() {
+      if (document.hidden || !navigator.onLine || reg.installing || applying) return
+      if (Date.now() - lastCheck < 30000) return
+      lastCheck = Date.now()
+      reg.update().catch(() => {})
+    }
+    window.addEventListener('online', checkForUpdate)
+    document.addEventListener('visibilitychange', checkForUpdate)
+    window.setInterval(checkForUpdate, 5 * 60 * 1000)
   }).catch(unavailable)
 })()

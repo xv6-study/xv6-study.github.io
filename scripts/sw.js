@@ -6,12 +6,27 @@ const paths = new Map(Object.keys(FILES).map(name => [new URL(name, root).pathna
 paths.set(new URL(root).pathname, 'index.html')
 
 self.addEventListener('install', event => {
-  // An incomplete release cannot replace a working offline copy. Wait for
-  // existing windows to close before activating, preserving live simulations.
-  event.waitUntil(caches.open(cacheName).then(cache => cache.addAll(
-    Object.entries(FILES).map(([name, integrity]) =>
-      new Request(new URL(name, root), {cache: 'reload', integrity}))
-  )))
+  // A release only becomes available after every asset passes integrity checks.
+  event.waitUntil((async () => {
+    const cache = await caches.open(cacheName)
+    await cache.addAll(Object.entries(FILES).map(([name, integrity]) =>
+      new Request(new URL(name, root), {cache: 'reload', integrity})))
+
+    // Old pages cannot ask a waiting worker to activate. Let the next navigation
+    // use the new cache without reloading any already-open simulations.
+    if (self.registration.active) {
+      const previous = (await caches.keys()).find(key => key.startsWith(prefix) && key !== cacheName)
+      if (previous) {
+        const page = await caches.match(new URL('index.html', root), {cacheName: previous})
+        if (page && !(await page.text()).includes('id="appUpdate"')) await self.skipWaiting()
+      }
+    }
+  })())
+})
+
+// Otherwise the browser waits for the current windows to close.
+self.addEventListener('message', event => {
+  if (event.data === 'APPLY_UPDATE') event.waitUntil(self.skipWaiting())
 })
 
 self.addEventListener('activate', event => {

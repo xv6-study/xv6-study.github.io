@@ -180,3 +180,24 @@ dialog{
   :root{--bar-height:48px}
   :root header nav{bottom:calc(var(--safe-bottom) + 5px);padding:2px}
 }
+
+/* Show a downloaded update above the floating tabs, without taking focus. */
+#appUpdate{
+  position:fixed;z-index:22;inset-inline:0;bottom:var(--bottom-space,calc(var(--safe-bottom) + 18px));
+  margin:auto;width:min(540px,calc(100% - 2 * var(--safe-side) - 28px));
+  display:flex;align-items:center;gap:8px;padding:14px 16px;
+  border:1px solid var(--line);border-radius:18px;background:var(--panel);
+  box-shadow:0 6px 30px #0a102333
+}
+#appUpdate strong{font-size:16px;font-weight:660}
+#appUpdate p{font-size:13px;line-height:1.4;color:var(--dim);margin-top:2px}
+#appUpdate button{min-height:42px;flex:none;padding-inline:13px;border-radius:11px;font-weight:600}
+#updateLater{color:var(--dim)}
+#updateLater:hover{background:var(--surface);color:var(--ink)}
+#updateNow{color:white;background:#6746cf}
+#updateNow:hover{background:#5835bf}
+body.zoom #appUpdate{display:none}
+@media(max-width:580px){
+  #appUpdate{flex-wrap:wrap;justify-content:flex-end;padding:12px 14px;gap:10px}
+  #appUpdate div{width:100%}
+}

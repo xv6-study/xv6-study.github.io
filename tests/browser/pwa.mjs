@@ -1,6 +1,7 @@
 import {test, before, after} from 'node:test'
 import assert from 'node:assert/strict'
 import {createServer} from 'node:http'
+import {createHash} from 'node:crypto'
 import {readFile} from 'node:fs/promises'
 import {chromium, devices} from 'playwright-core'
 
@@ -9,11 +10,12 @@ const mime = {
   html:'text/html', js:'text/javascript', css:'text/css', webmanifest:'application/manifest+json',
   woff2:'font/woff2', png:'image/png', svg:'image/svg+xml'
 }
+let release
 const server = createServer(async (req, res) => {
   const file = new URL(req.url, 'http://localhost').pathname.slice(1) || 'index.html'
   if (/^[\w-]+\.\w+$/.test(file)) {
     try {
-      const body = await readFile(new URL('../../dist/' + file, import.meta.url))
+      const body = release?.[file] ?? await readFile(new URL('../../dist/' + file, import.meta.url))
       res.setHeader('Content-Type', mime[file.split('.').pop()] || 'text/plain')
       res.end(body)
       return
@@ -316,4 +318,86 @@ test('Light/Dark follows every heading and keeps the theme when offline or resiz
   await page.waitForSelector('header #theme')
   await page.click('#theme')
   await other.waitForSelector('html[data-theme="light"]')
+})
+
+// Serve successive releases on one origin, each with its own cache and HTML integrity hash.
+async function publish(version) {
+  const read=file=>readFile(new URL('../../dist/'+file,import.meta.url),'utf8')
+  let html=(await read('index.html')).replace('<html ',`<html data-release="${version}" `)
+  if(version==='legacy')html=html
+    .replace(/<aside id="appUpdate"[\s\S]*?<\/aside>/,'')
+    .replace('<script defer src="pwa.js"></script>', '<script>navigator.serviceWorker.register("./sw.js")</script>')
+  const hash=createHash('sha256').update(html).digest('base64')
+  const sw=(await read('sw.js')).replace(/^const VERSION = .+/, 'const VERSION = "' + version + '"')
+    .replace(/"index.html":"[^"]+"/,'"index.html":"sha256-'+hash+'"')
+  release={'sw.js':sw,'index.html':version==='broken'?'incomplete release':html}
+}
+
+test('legacy tabs can update on the next navigation without closing other windows',async t=>{
+  const context=await browser.newContext(desktopSize)
+  t.after(async()=>{release=null;await context.close()})
+  context.setDefaultTimeout(9000)
+  await publish('legacy')
+  const page=await context.newPage()
+  await page.goto(url)
+  await page.waitForFunction(()=>!!navigator.serviceWorker.controller)
+  await page.click('[data-byte="98"]')
+  await publish('current')
+  await page.evaluate(async()=>{
+    window.previousWorker=navigator.serviceWorker.controller
+    await (await navigator.serviceWorker.ready).update()
+  })
+  await page.waitForFunction(()=>navigator.serviceWorker.controller!==window.previousWorker)
+  assert.equal(await page.textContent('#keyLetter'),'B')
+  assert.equal(await page.getAttribute('html','data-release'),'legacy')
+  const next=await context.newPage()
+  await next.goto(url)
+  await next.waitForSelector('html[data-release="current"]')
+  assert.equal(await next.isVisible('#appUpdate'),false)
+})
+
+test('a complete update can be deferred or applied offline in just one tab',async t=>{
+  const context=await browser.newContext(devices['Pixel 5'])
+  t.after(async()=>{release=null;await context.close()})
+  context.setDefaultTimeout(9000)
+  await publish('first')
+  const page=await context.newPage()
+  await page.goto(url+'#lo-trinh/1/1')
+  await page.waitForFunction(()=>!!navigator.serviceWorker.controller)
+  assert.equal(await page.isVisible('#appUpdate'),false)
+  await page.check('#passed')
+  await page.tap('#theme')
+  const sim=await context.newPage()
+  await sim.goto(url)
+  await sim.tap('[data-byte="98"]')
+  await publish('broken')
+  await sim.evaluate(async()=>{
+    const reg=await navigator.serviceWorker.ready
+    await reg.update()
+  })
+  await sim.waitForFunction(async()=>!(await navigator.serviceWorker.ready).installing)
+  assert.equal(await sim.isVisible('#appUpdate'),false)
+  await publish('second')
+  await sim.evaluate(()=>window.dispatchEvent(new Event('online')))
+  await sim.waitForSelector('#appUpdate')
+  await page.waitForSelector('#appUpdate')
+  for(const width of [320,390,820,1100]){
+    await sim.setViewportSize({width,height:740})
+    const box=await sim.locator('#appUpdate').boundingBox()
+    const bar=await sim.locator('header nav').boundingBox()
+    assert.ok(box.x>=0&&box.x+box.width<=width&&box.y+box.height<=bar.y)
+  }
+  await sim.tap('#updateLater')
+  assert.equal(await sim.isVisible('#appUpdate'),false)
+  assert.equal(await sim.textContent('#keyLetter'),'B')
+  await page.reload()
+  await page.waitForSelector('#appUpdate')
+  await context.setOffline(true)
+  await page.tap('#updateNow')
+  await page.waitForSelector('html[data-release="second"] #passed:checked')
+  assert.equal(await page.getAttribute('html','data-theme'),'dark')
+  assert.equal(await page.isVisible('#appUpdate'),false)
+  assert.equal(await sim.getAttribute('html','data-release'),'first')
+  assert.equal(await sim.textContent('#keyLetter'),'B')
+  assert.equal(await sim.isVisible('#appUpdate'),false)
 })
