@@ -1,37 +1,51 @@
-import {guides,parts} from './course-data.js'
+import {stages,resolveLesson,route} from './roadmap.js'
 
-// Never overwrite another tab's work when saving a different part of a lesson.
+// Retain the existing per-topic keys for all old theory, code and lab work.
 const root='hust.tty.roadmap.'
-const key=(i,k)=>root+'v2.'+i+'.'+k
+function key(s,i){
+ const topic=stages[s].items[i].topic
+ return topic===undefined?'v3.'+stages[s].id+'.'+i:'v2.'+topic+'.'+[null,0,0,1,2][s]
+}
 export function courseProgress(){
  let saved=true
  const read=k=>{
-  try{return localStorage.getItem(k)}catch{saved=false;return null}
+  try{return localStorage.getItem(root+k)}catch{saved=false;return null}
  }
  const write=(k,v)=>{
-  try{localStorage.setItem(k,String(v))}catch{saved=false}
+  try{localStorage.setItem(root+k,String(v))}catch{saved=false}
  }
- let legacy={}
- try{legacy=JSON.parse(read(root+'v1'))||{}}catch{}
- const checks=guides.map((_,i)=>parts.map((_,k)=>{
-  const v=read(key(i,k))
-  return v===null?legacy.done?.[i]===true:v==='1'
- }))
- const last=Number(read(root+'active')??legacy.active)
+ const checks=stages.map(s=>s.items.map(()=>false))
+ const answers=stages[4].items.map(()=>false)
+ function restore(){
+  let legacy
+  try{legacy=JSON.parse(read('v1'))}catch{}
+  function checked(k,topic){
+   const value=read(k)
+   return value===null?legacy?.done?.[topic]===true:value==='1'
+  }
+  checks.forEach((row,s)=>row.forEach((_,i)=>{
+   row[i]=checked(key(s,i),stages[s].items[i].topic)
+  }))
+  answers.forEach((_,i)=>answers[i]=checked('v2.'+i+'.3',i))
+  return legacy?.active
+ }
+ const legacy=restore()
+ const last=read('v3.active')||read('active')||String(legacy??'')
  return {
-  checks,
+  checks,answers,active:resolveLesson(...last.split('/')),
   get saved(){return saved},
-  active:Number.isInteger(last)&&guides[last]?last:0,
-  remember(i){write(root+'active',i)},
-  check(i,k,value){
-   checks[i][k]=value
-   write(key(i,k),Number(value))
+  remember(s,i){write('v3.active',route(s,i).slice('#lo-trinh/'.length))},
+  check(s,i,value){
+   checks[s][i]=value
+   write(key(s,i),Number(value))
+  },
+  answer(i,value){
+   answers[i]=value
+   write('v2.'+i+'.3',Number(value))
   },
   sync(event){
-   if(event.key!==null&&!event.key.startsWith(root+'v2.'))return false
-   checks.forEach((row,i)=>row.forEach((_,k)=>{
-    if(event.key===null||event.key===key(i,k))row[k]=read(key(i,k))==='1'
-   }))
+   if(event.key!==null&&(!event.key.startsWith(root)||event.key.endsWith('active')))return false
+   restore()
    return true
   }
  }

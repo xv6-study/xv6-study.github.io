@@ -1,10 +1,10 @@
 /* The course uses the same visual language as the simulator and glossary. */
 #road{--accent-bg:color-mix(in srgb,var(--ac) 9%,var(--panel));--soft-border:color-mix(in srgb,var(--ac) 22%,var(--line))}
 #road .studyhead{flex-wrap:wrap}
-.courseTools,.lessonActions,.partNav,.concepts,.reviewTop,.reviewFilters,.reviewActions,.fileRef,.exercise h3{
+.lessonActions,.concepts,.reviewTop,.fileRef,.exercise h3{
  display:flex;align-items:center;gap:10px;flex-wrap:wrap
 }
-.courseTools .advance,.lessonActions button,.reviewActions button,.reviewFilters button{
+.lessonActions button{
  min-height:38px;padding:8px 15px;border-radius:8px;border:1px solid var(--line)
 }
 #road .advance{background:#6747cf;color:#fff;border-color:#6846cc;font-weight:590}
@@ -19,12 +19,6 @@
 .checkpoint{scroll-margin-block-start:12px;container:lesson/inline-size}
 #road .checkpoint{padding:clamp(16px,2vw,30px)}
 #courseTitle{margin:6px 0 16px;line-height:1.25;outline:0}
-.partNav{border-bottom:1px solid var(--line);gap:16px;margin-bottom:18px}
-.partNav button{min-height:42px;color:var(--dim);gap:7px;border-bottom:3px solid transparent;padding:0 5px}
-.partNav button:is(:hover,[aria-pressed=true]){color:var(--ac);border-color:var(--ac)}
-.partNav button[aria-pressed=true]{font-weight:640}
-.partNav i{display:flex}
-.partNav .checked i{color:var(--green)}
 #road .term-diagram{margin:16px 0}
 #road .td-flow{padding:19px 14px}
 #road .td-note{font-size:14px}
@@ -57,40 +51,89 @@
 .reviewTop{justify-content:space-between;flex-wrap:nowrap;margin-bottom:16px}
 .reviewTop h2{font-size:22px}
 .reviewTop .bare{flex-shrink:0}
-.reviewFilters{margin-bottom:20px}
-.reviewFilters [aria-pressed=true]{background:var(--accent-bg);color:var(--ac);border-color:var(--soft-border)}
 .courseDialog h3{margin:9px 0}
-.reviewActions{border-top:1px solid var(--line);padding-top:16px;margin-top:20px;justify-content:space-between}
-.reviewActions button:not(.advance):hover,.lessonActions button:not(.advance):hover,.reviewFilters button:hover{color:var(--ac);border-color:var(--ac)}
 @media(min-width:816px){
  .checklist{position:sticky;top:12px;max-height:calc(100dvh - 24px);display:flex;flex-direction:column}
  .stepsmenu{overflow-y:auto;scrollbar-width:thin;scroll-padding-block:8px}
  .stepsmenu button{flex-shrink:0}
 }
 @container lesson (max-width:570px){
- .partNav{gap:4px;display:grid;grid-template-columns:repeat(2,1fr);padding:4px;background:var(--bg);border:1px solid var(--line);border-radius:10px}
- .partNav button{border:0;border-radius:7px;min-height:38px;gap:5px;padding:4px}
- .partNav button[aria-pressed=true]{background:var(--panel);box-shadow:0 1px 4px #162a491c}
  .lessonActions{margin-left:auto}
  #road .donebar label{font-size:14px}
  .lessonBody pre{font-size:13px}
  .lessonBody pre em{width:40px;padding-right:7px}
 }
 @media(max-width:815px){
- #road .stepsmenu button{padding:6px;gap:7px}
  #road .completion{padding:12px 14px;gap:6px}
- .courseTools{gap:6px}
- #road .stepsmenu .tally{display:none}
 }
 @media(max-width:600px){
- #road .studyhead{gap:10px}
- .courseTools{width:100%;justify-content:space-between}
- .courseTools .advance,.courseTools .download,.reviewActions button,.reviewFilters button{font-size:14px;padding:7px 10px}
  .courseDialog{padding:16px}
- .reviewActions,.reviewFilters{gap:6px}
- #road .stepsmenu button{font-size:13px}
  #road .quick a{font-size:14px}
 }
 
 pre em{white-space:nowrap;overflow-wrap:normal}
 .courseDialog .reviewTop h2{overflow-wrap:anywhere}
+
+/* A stage groups its lessons. Keep the current lesson visible on short screens. */
+#road .studyhead{gap:8px}
+#road .menuToggle{display:none}
+#road .stepsmenu{display:flex;flex-direction:column;gap:4px;padding:10px}
+#road [data-stage-id]{width:100%;min-height:54px;font-weight:600;line-height:1.4}
+#road [data-stage-id][aria-pressed=true]{color:var(--ac);background:var(--accent-bg)}
+#road .tally{font-size:12px;white-space:nowrap}
+#road .lessonList{margin:1px 0 6px 24px;border-left:1px solid var(--line);padding-left:10px}
+#road .lessonList button{width:100%;font-size:14px;line-height:1.4;min-height:40px;padding:7px 8px;gap:9px;color:var(--dim)}
+#road .lessonList i{flex:none;display:grid;place-items:center;width:14px;color:var(--green)}
+#road .lessonList button:not(.completed) i:before{content:"";border-radius:50%;border:1px solid var(--dim);width:6px;height:6px}
+#road .lessonList [aria-current=step]{color:var(--ac);font-weight:620}
+#road .lessonList [aria-current=step] i:before{background:var(--ac);border-color:var(--ac);box-shadow:0 0 0 4px var(--accent-bg)}
+#road .persistence{border-top:1px solid var(--line)}
+#road .meta{letter-spacing:.055em;font-size:12px}
+#road .meta span{color:var(--dim)}
+#road .lessonBody{overflow-wrap:anywhere}
+#road .miniConsole{margin:18px 0 6px;border-radius:12px;color:#edf4ff;background:#101c31;overflow:hidden}
+.miniConsole figcaption{background:#1e2e47;color:#dce8fb;font-size:13px;display:flex;align-items:center;gap:8px;padding:8px 16px}
+.miniConsole figcaption svg,.miniConsole b{color:#6ce4cb}
+.miniConsole samp{display:block;padding:12px 18px;font:15px/1.55 var(--mono)}
+.miniConsole i{display:inline-block;width:8px;height:15px;vertical-align:middle;background:#77eed1}
+.wordList{margin:8px 0}
+.wordList>div{display:grid;grid-template-columns:minmax(145px,23%) 1fr;gap:20px;padding:15px 0}
+.wordList>div+div{border-top:1px solid var(--line)}
+.wordList dt{display:flex;gap:9px;align-items:flex-start;font-weight:620;line-height:1.45}
+.wordList dt svg{color:var(--ac);margin-top:2px}
+.wordList dd{margin:0;color:var(--text,#c3cce1);line-height:1.55}
+#road .lessonBody code{color:var(--ac);font: .94em var(--mono);border-radius:4px;background:var(--accent-bg);padding:1px 4px}
+#road .lessonBody .recall{margin:22px 0 0;padding:14px 18px;border-radius:12px;background:var(--accent-bg);border:1px solid var(--soft-border)}
+#road .recall h3{font-size:14px;color:var(--ac);margin:0}
+#road .solution{margin:3px 0 0}
+#road .solution summary{display:flex;justify-content:space-between;cursor:pointer;align-items:center;font-size:15px;font-weight:560;line-height:1.5;color:var(--ink)}
+#road .solution[open] summary svg{transform:rotate(180deg)}
+#road .solution p{margin:6px 0;font-size:15px}
+.recall label{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:14px;cursor:pointer}
+#answered{width:17px;height:17px;accent-color:#6747cf;margin:0}
+#road .exercise p+p{margin-top:10px}
+#road .courseSelect{margin-top:14px}
+#road .lessonActions{margin-left:auto}
+#road .lessonActions button{min-height:42px}
+#road .lessonActions .advance svg{transform:rotate(-90deg)}
+#road .lessonActions button:not(.advance):hover{border-color:var(--ac);color:var(--ac)}
+#road #courseTitle{margin:7px 0 12px}
+@container lesson (max-width:610px){
+ .wordList>div{grid-template-columns:1fr;gap:6px;padding:12px 0}
+ .wordList dd{font-size:15px}
+ #road .lessonBody .recall{padding:12px}
+ #road .meta{font-size:11px}
+}
+@media(max-width:815px){
+ #road .menuToggle{display:flex;gap:10px;width:100%;justify-content:flex-start;padding:11px 15px;color:var(--ac);text-align:left;font-size:15px;min-height:46px}
+ #road .menuToggle svg:last-child{margin-left:auto}
+ #road .menuToggle[aria-expanded=true] svg:last-child{transform:rotate(180deg)}
+ #road .menuToggle[aria-expanded=false]~.stepsmenu{display:none}
+ #road .menuToggle[aria-expanded=false]~.persistence:not(.unsaved){display:none}
+ #road .stepsmenu{border-top:1px solid var(--line)}
+ #road .persistence{padding:10px 16px}
+ #road .lessonList button{min-height:44px}
+ #road .completion b{font-size:13px}
+ #road .studyhead h1{font-size:clamp(19px,5.4vw,26px)}
+ #road .checkpoint{scroll-margin-block-start:8px}
+}

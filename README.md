@@ -36,9 +36,15 @@ Sơ đồ tự chuyển giữa Input và Output khi mô phỏng. Chọn một tr
 
 ## Lộ trình
 
-Mở [Lộ trình](http://127.0.0.1:8080/#lo-trinh) để học 8 bước. Mỗi bước có bốn phần được đánh dấu riêng. Có thể mở thẳng [Mã nguồn của bước 1](http://127.0.0.1:8080/#lo-trinh/1/1) hoặc [ví dụ Raw của bước 5](http://127.0.0.1:8080/#mo-phong/bai/5/0). Ví dụ chạy trong phiên riêng, quay lại Mô phỏng để tiếp tục phiên tự do.
+[Lộ trình](https://xv6-study.github.io/#lo-trinh) gồm 31 bài theo 5 giai đoạn. Mở mục lục bằng cách chạm tên giai đoạn trên màn hình nhỏ.
 
-Tiến độ lưu theo trình duyệt và địa chỉ trang. Tệp Markdown xuất cả các phần đã làm dở. Ôn bảo vệ cho phép chọn các bước đã hoàn thành hoặc toàn bộ 16 câu. Kho tài liệu riêng chỉ dùng để đọc thêm.
+1. [Kiến thức nền tảng](https://xv6-study.github.io/#lo-trinh/nen-tang/1) giới thiệu thuật ngữ qua các tình huống trên Terminal.
+2. [Lý thuyết chuyên sâu về TTY](https://xv6-study.github.io/#lo-trinh/tty/1) dùng sơ đồ tương tác để giải thích từng cơ chế.
+3. [Kiến trúc hệ thống](https://xv6-study.github.io/#lo-trinh/kien-truc/1) theo dấu phím `a` từ UART đến ứng dụng và quay ra Terminal.
+4. [Đọc và phân tích mã nguồn](https://xv6-study.github.io/#lo-trinh/ma-nguon/1) đối chiếu 32 đoạn mã với hành vi đã quan sát.
+5. [Thực hành và kiểm chứng](https://xv6-study.github.io/#lo-trinh/thuc-hanh/1) kết hợp mô phỏng, thử nghiệm trong QEMU và câu hỏi tự kiểm tra.
+
+Đánh dấu bài đã học để lưu tiến độ trên thiết bị. Tệp Markdown xuất nội dung và tiến độ hiện tại. Liên kết cũ vẫn mở bài tương ứng. Mỗi ví dụ chạy trong phiên riêng, chọn Mô phỏng để tiếp tục phiên tự do.
 
 ## Kiểm thử
 

@@ -1,5 +1,5 @@
-import {lessons,markdown,roadmapSource,theory,questions} from './roadmap.js'
-import {guides,parts,tasks} from './course-data.js'
+import {lessons,stages,route,total,resolveLesson,sampleLink,markdown,roadmapSource,theory,questions} from './roadmap.js'
+import {guides} from './course-data.js'
 import {courseProgress} from './course-progress.js'
 import {blocks} from './blocks-data.js'
 import {terms,base} from './learn.js'
@@ -8,7 +8,6 @@ import {esc} from './steps.js'
 import {courseDiagrams,diagramFigure,bindDiagrams} from './term-diagrams.js'
 
 const inline=s=>esc(s).replace(/\x60([^\x60]+)\x60/g,'<code>$1</code>')
-const glyphs=['book','code','terminal','detail']
 const outside=(url,label)=>`<a href="${url}" target="_blank" rel="noreferrer">${icon('github',16)}${label}</a>`
 const meanings={
  UART:'fifo',PLIC:'plic','read()':'read'
@@ -27,126 +26,142 @@ function termEntry(name){
  }
  return terms.find(([title,,,id])=>meanings[name]?id===meanings[name]:title.includes(name))
 }
-function solution(text){
- return `<details class="solution"><summary>Xem đáp án${icon('down',16)}</summary><p>${inline(text)}</p></details>`
+const diagramSet=courseDiagrams()
+function diagram(id){
+ return diagramFigure('course-'+id,diagramSet[id])
 }
-function practice(i){
- const g=guides[i]
- return `<h3>${g.samples.length?'Thử trong mô phỏng':'Quan sát trong QEMU'}</h3><p>${inline(g.observe)}</p>
-   <div class="quick samples">${g.samples.map(([label],k)=>`<a href="#mo-phong/bai/${i}/${k}">${icon('play',15)}${label}</a>`).join('')}</div>
-   <div class="exercise"><h3>${icon('terminal')} Kiểm chứng trong xv6</h3>
-    <p>${inline(lessons[i].check)}</p><small>Chạy lệnh trong xv6 sau khi khởi động bằng <code>make qemu</code>.</small></div>`
+function reveal(question,answer){
+ return `<details class="solution"><summary>${inline(question)}${icon('down',16)}</summary><p>${inline(answer)}</p></details>`
 }
-function theoryView(i){
- const g=guides[i],t=lessons[i]
- const name='course-'+g.diagram
- const diagrams={[name]:courseDiagrams()[g.diagram]}
- const html=`<p>${inline(g.concept)}</p>
-  ${diagramFigure(name,diagrams[name])}
+function foundation(item,i){
+ const terminal=`<figure class="miniConsole">
+  <figcaption>${icon('terminal')}xv6 · tty0</figcaption>
+  <samp><b>$</b> echo a<br><span>a</span><br><b>$</b> <i></i></samp>
+ </figure>`
+ return `<p>${inline(item.intro)}</p>${i===0?terminal:''}
+  <dl class="wordList">${item.terms.map(([word,body,glyph])=>
+   `<div><dt>${icon(glyph,19)}${word}</dt><dd>${inline(body)}</dd></div>`).join('')}</dl>
+  <div class="quick"><a href="#thuat-ngu">${icon('book',16)}Tra thuật ngữ</a>
+  ${i===2?'<a href="#thanh-ghi/uart">'+icon('chip',16)+'Registers</a>':''}</div>
+  <div class="recall"><h3>Thử giải thích</h3>${reveal(item.question,item.answer)}</div>`
+}
+function mechanism(item){
+ const g=guides[item.topic],t=lessons[item.topic]
+ return `<p>${inline(item.intro)}</p>${diagram(item.diagram)}
+  <p>${inline(item.observe)}</p>
   <div class="concepts">${icon('book',16)}${g.terms.map(word=>`<button data-word="${word}">${word}</button>`).join('')}</div>
-  <div class="quick">
-   ${i===0?'<a href="#thanh-ghi/uart">'+icon('chip',16)+'Registers</a>':''}
-   ${[t.loc,t.more].map(loc=>`<a href="#so-do/${loc}">${icon('tree',16)}${blocks[loc.split('/')[1]].title}</a>`).join('')}
-   ${g.samples.length?`<a class="sample" href="#mo-phong/bai/${i}/0">${icon('play',15)}${g.samples[0][0]}</a>`:''}
-   ${i===0?'<a href="#mo-phong/1">'+icon('keyboard',16)+'Tự chọn phím</a>':''}
-  </div>`
- return {html,diagrams}
+  <div class="quick">${[t.loc,t.more].map(loc=>`<a href="#so-do/${loc}">${icon('tree',16)}${blocks[loc.split('/')[1]].title}</a>`).join('')}</div>`
 }
-function sourceView(i){
- return `<label class="select courseSelect"><select aria-label="Đoạn mã cần đọc">${guides[i].code.map(([unit,ref,name],k)=>{
+function samples(s,i,item){
+ return `<div class="quick samples">${item.samples.map(pair=>
+   `<a class="sample" href="${sampleLink(s,i,pair)}">${icon('play',15)}${guides[pair[0]].samples[pair[1]][0]}</a>`).join('')}</div>`
+}
+function architecture(item,i){
+ return `<p>${inline(item.intro)}</p>${diagram(item.diagram)}
+  <h3>Quan sát trong mô phỏng</h3><p>${inline(item.observe)}</p>
+  ${samples(2,i,item)}
+  <div class="quick"><a href="#so-do/${item.map}">${icon('tree',16)}Sơ đồ khối</a>
+  ${i===0?'<a href="#mo-phong/1">'+icon('keyboard',16)+'Tự chọn phím</a>':''}</div>`
+}
+function sourceView(item){
+ return `<p>${inline(item.intro)}</p>
+ <label class="select courseSelect"><select aria-label="Đoạn mã cần đọc">${guides[item.topic].code.map(([unit,ref,name],k)=>{
   const [p,a,b]=blocks[unit].refs[ref]
-  return `<option value="${k}">${name} · ${p} · L${a}–${b}</option>`
+  return `<option value="${k}">${k+1}. ${name} · ${p} · L${a}–${b}</option>`
  }).join('')}</select>${icon('down')}</label>
  <p class="codePurpose"></p><div class="fileRef"><a class="githubline" target="_blank" rel="noreferrer"></a></div>
  <pre tabindex="0" aria-label="Mã nguồn của bài"></pre>`
 }
-function quiz(i){
- const t=lessons[i],g=guides[i]
- return `<div class="challenge"><h3>Câu chốt</h3><p>${inline(t.q)}</p>${solution(g.answer)}</div>
- <h3>Hỏi thêm</h3><p>${inline(g.follow)}</p>${solution(g.hint)}`
+function practice(item,i){
+ const g=guides[i],t=lessons[i]
+ return `<div class="challenge"><h3>Dự đoán trước khi thử</h3><p>${inline(t.q)}</p></div>
+  ${item.samples.length?`<h3>Thử trong mô phỏng</h3><p>${inline(g.observe)}</p>${samples(4,i,item)}`:
+   `<p>${inline(g.observe)}</p>${diagram(g.diagram)}`}
+  <div class="exercise"><h3>${icon('terminal')}Kiểm chứng trong QEMU</h3>
+   <p>Khởi động xv6 bằng <code>make qemu</code>, rồi thử tại dấu nhắc <code>$</code> của Shell.</p>
+   <p>${inline(item.check)}</p></div>
+  <div class="recall"><h3>Đối chiếu kết quả</h3>
+   ${reveal('Xem lời giải cho dự đoán',g.answer)}${reveal(g.follow,g.hint)}
+   <label><input type="checkbox" id="answered">Tôi đã tự trả lời</label>
+  </div>`
 }
-function session(done,all,index){
- const cards=lessons.flatMap((lesson,i)=>all||done[i]?[
-  [i,lesson.q,guides[i].answer],[i,guides[i].follow,guides[i].hint]
- ]:[])
- const n=Math.min(index,Math.max(0,cards.length-1))
- const [i,q,answer]=cards[n]||[]
- return `<div class="reviewTop"><h2 id="reviewTitle">Ôn bảo vệ</h2><button class="bare" data-close aria-label="Đóng">${icon('x')}</button></div>
- <div class="reviewFilters"><button data-filter="done" aria-pressed="${!all}">Đã hoàn thành (${done.filter(Boolean).length})</button><button data-filter="all" aria-pressed="${all}">Cả 8 bước</button></div>
- ${cards.length?`<div class="meta">Câu ${n+1} / ${cards.length} · Bước ${i}</div>
- <h3>${lessons[i].title}</h3><p>${inline(q)}</p>${solution(answer)}
- <div class="reviewActions"><button data-card="${n-1}" ${!n?'disabled':''}>Câu trước</button>
- <button data-study="${i}">Xem bài</button>
- <button class="advance" data-card="${(n+1)%cards.length}">${n===cards.length-1?'Ôn lại':'Câu tiếp'}</button></div>`:
- '<p>Hoàn thành bốn phần của một bước hoặc chọn “Cả 8 bước” để ôn ngay.</p>'}`
+const views=[foundation,mechanism,architecture,sourceView,practice]
+function syllabus(s,i){
+ return stages.map(({title,items},index)=>`
+  <button data-stage-id="${index}" aria-pressed="${s===index}">
+   <span class="stepcircle">${index+1}</span><span>${title}</span><span class="tally"></span>
+  </button>
+  ${index===s?`<div class="lessonList">${items.map(({title},n)=>`
+    <button data-lesson="${n}" aria-current="${n===i?'step':'false'}"><i></i><span>${title}</span></button>`).join('')}</div>`:''}`).join('')
 }
 
 export function initCourse(reference,highlight){
  const host=document.getElementById('road')
  const progress=courseProgress(),checks=progress.checks
- let lesson=progress.active,part=0,url
- const get=s=>host.querySelector(s)
- const completed=()=>checks.map(row=>row.every(Boolean))
- const record=()=>progress.remember(lesson)
+ let [s,i]=progress.active
+ let url
+ const get=selector=>host.querySelector(selector)
+ const small=matchMedia('(max-width:815px)')
  function refresh(){
-  const done=completed(),n=done.filter(Boolean).length
-  const total=checks.flat().filter(Boolean).length
-  get('.completion b').textContent=n+' / 8 bước'
-  get('progress').value=total
-  get('.completion small').textContent=total+' / 32 phần'
-  get('.persistence').textContent=progress.saved?'Tiến độ lưu trên trình duyệt này.':'Chưa lưu được. Hãy tải tệp .md để giữ tiến độ.'
-  get('.finished').hidden=n!==8
-  host.querySelectorAll('.stepsmenu button').forEach((btn,i)=>{
-   const count=checks[i].filter(Boolean).length
-   btn.classList.toggle('completed',done[i])
-   btn.setAttribute('aria-label','Bước '+i+' · '+lessons[i].title+' · '+count+'/4 phần')
-   btn.querySelector('.stepcircle').innerHTML=done[i]?icon('check',16):i
-   btn.querySelector('.tally').textContent=count&&!done[i]?count+'/4':''
+  const count=checks.flat().filter(Boolean).length
+  get('.completion b').textContent=count+' / '+total+' bài'
+  get('progress').value=count
+  get('.persistence').classList.toggle('unsaved',!progress.saved)
+  get('.persistence').textContent=progress.saved?'Tiến độ lưu trên thiết bị này.':'Chưa lưu được. Hãy tải tệp .md để giữ tiến độ.'
+  get('.finished').hidden=count!==total
+  host.querySelectorAll('[data-stage-id]').forEach((button,j)=>{
+   const n=checks[j].filter(Boolean).length
+   const done=n===checks[j].length
+   button.classList.toggle('completed',done)
+   button.querySelector('.stepcircle').innerHTML=done?icon('check',16):j+1
+   button.querySelector('.tally').textContent=n+'/'+checks[j].length
   })
-  host.querySelectorAll('[data-part]').forEach((btn,k)=>{
-   const checked=checks[lesson][k]
-   btn.querySelector('i').innerHTML=icon(checked?'check':glyphs[k],16)
-   btn.classList.toggle('checked',checked)
-   btn.setAttribute('aria-label',parts[k]+(checked?' · đã xong':''))
+  host.querySelectorAll('[data-lesson]').forEach((button,j)=>{
+   const done=checks[s][j]
+   button.classList.toggle('completed',done)
+   button.querySelector('i').innerHTML=done?icon('check',14):''
+   button.setAttribute('aria-label',stages[s].items[j].title+(done?' · đã xong':''))
   })
-  get('#passed').checked=checks[lesson][part]
+  get('#passed').checked=checks[s][i]
+  if(get('#answered'))get('#answered').checked=progress.answers[i]
   if(url)URL.revokeObjectURL(url)
-  url=URL.createObjectURL(new Blob([markdown(done,checks)],{type:'text/markdown;charset=utf-8'}))
+  url=URL.createObjectURL(new Blob([markdown(checks,progress.answers)],{type:'text/markdown;charset=utf-8'}))
   get('.download').href=url
  }
- function render(focus=false){
-  const t=lessons[lesson],g=guides[lesson]
-  const theoryPanel=part===0?theoryView(lesson):null
-  const content=theoryPanel?.html??[null,sourceView,practice,quiz][part](lesson)
-  host.innerHTML=`<div class="heading studyhead"><h1>Lộ trình học đồ án</h1>
-   <div class="courseTools"><a class="download" download="Lo-trinh-TTY.md">${icon('download',16)}Tải .md</a>
-   <button class="advance" data-review>${icon('book',16)}Ôn bảo vệ</button></div></div>
+ function render(focus=false,oldQuestion=false){
+  const stage=stages[s],item=stage.items[i],t=lessons[item.topic]
+  const last=i===stage.items.length-1
+  const final=last&&s===stages.length-1
+  const next=final?'Về đầu lộ trình':last?'Giai đoạn '+(s+2):'Bài tiếp'
+  host.innerHTML=`<div class="heading studyhead"><h1>Lộ trình học TTY</h1>
+   <a class="download" download="Lo-trinh-TTY.md">${icon('download',16)}Tải .md</a></div>
    <div class="coursegrid">
-   <section class="box checklist">
-    <div class="completion"><h2>Tiến độ học</h2><b></b><progress max="32" aria-label="Số phần hoàn thành"></progress><small aria-live="polite"></small></div>
-    <div class="stepsmenu">${lessons.map((x,i)=>`<button data-lesson="${i}" aria-pressed="${i===lesson}"><span class="stepcircle"></span><span>${x.title}<small>${x.sub}</small></span><span class="tally"></span></button>`).join('')}</div>
+   <aside class="box checklist" aria-label="Mục lục">
+    <div class="completion"><h2>Tiến độ học</h2><b aria-live="polite"></b><progress max="${total}" aria-label="Số bài hoàn thành"></progress></div>
+    <button class="menuToggle" aria-expanded="false" aria-controls="lessonsMenu">${icon('route',18)}<span>${s+1}. ${stage.title}</span>${icon('down',18)}</button>
+    <div class="stepsmenu" id="lessonsMenu">${syllabus(s,i)}</div>
     <div class="persistence"></div>
-   </section>
+   </aside>
    <article class="box checkpoint" aria-labelledby="courseTitle">
-    <div class="meta">Bước ${lesson} · ${lesson===0?'Nền tảng':lesson===7?'Tích hợp':'TTY Layer'}</div>
-    <h2 tabindex="-1" id="courseTitle">${t.title}</h2>
-    <div class="partNav" role="group" aria-label="Các phần trong bài">${parts.map((name,k)=>`<button data-part="${k}" aria-pressed="${k===part}"><i></i>${name}</button>`).join('')}</div>
-    <div class="lessonBody">${content}</div>
-    <div class="donebar"><label><input type="checkbox" id="passed">${tasks[part]}</label>
-    <div class="lessonActions">${part||lesson?'<button data-back>Quay lại</button>':''}
-    <button class="advance" ${part===3&&lesson===7?'data-review':'data-next'}>${parts[part+1]||(lesson<7?'Bước tiếp':'Ôn bảo vệ')}</button></div></div>
-    <p class="finished" hidden>Đã hoàn thành 8 bước. Bạn có thể ôn cả 16 câu trong phần Ôn bảo vệ.</p>
-    <details class="supplement"><summary>${icon('folder',16)} Tài liệu GitHub riêng ${icon('down',15)}</summary>
-     <p>Các tài liệu bổ sung dưới đây cần quyền đọc kho 20261.</p>
+    <div class="meta">Giai đoạn ${s+1} / ${stages.length} <span>·</span> Bài ${i+1} / ${stage.items.length}</div>
+    <h2 tabindex="-1" id="courseTitle">${item.title}</h2>
+    <div class="lessonBody">${views[s](item,i)}</div>
+    <div class="donebar"><label><input type="checkbox" id="passed">${stage.task}</label>
+    <div class="lessonActions">${s||i?'<button data-back>Quay lại</button>':''}
+    <button class="advance" data-next>${next}${icon(final?'reset':'down',16)}</button></div></div>
+    <p class="finished" hidden>Bạn đã hoàn thành cả 5 giai đoạn của Lộ trình TTY.</p>
+    ${s>=3?`<details class="supplement"><summary>${icon('folder',16)} Tài liệu GitHub riêng ${icon('down',15)}</summary>
+     <p>Các tài liệu này cần quyền đọc kho 20261.</p>
      <div class="quick">${outside(theory,'Lý thuyết · Mục '+t.read)}${outside(questions,t.test)}${outside(roadmapSource,'Lộ trình gốc')}</div>
-    </details>
+    </details>`:''}
    </article></div>
-   <dialog class="courseDialog" aria-labelledby="reviewTitle"></dialog>`
-  if(theoryPanel)bindDiagrams(get('.lessonBody'),theoryPanel.diagrams)
-  if(part===1){
+   <dialog class="courseDialog" aria-labelledby="termTitle"></dialog>`
+  const id=item.diagram||(s===4&&!item.samples.length?guides[i].diagram:null)
+  if(id)bindDiagrams(get('.lessonBody'),{['course-'+id]:diagramSet[id]})
+  if(s===3){
    const field=get('.courseSelect select')
    field.onchange=()=>{
-    const [unit,k,name,note]=g.code[field.selectedIndex]
+    const [unit,k,name,note]=guides[item.topic].code[field.selectedIndex]
     const [p,a,b]=blocks[unit].refs[k]
     get('.codePurpose').innerHTML='<strong>'+esc(name)+'</strong> · '+esc(note)
     get('.githubline').innerHTML=icon('github',17)+'<span>'+p+'</span><span>L'+a+'–'+b+'</span>'
@@ -155,48 +170,54 @@ export function initCourse(reference,highlight){
    }
    field.onchange()
   }
-  get('#passed').onchange=e=>{progress.check(lesson,part,e.target.checked);refresh()}
+  get('#passed').onchange=e=>{progress.check(s,i,e.target.checked);refresh()}
+  if(get('#answered'))get('#answered').onchange=e=>{progress.answer(i,e.target.checked);refresh()}
+  get('.menuToggle').onclick=e=>{
+   const button=e.currentTarget
+   button.setAttribute('aria-expanded',button.getAttribute('aria-expanded')!=='true')
+  }
   refresh()
-  const menu=get('.stepsmenu'),active=menu.querySelector('[aria-pressed=true]')
-  if(menu.scrollHeight>menu.clientHeight){
-   menu.scrollTop=active.getBoundingClientRect().top-menu.getBoundingClientRect().top-(menu.clientHeight-active.offsetHeight)/2
+  if(!small.matches){
+   const menu=get('.stepsmenu'),active=get('[aria-current="step"]')
+   if(menu.scrollHeight>menu.clientHeight)
+    menu.scrollTop=active.getBoundingClientRect().top-menu.getBoundingClientRect().top-(menu.clientHeight-active.offsetHeight)/2
   }
-  if(focus){
-   const panel=get('.checkpoint')
-   const bounds=panel.getBoundingClientRect()
+  if(oldQuestion){
+   get('.recall').scrollIntoView({block:'center'})
+  }else if(focus){
    get('#courseTitle').focus({preventScroll:true})
-   if(bounds.top<0||bounds.top>innerHeight*.32)panel.scrollIntoView({block:'start'})
+   const top=get('.checkpoint').getBoundingClientRect().top
+   if(top<0||top>innerHeight*.40)get('.checkpoint').scrollIntoView({block:'start'})
   }
  }
- function change(i,k){
-  lesson=i;part=k;record()
-  history.replaceState(null,'','#lo-trinh/'+lesson+(part?'/'+part:''))
+ function change(stage,index){
+  s=stage;i=index
+  progress.remember(s,i)
+  history.replaceState(null,'',route(s,i))
   render(true)
- }
- function review(all=!completed().some(Boolean),index=0){
-  const dlg=get('dialog')
-  dlg.innerHTML=session(completed(),all,index)
-  if(!dlg.open)dlg.showModal()
-  dlg.scrollTop=0
-  dlg.querySelector('[data-close]').focus({preventScroll:true})
  }
  host.addEventListener('click',e=>{
   const b=e.target.closest('button')
   if(!b)return
   const d=b.dataset
-  if('lesson' in d)change(+d.lesson,0)
-  if('part' in d)change(lesson,+d.part)
-  if('next' in d)change(lesson+Number(part===3),(part+1)%4)
-  if('back' in d)change(lesson-Number(!part),(part+3)%4)
-  if('review' in d)review()
+  if('stageId' in d && +d.stageId!==s){
+   const j=+d.stageId
+   change(j,Math.max(0,checks[j].indexOf(false)))
+  }
+  if('lesson' in d)change(s,+d.lesson)
+  if('next' in d){
+   if(i+1<stages[s].items.length)change(s,i+1)
+   else change((s+1)%stages.length,0)
+  }
+  if('back' in d){
+   if(i)change(s,i-1)
+   else change(s-1,stages[s-1].items.length-1)
+  }
   if('close' in d)get('dialog').close()
-  if('filter' in d)review(d.filter==='all')
-  if('card' in d)review(get('[data-filter="all"]').getAttribute('aria-pressed')==='true',+d.card)
-  if('study' in d){get('dialog').close();change(+d.study,0)}
   if(d.word){
    const [title,body,path]=termEntry(d.word)
    const dlg=get('dialog')
-   dlg.innerHTML=`<div class="reviewTop"><h2 id="reviewTitle">${title}</h2><button class="bare" data-close aria-label="Đóng">${icon('x')}</button></div><p>${esc(body)}</p><div class="quick">${outside(base+path,path.split('#')[0])}</div>`
+   dlg.innerHTML=`<div class="reviewTop"><h2 id="termTitle">${title}</h2><button class="bare" data-close aria-label="Đóng">${icon('x')}</button></div><p>${esc(body)}</p><div class="quick">${outside(base+path,path.split('#')[0])}</div>`
    dlg.showModal()
   }
  })
@@ -205,9 +226,12 @@ export function initCourse(reference,highlight){
  })
  return {
   close(){if(get('dialog')?.open)get('dialog').close()},
-  open(v,k){
-   if(/^[0-7]$/.test(v)){lesson=+v;part=/^[0-3]$/.test(k)?+k:0;record()}
-   render(!!v)
+  open(id,index){
+   if(id){
+    [s,i]=resolveLesson(id,index)
+    progress.remember(s,i)
+   }
+   render(!!id,/^[0-7]$/.test(id)&&index==='3')
   }
  }
 }

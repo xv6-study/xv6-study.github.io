@@ -1,6 +1,4 @@
 // Each excerpt reuses the range of an existing block at the displayed revision.
-export const parts=['Lý thuyết','Mã nguồn','Thực hành','Tự kiểm tra']
-export const tasks=['Đã đọc lý thuyết','Đã đối chiếu mã nguồn','Đã kiểm chứng dự đoán','Đã tự trả lời câu chốt']
 export const guides=[
  {
   diagram:'irq',terms:['UART','PLIC','Hardware Interrupt','Trap','System Call'],
@@ -43,7 +41,7 @@ export const guides=[
   ],
   samples:[['Backspace sau ab','cooked','ab',127,6],['Ctrl+W sau a b','cooked','a b',23,6],['Raw · Ctrl+C','raw','',3,7]],
   observe:'Trong Cooked, xem echo xóa ký tự trước khi e thay đổi. Trong Raw, theo dõi byte 0x03 đến read(). Hãy dùng QEMU để thử phát tín hiệu thật.',
-  answer:'Interrupt Handler có thể ngắt bất kỳ tiến trình nào và đang giữ spinlock. Nó không thể chờ bằng sleep() như luồng xử lý System Call. TTY_RAW bằng 0 nên ISIG tắt và Ctrl+C đi vào Input Buffer dưới dạng byte 3. Nếu chỉ tắt ICANON, nhánh ISIG vẫn chạy trước, bỏ phần dòng đang sửa và gửi SIGINT khi có Foreground Process Group.',
+  answer:'Interrupt Handler có thể ngắt bất kỳ tiến trình nào và đang giữ spinlock. Nó không thể chờ bằng sleep() như luồng xử lý System Call. TTY_RAW bằng 0 nên ISIG tắt và Ctrl+C đi vào Input Buffer dưới dạng byte 3. Nếu chỉ tắt ICANON, nhánh ISIG vẫn chạy trước và gửi SIGINT khi có Foreground Process Group. Lệnh e = w không xóa gì vì khi ICANON tắt, mỗi byte được chốt ngay nên w luôn bằng e.',
   follow:'Khi nào một dòng Cooked được chốt dù chưa có Enter?',
   hint:'Khi gặp Ctrl+D hoặc khi Input Buffer đầy. Nhánh LF là điều kiện thứ ba.'
  },
@@ -57,7 +55,7 @@ export const guides=[
    ['jobs',1,'Đưa job về foreground','Shell giao terminal cho nhóm của job trước khi gửi SIGCONT.']
   ],
   samples:[['Chờ Enter','cooked','',97,8],['Đọc a + Enter','cooked','a',13,8],['Ctrl+D sau a','cooked','a',4,8]],
-  observe:'Các ví dụ mô phỏng tiến trình có quyền đọc. Chuyển sang Background trong sơ đồ để xem nhánh SIGTTIN. Thử cat và fg trong QEMU để quan sát trạng thái job.',
+  observe:'Các ví dụ mô phỏng tiến trình có quyền đọc. Trong bài Quyền đọc và chờ dữ liệu ở giai đoạn 2, chọn Background để xem nhánh SIGTTIN. Thử cat và fg trong QEMU để quan sát trạng thái job.',
   answer:'cat & chạy trong Background Process Group. Khi cat đọc terminal, pgid của nó khác fgpgid. Nếu chưa đọc được byte nào và không bỏ qua SIGTTIN, kernel gửi tín hiệu cho nhóm của cat. stopcheck() dừng tiến trình. fg chuyển quyền dùng terminal cho nhóm đó và gửi SIGCONT. cat có thể tiếp tục đọc.',
   follow:'Ctrl+D ngay đầu dòng khác gì Ctrl+D sau một byte?',
   hint:'Ở đầu dòng, read() trả 0. Khi đã lấy một byte, lần đọc hiện tại trả byte đó và lần đọc tiếp theo mới nhận EOF.'
@@ -67,7 +65,7 @@ export const guides=[
   concept:'Cả echo và dữ liệu từ ứng dụng đều có thể xuất hiện trên Terminal. Điểm khác biệt nằm ở nơi phát sinh byte và cách chờ UART TX sẵn sàng.',
   code:[
    ['writer',0,'Chọn đích ghi','Nếu terminal đang hiện, consolewrite() nhả cons.lock trước khi gọi uartwrite(). Nếu bị ẩn, dữ liệu đi vào obuf.'],
-   ['writer',2,'Chờ truyền từ tiến trình','Đọc vòng lặp chờ tx_busy và lời gọi sleep().'],
+   ['writer',2,'Chờ truyền từ tiến trình','Mỗi vòng đăng ký chờ trên tx_chan bằng sleep_prepare(). Nếu LSR_TX_IDLE bật thì ghi THR, nếu không thì sleep() cho tới khi uartintr() gọi wakeup(&tx_chan).'],
    ['echo',0,'Phản hồi phím từ kernel','consputc() chuyển byte sang uartputc_sync(), kể cả chuỗi xóa ký tự.'],
    ['echo',3,'Chờ bận trong ngắt','Kiểm tra bit sẵn sàng truyền trong LSR trước khi ghi THR.']
   ],
@@ -102,7 +100,7 @@ export const guides=[
    ['switch',0,'Khôi phục khi đổi TTY','So sánh nhánh in lại line khi obuf trống với vòng lặp phát dữ liệu đang chờ.']
   ],
   samples:[],
-  observe:'Dùng nút tty0 và tty1 ở phần Lý thuyết để đổi đích nhận phím. Trong QEMU, ghi lại hai giá trị counter trước và sau khi chuyển terminal.',
+  observe:'Dùng nút tty0 và tty1 trên sơ đồ dưới đây để đổi đích nhận phím. Trong QEMU, ghi lại hai giá trị counter trước và sau khi chuyển terminal.',
   answer:'Mỗi terminal có struct tty và shell riêng. cons.active quyết định nơi nhận phím từ UART. Đầu ra của terminal ẩn nằm trong obuf. Khi số byte chờ vượt 2.048, byte cũ nhất bị loại. Ctrl+T đổi terminal và switchtty() phát phần còn lại.',
   follow:'Vì sao Ctrl+C gõ ở tty0 không dừng counter đang chạy ở tty1?',
   hint:'Nhánh ISIG chọn fgpgid của terminal đang hiển thị. Nhóm của counter thuộc tty1.'
@@ -117,7 +115,7 @@ export const guides=[
    ['jobs',1,'Shell thu hồi terminal','Tìm waitpid() với WUNTRACED, tcsetpgrp() và nơi shell lưu chế độ của job.']
   ],
   samples:[],
-  observe:'Chuyển từng trạng thái trên sơ đồ ở phần Lý thuyết. Trong QEMU, so sánh jobs sau Ctrl+Z và sau bg. Quan sát nhóm nào nhận Ctrl+C sau fg.',
+  observe:'Chuyển từng trạng thái trên sơ đồ dưới đây. Trong QEMU, so sánh jobs sau Ctrl+Z và sau bg. Quan sát nhóm nào nhận Ctrl+C sau fg.',
   answer:'consoleintr() xử lý Ctrl+Z khi ISIG bật, gọi ksignal() cho Foreground Process Group với SIGTSTP. sigdeliver() ghi nhận yêu cầu dừng. Khi đến điểm an toàn, stopcheck() chuyển tiến trình sang STOPPED. waitpid() với WUNTRACED báo cho shell. Shell lấy lại terminal, lưu chế độ của job và khôi phục chế độ của mình.',
   follow:'bg và fg khác nhau ở thao tác nào?',
   hint:'Cả hai có thể gửi SIGCONT. fg còn khôi phục chế độ của job, giao terminal cho nhóm đó rồi chờ job. Với bg, shell tiếp tục giữ terminal.'

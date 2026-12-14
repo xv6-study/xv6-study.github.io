@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import {lessons,markdown} from '../dist/roadmap.js'
+import {lessons,markdown,stages,total,route,resolveLesson} from '../dist/roadmap.js'
 import {blocks} from '../dist/blocks-data.js'
 import {drawingsByView,views} from '../dist/maps.js'
 import {excerpt} from '../dist/study.js'
@@ -35,15 +35,41 @@ for(const t of lessons){
  }
  assert(t.read&&t.check&&t.test&&t.q)
 }
-const done=Array(8).fill(false)
-for(let i=0;i<=8;i++){
- const md=markdown(done)
- assert(!md.includes('undefined'))
- assert.equal((md.match(/^- \[x\]/gm)||[]).length,i)
- assert(md.includes(i+'/8 bước'))
- done[i]=true
+assert.deepEqual(stages.map(s=>s.items.length),[5,7,3,8,8])
+assert.equal(total,31)
+const checks=stages.map(stage=>stage.items.map(()=>false))
+const answers=lessons.map(()=>false)
+let completed=0
+for(const [s,stage] of stages.entries()){
+ for(const [i,item] of stage.items.entries()){
+  assert.deepEqual(resolveLesson(...route(s,i).split('/').slice(1)),[s,i])
+  const md=markdown(checks,answers)
+  assert(!/undefined|Ôn bảo vệ/.test(md))
+  assert.equal((md.match(/^- \[x\]/gm)||[]).length,completed)
+  assert(md.includes(completed+'/'+total+' bài'))
+  assert(md.includes(route(s,i)))
+  assert.equal((md.match(/^## [1-5]\. /gm)||[]).length,5)
+  if(s===0)assert(item.terms.length>=3&&item.answer)
+  if(s===3||s===4)assert.equal(item.topic,i)
+  checks[s][i]=true
+  completed++
+ }
 }
-console.log('OK:',count,'diagram nodes;',all.size,'unique blocks;',refs,'source ranges; 8 lessons, all links and checklists.')
+for(let i=0;i<8;i++){
+ const [s,j]=resolveLesson(String(i),'0')
+ assert.equal(stages[s].items[j].topic,i)
+ assert.deepEqual(resolveLesson(String(i),'1'),[3,i])
+ for(const part of ['2','3'])assert.deepEqual(resolveLesson(String(i),part),[4,i])
+}
+const manifest=JSON.parse(readFileSync(new URL('../dist/manifest.webmanifest',import.meta.url)))
+for(const size of [180,192,512]){
+ const file='icon-white-'+size+'.png'
+ const bytes=readFileSync(new URL('../dist/'+file,import.meta.url))
+ assert.equal(bytes.readUInt32BE(16),size)
+ assert.equal(bytes.readUInt32BE(20),size)
+ assert(size===180?page.includes(file):manifest.icons.some(icon=>icon.src===file))
+}
+console.log('OK:',count,'diagram nodes;',all.size,'unique blocks;',refs,'source ranges; 5 stages, 31 lessons, checklists and icons.')
 
 import {diagrams} from '../dist/maps.js'
 import {english} from '../dist/english.js'

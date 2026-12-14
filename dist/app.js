@@ -293,7 +293,7 @@ function key(b,physical=false){
 // Lesson examples use a separate simulation. Keep the learner's pending input
 // and queued keys for their next visit to the free simulator.
 let freeSession
-function loadExample(sample,lesson){
+function loadExample(sample,lesson,back){
   const link=$('returnLesson')
   link.hidden=!sample
   if(!sample&&!freeSession)return
@@ -305,8 +305,8 @@ function loadExample(sample,lesson){
     queue.length=0
     for(const c of prefix)prior=snapshot(prior,c.charCodeAt(0),mode,8).s
     seek(target)
-    link.href='#lo-trinh/'+lesson+'/2'
-    link.textContent='Về bài '+lesson+' · '+label
+    link.href=back||'#lo-trinh/'+lesson+'/2'
+    link.textContent='← Về bài học · '+label
   }else{
     const saved=freeSession
     mode=saved.mode;prior=saved.prior;byte=saved.byte;preview=saved.preview;code=saved.code

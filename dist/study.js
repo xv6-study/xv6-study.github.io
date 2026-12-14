@@ -186,7 +186,7 @@ export function initStudy({navigate,jump,highlight,getSample,tryDemo,loadExample
  for(const id of ['blocks','terms'])$(id).addEventListener('click',changeLanguage)
  const apply=()=>{
   if($('unitdialog').open)$('unitdialog').close()
-  const [prefix,v,focus,pathName,eventNumber]=location.hash.slice(1).split('/')
+  const [prefix,v,focus,pathName,eventNumber,returnIndex]=location.hash.slice(1).split('/')
   const registers=prefix==='thanh-ghi'
   const page=registers?'terms':Object.keys(routes).find(p=>routes[p]===prefix)||'sim'
   course.close()
@@ -215,7 +215,8 @@ export function initStudy({navigate,jump,highlight,getSample,tryDemo,loadExample
   if(page==='road')course.open(v,focus)
   if(page==='sim'){
    const sample=v==='bai'&&/^[0-7]$/.test(focus)&&/^\d$/.test(pathName)?guides[focus].samples[pathName]:null
-   loadExample(sample,focus)
+   const back=eventNumber==='kien-truc'&&/^[1-3]$/.test(returnIndex)?'#lo-trinh/kien-truc/'+returnIndex:null
+   loadExample(sample,focus,back)
   }
   if(page==='sim'&&v==='output')tryDemo(false)
   if(page==='sim'&&/^[1-8]$/.test(v))jump(+v)

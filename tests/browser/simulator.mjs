@@ -413,9 +413,16 @@ test('all course diagrams, definitions, annotated source ranges and answers work
     const query=s=>document.querySelector('#road '+s)
     const all=s=>[...document.querySelectorAll('#road '+s)]
     const problems=[]
-    let excerpts=0
-    for(let i=0;i<8;i++){
-      query('[data-lesson="'+i+'"]').click()
+    let excerpts=0, lessons=0, answers=0, diagrams=0
+    for(let i=0;i<5;i++){
+     query('[data-stage-id="'+i+'"]').click()
+     const n=all('[data-lesson]').length
+     for(let k=0;k<n;k++){
+      query('[data-lesson="'+k+'"]').click()
+      lessons++
+      if(i===0&&!query('.wordList'))problems.push([i,k,'terms'])
+      if(i<3&&query('pre'))problems.push([i,k,'premature code'])
+      if(query('.term-diagram'))diagrams++
       for(const stage of all('[data-stage-index]')){
         stage.click()
         if(!query('.td-note')?.textContent||query('.term-diagram').scrollWidth>query('.term-diagram').clientWidth+1)problems.push([i,'diagram'])
@@ -425,7 +432,7 @@ test('all course diagrams, definitions, annotated source ranges and answers work
         if(!query('dialog[open] p'))problems.push([i,word.textContent])
         query('dialog').close()
       }
-      query('[data-part="1"]').click()
+      if(i===3){
       const field=query('.courseSelect select')
       for(let j=0;j<field.length;j++){
         field.selectedIndex=j
@@ -436,18 +443,20 @@ test('all course diagrams, definitions, annotated source ranges and answers work
           numbers.some(n=>n.clientHeight>n.parentNode.clientHeight+1)||query('pre').textContent.includes('undefined'))problems.push([i,j,range])
         excerpts++
       }
-      query('[data-part="3"]').click()
+      }
+      if(i===4)answers+=all('.solution').length
       for(const solution of all('.solution')){
         if(solution.open||!solution.querySelector('p').textContent)problems.push([i,'answer'])
         solution.querySelector('summary').click()
         if(!solution.open)problems.push([i,'summary'])
       }
-      if(document.documentElement.scrollWidth>320)problems.push([i,'overflow'])
+      if(document.documentElement.scrollWidth>320)problems.push([i,k,'overflow'])
+     }
     }
-    return {excerpts,problems}
+    return {excerpts,lessons,answers,diagrams,problems}
   })
   assert.deepEqual(errors,[])
-  assert.deepEqual(report,{excerpts:32,problems:[]})
+  assert.deepEqual(report,{excerpts:32,lessons:31,answers:16,diagrams:12,problems:[]})
 })
 
 test('roadmap presets load the correct input, mode and output and leave free input intact',async t=>{
@@ -480,27 +489,47 @@ test('roadmap presets load the correct input, mode and output and leave free inp
   assert.equal(await page.inputValue('#mode'),'cooked')
 })
 
-test('course migrates legacy checks, exports partial progress and filters oral review',async t=>{
+test('five stages restore legacy progress and export a partial course',async t=>{
   const page=await openLab(t)
   await page.evaluate(()=>localStorage.setItem('hust.tty.roadmap.v1',JSON.stringify({done:[true,false,false,false,false,false,false,false],active:1})))
   await page.goto('http://tty.test/?restore#lo-trinh')
   await page.waitForSelector('#passed')
-  assert.equal(await page.textContent('.completion b'),'1 / 8 bước')
+  assert.equal(await page.textContent('.completion b'),'3 / 31 bài')
+  assert.equal(await page.locator('[data-stage-id]').count(),5)
+  assert.equal(await page.locator('[data-review]').count(),0)
   await page.check('#passed')
   const md=await page.locator('.download').evaluate(async a=>(await fetch(a.href)).text())
-  assert.equal(md.match(/^- \[x\]/gm).length,5)
+  assert.equal(md.match(/^- \[x\]/gm).length,4)
   assert.match(md,/#mo-phong\/bai\/4\/1/)
   await page.reload()
   assert.equal(await page.isChecked('#passed'),true)
-  await page.click('.courseTools [data-review]')
-  assert.match(await page.textContent('.courseDialog .meta'),/1 \/ 2 · Bước 0/)
-  await page.click('.courseDialog .solution summary')
-  await page.click('.reviewActions .advance')
-  assert.equal(await page.locator('.courseDialog .solution').evaluate(el=>el.open),false)
-  await page.click('[data-filter="all"]')
-  assert.match(await page.textContent('.courseDialog .meta'),/1 \/ 16/)
-  await page.keyboard.press('Escape')
-  assert.equal(await page.isVisible('.courseDialog'),false)
+  await page.goto('http://tty.test/#lo-trinh/0/3')
+  await page.waitForSelector('#answered')
+  assert.equal(await page.isChecked('#answered'),true)
+  await page.uncheck('#answered')
+  await page.reload()
+  assert.equal(await page.isChecked('#answered'),false)
+  assert.equal(await page.isChecked('#passed'),true)
+})
+
+test('mobile stage menu, resume position and simulation return links',async t=>{
+  const page=await openLab(t,'#lo-trinh')
+  await page.setViewportSize({width:390,height:800})
+  await page.click('.menuToggle')
+  await page.click('[data-stage-id="2"]')
+  await page.waitForURL('**/#lo-trinh/kien-truc/1')
+  assert.match(await page.innerText('#courseTitle'),/Đường đi của một phím/)
+  for(let i=1;i<=3;i++){
+    await page.locator('.samples a').first().click()
+    await page.click('#returnLesson')
+    await page.waitForURL('**/#lo-trinh/kien-truc/'+i)
+    await page.click('[data-next]')
+  }
+  await page.waitForURL('**/#lo-trinh/ma-nguon/1')
+  await page.goto('http://tty.test/?resume#lo-trinh')
+  await page.waitForSelector('.lessonBody pre')
+  await page.click('[data-back]')
+  await page.waitForURL(url=>url.hash==='#lo-trinh/kien-truc/3')
 })
 
 test('independent tabs retain both checklist updates',async t=>{
@@ -512,7 +541,7 @@ test('independent tabs retain both checklist updates',async t=>{
   await a.waitForFunction(()=>document.querySelector('#road progress').value===2)
   await b.reload()
   assert.equal(await b.locator('#road progress').evaluate(e=>e.value),2)
-  await b.click('[data-lesson="1"]')
+  await b.click('[data-lesson="0"]')
   assert.equal(await b.isChecked('#passed'),true)
 })
 
@@ -520,12 +549,13 @@ test('advancing from a scrolled lesson always exposes the next heading',async t=
   const page=await openLab(t,'#lo-trinh/0')
   for(const width of [320,390,790,816,1366]){
     await page.setViewportSize({width,height:640})
-    await page.click('[data-lesson="2"]')
-    for(let k=0;k<4;k++){
+    await page.goto('http://tty.test/#lo-trinh/tty/6')
+    await page.waitForSelector('[data-stage-id="1"][aria-pressed=true]',{state:'attached'})
+    for(let k=0;k<5;k++){
       await page.click('[data-next]')
       const box=await page.locator('#courseTitle').boundingBox()
       assert.ok(box.y>=0&&box.y+box.height<640,JSON.stringify({width,k,box}))
     }
-    assert.match(await page.textContent('#courseTitle'),/consoleread/)
+    assert.match(await page.textContent('#courseTitle'),/Interrupt/)
   }
 })
