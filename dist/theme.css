@@ -24,7 +24,7 @@
  color-scheme:light;
  --bg:#f5f7fc;--panel:#fff;--surface:#f7f9fd;--line:#dce2ef;
  --ink:#18223b;--dim:#53617a;--ac:#6040be;--purple:#7050d7;
- --cyan:#006c89;--green:#087257;--text:#364560;--border:#ccd5e6;
+ --cyan:#006c89;--green:#087257;--amber:#8f5307;--text:#364560;--border:#ccd5e6;
  --tint:#f0ebff;--selected:#ac96ef;--hover:#ebeff9;
  --blue-tint:#e3f6fc;--blue-line:#60b5cc;
  header{background:var(--panel);border-color:var(--line)}
@@ -56,6 +56,7 @@
  .node{--halo:112,80,215}
  .node.hw{--halo:0,141,177}
  .node.us{--halo:10,154,116}
+ .node.host{--halo:190,122,18}
  .node.on button{
   background:linear-gradient(rgba(var(--halo),.11),rgba(var(--halo),.04)),white;
   box-shadow:0 3px 13px rgba(var(--halo),.12)

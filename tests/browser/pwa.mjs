@@ -228,3 +228,34 @@ test('a narrowing desktop window hands the header over to the floating tab bar a
   await page.setViewportSize({width:1100,height:760})
   await page.waitForSelector('#theme',{state:'visible'})
 })
+
+test('the keyboard is colored as Host, apart from the kernel, and the legend says so',async t=>{
+  for(const theme of ['light','dark']){
+    for(const width of [1100,320]){
+      const page=await browser.newPage({...desktopSize,viewport:{width,height:760}})
+      t.after(()=>page.close())
+      await page.addInitScript(theme=>localStorage.setItem('hust.tty.theme',theme),theme)
+      await page.goto(url)
+      await page.waitForSelector('#nodes .on')
+      const colors=await page.evaluate(()=>{
+        const type=sel=>getComputedStyle(document.querySelector(sel)).getPropertyValue('--type').trim()
+        const dot=sel=>getComputedStyle(document.querySelector(sel),'::before').backgroundColor
+        const legend=document.querySelector('.legend')
+        return {
+          names:[...legend.children].map(s=>s.className+':'+s.textContent),
+          keyboard:type('#nodes .node'),kernel:type('#nodes .node.os'),
+          keyboardDot:getComputedStyle(document.querySelector('#nodes .node.host .value')).color,
+          hostDot:dot('.legend .host'),kernelDot:dot('.legend .os'),
+          overflow:legend.scrollWidth-legend.clientWidth
+        }
+      })
+      const where=theme+' '+width
+      assert.deepEqual(colors.names,['host:Host','hw:Virtual Hardware','os:Kernel Space','us:User Space'],where)
+      assert.notEqual(colors.keyboard,colors.kernel,where+' keyboard uses the kernel color')
+      assert.equal(colors.keyboardDot,colors.hostDot,where+' keyboard value and Host dot differ')
+      assert.notEqual(colors.hostDot,colors.kernelDot,where)
+      assert.ok(colors.overflow<=0,where+' legend overflows')
+      await page.close()
+    }
+  }
+})

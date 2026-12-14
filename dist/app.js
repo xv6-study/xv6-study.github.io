@@ -361,7 +361,7 @@ function navigate(next){
 }
 function init(){
   all('i[data-icon]').forEach(item=>item.outerHTML=icon(item.dataset.icon))
-  html('nodes',definitions+drawings.map((d,i)=>`<div class="node ${['key','hw','hw','hw','os','os','os','us'][i]}"><button data-index="${i+1}" title="Bước ${i+1} · ${names[i]}">${d}<span class="name">${names[i]}</span><span class="value"></span></button>${i<7?'<span class="wire" aria-hidden="true"><span class="packet"></span></span>':''}</div>`).join(''))
+  html('nodes',definitions+drawings.map((d,i)=>`<div class="node ${['host','hw','hw','hw','os','os','os','us'][i]}"><button data-index="${i+1}" title="Bước ${i+1} · ${names[i]}">${d}<span class="name">${names[i]}</span><span class="value"></span></button>${i<7?'<span class="wire" aria-hidden="true"><span class="packet"></span></span>':''}</div>`).join(''))
   html('txChip',drawings[1])
   html('ticks',[...names,...outputNames].map((name,i)=>`<button data-index="${i+1}" aria-label="Bước ${i+1} · ${name}" title="${name}"></button>`).join(''))
   all('[data-index]').forEach(b=>b.onclick=()=>jump(+b.dataset.index))

@@ -2,10 +2,10 @@
 const gradient=(id,colors,axis='x2="0" y2="1"')=>`<linearGradient id="${id}" ${axis}>${colors.split(' ').map((c,i,a)=>`<stop offset="${i/(a.length-1)}" stop-color="#${c}"/>`).join('')}</linearGradient>`
 const across='x2="1" y2="0"', diagonal='x2=".85" y2="1"'
 export const definitions=`<svg style="position:absolute;width:0;height:0" aria-hidden="true"><defs>
-${gradient('kFront','8162f1 6946d4 3e27a2')}
-${gradient('kSide','5135b5 2c1a6e 6242d0',across)}
-${gradient('kBack','a28aff 8463f6 7152ee',diagonal)}
-${gradient('kFace','d1c8ff ae98ff 8763fc 7354e8',diagonal)}
+${gradient('kFront','eea43a d1841a 99560a')}
+${gradient('kSide','b06a12 5f3405 c47c18',across)}
+${gradient('kBack','ffcf73 f2ad40 e0921f',diagonal)}
+${gradient('kFace','ffd98a f3b244 e0901c c57810',diagonal)}
 ${gradient('board','257caa 133957 091e35',diagonal)}
 ${gradient('edge','248199 145173 0d3353 0c263b',across)}
 ${gradient('silicon','559fb6 1e607e 173852 13243e',diagonal)}
@@ -21,14 +21,14 @@ ${gradient('mGlass','165559 13303b 0b1e30',diagonal)}
 const polygon=(p,f,s='none',w=1)=>`<path d="${p}" fill="${f}" stroke="${s}" stroke-width="${w}" stroke-linejoin="round"/>`
 const glow=(d,c,w=2)=>`<path d="${d}" stroke="${c}" fill="none" filter="url(#lit)" stroke-width="${w*2}"/><path d="${d}" stroke="${c}" fill="none" stroke-width="${w}"/>`
 function key(){
-  return `<path d="M12 57V67Q12 72 18 75L51 91Q60 95 69 91L102 75Q108 72 108 67V57" fill="#291962" stroke="#9270ff"/>
-  <path d="M13 60V66Q13 70 18 72L52 88Q60 92 68 88L102 72Q107 70 107 65V60" fill="#5335bf"/>
-  <g class="keycap"><path d="M23 25L12 58Q10 65 17 68L52 85Q60 89 68 85L103 68Q110 65 108 58L97 25Z" fill="url(#kFront)" stroke="#a08dff" stroke-width="1.6"/>
+  return `<path d="M12 57V67Q12 72 18 75L51 91Q60 95 69 91L102 75Q108 72 108 67V57" fill="#4f2c04" stroke="#eea43a"/>
+  <path d="M13 60V66Q13 70 18 72L52 88Q60 92 68 88L102 72Q107 70 107 65V60" fill="#a2600e"/>
+  <g class="keycap"><path d="M23 25L12 58Q10 65 17 68L52 85Q60 89 68 85L103 68Q110 65 108 58L97 25Z" fill="url(#kFront)" stroke="#ffc565" stroke-width="1.6"/>
   <path d="M62 51L97 26 108 58Q110 65 103 68L68 85Q64 87 61 87Z" fill="url(#kSide)" opacity=".95"/>
-  <path d="M12 58Q10 64 18 68L52 85Q60 89 68 85L103 68Q109 65 108 58" fill="none" stroke="#ab91ff" stroke-width="1.4"/>
-  <path d="M24 24L52 10Q60 6 68 10L96 24Q103 28 99 38L97 42Q96 45 92 47L68 59Q60 63 52 59L26 46Q20 43 20 38L20 31Q20 27 24 24" fill="url(#kBack)" stroke="#c4afff" stroke-width="1.5"/>
-  <path d="M25 24L52 10Q60 6 68 10L95 24Q105 30 95 36L68 50Q60 54 52 50L25 36Q15 30 25 24" fill="url(#kFace)" stroke="#e1d8ff" stroke-width="1.7"/>
-  <path d="M22 35Q22 38 29 41L52 53Q60 57 68 53L94 39" fill="none" stroke="#cabaff" opacity=".7"/>
+  <path d="M12 58Q10 64 18 68L52 85Q60 89 68 85L103 68Q109 65 108 58" fill="none" stroke="#ffcb70" stroke-width="1.4"/>
+  <path d="M24 24L52 10Q60 6 68 10L96 24Q103 28 99 38L97 42Q96 45 92 47L68 59Q60 63 52 59L26 46Q20 43 20 38L20 31Q20 27 24 24" fill="url(#kBack)" stroke="#ffdc98" stroke-width="1.5"/>
+  <path d="M25 24L52 10Q60 6 68 10L95 24Q105 30 95 36L68 50Q60 54 52 50L25 36Q15 30 25 24" fill="url(#kFace)" stroke="#ffedc4" stroke-width="1.7"/>
+  <path d="M22 35Q22 38 29 41L52 53Q60 57 68 53L94 39" fill="none" stroke="#ffe0a0" opacity=".7"/>
   <text id="keyLetter" transform="matrix(1 .42 -.85 .58 60 30)" text-anchor="middle" y=".36em" letter-spacing="0" fill="#fff" font-family="Inter, sans-serif" font-weight="750" font-size="31">A</text></g>`
 }
 function pins(count=9){
