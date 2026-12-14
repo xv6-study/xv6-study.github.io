@@ -39,7 +39,11 @@ return {
    `<div class="junction double"><span>${t('ecall to kernel','ecall vào kernel')}</span>${arrow()}${arrow('up')}<span>${t('sret to user','sret về user')}</span></div>`+
   group('Kernel Space',t('S-mode at runtime','S-mode khi vận hành'),'violet',
    row(b('syscall',t('Traps and system calls','Trap và System Call'),'trap.c · syscall.c'),b('process','Processes','proc.c · sysproc.c'),b('memory','Memory','vm.c · kalloc.c'))+
-   row(b('files','File System & Devices','fs.c · file.c'),b('tty','TTY Layer','console.c · termios.h'),b('drivers','Device Drivers','uart.c · plic.c · virtio_disk.c')),'chip')+
+   '<div class="architectureSubsystems">'+
+    b('files','File System','fs.c · file.c')+
+    group('I/O Management',t('Functional group','Nhóm chức năng'),'sky architectureIO',
+     row(b('tty','TTY Layer','console.c · termios.h'),b('drivers','Device Drivers','uart.c · plic.c · virtio_disk.c')))+
+   '</div>','chip')+
   `<div class="bootrow"><div class="direct sky">${arrow()}<div><strong>MMIO</strong><small>${t('Runtime','Khi vận hành')}</small><strong>IRQ</strong></div>${arrow('up')}</div>${group(t('Firmware and startup','Firmware và khởi động'),t('Boot only','Chỉ lúc khởi động'),'gold',
     '<div class="bootpath">'+b('firmware','QEMU Boot ROM','-bios none')+arrow('right')+b('boot',t('xv6 startup','Mã khởi động xv6'),'entry.S · start.c · M-mode')+'</div>','pulse')}</div>`+
   group('Hardware',t('Emulated by QEMU virt','Máy ảo QEMU virt'),'sky',

@@ -6,7 +6,14 @@ import {paths,kernelUnits} from '../dist/kernel-map.js'
 const listed=html=>[...html.matchAll(/data-unit="([^"]+)"/g)].map(m=>m[1])
 const events=name=>paths[name][2].map(a=>a[0])
 for(const lang of ['en','vi']){
- const {kernel,tty}=diagrams(lang)
+ const {kernel,tty,'kien-truc':architecture}=diagrams(lang)
+ const io=architecture.match(/<section class="cluster sky architectureIO">.*?<\/section>/s)?.[0]
+ assert(io?.includes('I/O Management'))
+ assert.deepEqual(listed(io),['tty','drivers'])
+ assert.match(architecture,/<section class="cluster violet">.*?Kernel Space.*?data-unit="syscall".*?data-unit="files".*?architectureIO/s)
+ const hardware=architecture.match(/<section class="cluster sky">.*?Hardware.*?<\/section>/s)?.[0]
+ assert(hardware)
+ assert.deepEqual(listed(hardware),['cpu','ram','uart','plic','disk'])
  assert.deepEqual(listed(kernel).sort(),Object.keys(kernelUnits).sort())
  for(const tag of ['FD_DEVICE','FD_INODE','FD_PIPE','IRQ 10','IRQ 1','STIP','SEIP','S-mode','MMIO'])assert(kernel.includes(tag))
  assert.match(tty,/consoleinit\(\).*devsw\[CONSOLE\].*consoleread\(\).*consolewrite\(\).*consoleioctl\(\).*uartintr\(\).*consoleintr\(\)/s)
@@ -42,3 +49,27 @@ assert.equal(fieldAccess.reader.fg,'R')
 assert.equal(fieldAccess.discipline.flags,'R')
 assert.equal(fieldAccess.ioctl.flags,'R/W')
 console.log('OK: 20 kernel and hardware blocks, 10 bilingual traces, console.c fields and source links.')
+
+// verified file provenance: keep actual paths and omit trivial path-only changes.
+const {sourceTree}=await import('../dist/source-tree.js')
+const {fileProvenance,provenanceRevision}=await import('../dist/file-provenance.js')
+const {revision}=await import('../dist/sources.js')
+const {previews}=await import('../dist/file-previews.js')
+assert.equal(provenanceRevision,revision)
+assert(Object.keys(fileProvenance).every(path=>Object.hasOwn(previews,path)))
+assert.equal(Object.values(fileProvenance).filter(x=>x==='added').length,11)
+assert.equal(Object.values(fileProvenance).filter(x=>x==='modified').length,22)
+assert.equal(fileProvenance['kernel/tty/termios.h'],'added')
+assert.equal(fileProvenance['kernel/tty/console.c'],'modified')
+assert.equal(fileProvenance['kernel/trap/syscall.h'],'modified')
+for(const path of ['kernel/drivers/uart.c','kernel/drivers/plic.c','user/cat.c','kernel/boot/kernel.ld']){
+ assert.equal(Object.hasOwn(fileProvenance,path),false,path+' should remain neutral')
+}
+for(const en of [false,true]){
+ const tree=sourceTree(en)
+ assert.match(tree,/<div class="fileOriginLegend"/)
+ assert.equal((tree.match(/data-origin="added"/g)||[]).length,12)
+ assert.equal((tree.match(/data-origin="modified"/g)||[]).length,23)
+ assert.match(tree,/data-file="kernel\/tty\/console\.c"[^>]*>[^]*?<small class="fileOriginBadge" data-origin="modified"/)
+ assert(tree.includes(en?'Unchanged or path-only changes':'Giữ nguyên hoặc chỉ đổi đường dẫn'))
+}

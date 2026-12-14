@@ -1,4 +1,6 @@
 import {previews} from './file-previews.js'
+import {revision} from './sources.js'
+import {fileProvenance,provenanceRevision} from './file-provenance.js'
 import {blocks} from './blocks-data.js'
 import {icon} from './icons.js'
 import {esc} from './steps.js'
@@ -23,10 +25,16 @@ export function fileRefs(path){
  const refs=(lesson?[blocks[lesson]]:Object.values(blocks)).flatMap(b=>b.refs).filter(([p])=>p===path)
  return refs.filter(([,a,b],i)=>refs.findIndex(([,x,y])=>x===a&&y===b)===i)
 }
-function file(path){
+const sourceStatus=revision===provenanceRevision?fileProvenance:{}
+const labels={added:['Mới','New'],modified:['Mở rộng','Extended'],neutral:['Giữ nguyên hoặc chỉ đổi đường dẫn','Unchanged or path-only changes']}
+function originBadge(status,en){
+ return `<small class="fileOriginBadge" data-origin="${status}">${labels[status][en?1:0]}</small>`
+}
+function file(path,en){
  const name=path.split('/').pop()
  const unit=lessons[path]?' data-unit="'+lessons[path]+'"':''
- return `<button class="fileRow" data-file="${esc(path)}"${unit} title="${esc(path)}">${icon('file',15)}<strong>${esc(name)}</strong></button>`
+ const status=Object.hasOwn(sourceStatus,path)?sourceStatus[path]:null
+ return `<button class="fileRow" data-file="${esc(path)}"${unit} title="${esc(path)}">${icon('file',15)}<strong>${esc(name)}</strong>${status?originBadge(status,en):''}</button>`
 }
 // These are display groups only. All Git paths stay directly under user/.
 const userGroups={
@@ -55,27 +63,28 @@ function userFolder(en){
  const groups=Object.entries(userGroups).map(([label,names])=>{
   const items=names.map(name=>'user/'+name).filter(path=>remaining.has(path))
   for(const path of items)remaining.delete(path)
-  return items.length?branch(label,items.length,items.map(file).join('')):''
+  return items.length?branch(label,items.length,items.map(path=>file(path,en)).join('')):''
  })
  const heading=`<div class="groupHint">${en?'Grouped by function':'Nhóm theo chức năng'}</div>`
- return branch('user',paths.length,heading+groups.join('')+[...remaining].map(file).join(''),'user/')
+ return branch('user',paths.length,heading+groups.join('')+[...remaining].map(path=>file(path,en)).join(''),'user/')
 }
-function folder(prefix){
+function folder(prefix,en){
  const paths=group(prefix)
  const dirs=new Set(),children=[]
  for(const path of paths){
   const rest=path.slice(prefix.length)
-  if(!rest.includes('/'))children.push(file(path))
+  if(!rest.includes('/'))children.push(file(path,en))
   else dirs.add(prefix+rest.split('/')[0]+'/')
  }
- const contents=[...dirs].map(folder).join('')+children.join('')
+ const contents=[...dirs].map(path=>folder(path,en)).join('')+children.join('')
  return branch(prefix.split('/').at(-2),paths.length,contents,prefix)
 }
 export function sourceTree(en=false){
  return `<div class="sourceTree">
-  <div class="split"><div class="violet">${folder('kernel/')}</div><div class="green">${userFolder(en)}</div></div>
-  <div class="split gold">${folder('mkfs/')}${folder('.github/')}</div>
+  ${revision===provenanceRevision?`<div class="fileOriginLegend" aria-label="${en?'File provenance':'Phân loại file so với xv6 gốc'}">${Object.keys(labels).map(status=>originBadge(status,en)).join('')}</div>`:''}
+  <div class="split"><div class="violet">${folder('kernel/',en)}</div><div class="green">${userFolder(en)}</div></div>
+  <div class="split gold">${folder('mkfs/',en)}${folder('.github/',en)}</div>
   <div class="rootLabel">${en?'Files at repository root':'File ở thư mục gốc'}</div>
-  <div class="rootFiles sky">${files.filter(p=>!p.includes('/')).map(file).join('')}</div>
+  <div class="rootFiles sky">${files.filter(p=>!p.includes('/')).map(path=>file(path,en)).join('')}</div>
  </div>`
 }

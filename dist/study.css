@@ -44,6 +44,13 @@
 .gtitle>span{margin-left:auto;color:#a6b0c6;font-size:13px;text-align:right}
 .unitrow{gap:var(--tight)}
 .unitrow+.unitrow{margin-top:var(--tight)}
+/* The architecture page uses this frame to group responsibilities, not to add a runtime hop. */
+.architectureSubsystems{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:var(--tight);margin-top:var(--tight);align-items:stretch}
+.architectureIO{padding:var(--tight)}
+.architectureIO .gtitle{flex-wrap:wrap;margin-bottom:var(--tight)}
+.architectureIO .gtitle>span{white-space:normal}
+@media(max-width:635px){.architectureSubsystems{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:420px){.architectureIO .unitrow{grid-template-columns:minmax(0,1fr)}}
 .col3{grid-template-columns:repeat(3,minmax(0,1fr))}.col4{grid-template-columns:repeat(4,minmax(0,1fr))}.col5{grid-template-columns:repeat(5,minmax(0,1fr))}
 .host{margin-top:var(--space)}
 .buildrow,.bootpath{justify-content:center;gap:16px}
@@ -276,6 +283,16 @@ p.finished{color:var(--green);margin-top:15px}
 }
 .fileRow strong{font:400 14px var(--mono);overflow-wrap:anywhere}
 .fileRow .icon{flex:none;color:var(--dim)}
+.fileOriginLegend{display:flex;flex-wrap:wrap;gap:6px 8px}
+.fileOriginBadge{flex:none;border-radius:999px;padding:2px 7px;background:var(--surface);color:var(--text);font:600 11px/1.5 system-ui,sans-serif;white-space:nowrap}
+.fileOriginBadge[data-origin=added]{background:#c9f5df;color:#125639}
+.fileOriginBadge[data-origin=modified]{background:#ffe7af;color:#6c4706}
+.fileRow .fileOriginBadge{margin-left:auto}
+@container blue (max-width:420px){
+ .fileRow:has(.fileOriginBadge){flex-wrap:wrap;column-gap:6px;row-gap:2px}
+ .fileRow .fileOriginBadge{margin-left:0}
+}
+
 .fileRow[aria-pressed=true]{color:var(--tone);background:linear-gradient(90deg,rgba(var(--rgb),.13),transparent);box-shadow:inset 2px 0 var(--tone)}
 .fileRow[aria-pressed=true] .icon{color:inherit}
 @media(hover:hover){.fileRow:hover{background-color:rgba(var(--rgb),.08)}}

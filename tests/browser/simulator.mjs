@@ -952,3 +952,28 @@ test('diagram picker shares the title row and preserves selection across layouts
  await page.waitForSelector('[data-view=tty][aria-pressed=true]')
  assert.equal(await page.inputValue('#diagramView'),'tty')
 })
+
+test('Architecture groups TTY and its drivers without moving hardware PLIC',async t=>{
+ const page=await openLab(t,'#so-do/kien-truc')
+ const group=page.locator('#blocks .architectureIO')
+ const file=page.locator('#blocks [data-unit="files"]')
+ await group.waitFor()
+ assert.equal(await group.locator('.gtitle h3').textContent(),'I/O Management')
+ assert.deepEqual(await group.locator('[data-unit]').evaluateAll(nodes=>nodes.map(node=>node.dataset.unit)),['tty','drivers'])
+ assert.equal(await file.locator('strong').textContent(),'File System')
+ assert.equal(await group.locator('[data-unit="files"],[data-unit="plic"],[data-unit="syscall"]').count(),0)
+ assert.equal(await page.locator('#blocks [data-unit="plic"]').evaluate(node=>node.closest('.cluster').querySelector('.gtitle h3').textContent),'Hardware')
+ assert.equal(await page.locator('#blocks [data-unit="syscall"]').evaluate(node=>node.closest('.cluster').querySelector('.gtitle h3').textContent),'Kernel Space')
+ for(const width of [320,390,768,1440]){
+  await page.setViewportSize({width,height:900})
+  const frame=await group.boundingBox()
+  assert.ok(frame.x>=0&&frame.x+frame.width<=width)
+  for(const unit of await group.locator('[data-unit]').all()){
+   const box=await unit.boundingBox()
+   assert.ok(box.x>=frame.x&&box.x+box.width<=frame.x+frame.width)
+  }
+ }
+ await group.locator('[data-unit="tty"]').click()
+ await page.waitForSelector('#unitinfo h2')
+ assert.equal(await page.textContent('#unitinfo h2'),'TTY Layer')
+})
