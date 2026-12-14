@@ -31,6 +31,11 @@ async function sampleKey(page,byte){
   await key.click()
 }
 
+async function resetLab(page){
+ if(!await page.locator('#reset').isVisible())await page.click('#more')
+ await page.click('#reset')
+}
+
 const finish = page => page.click('#nodes [data-index="8"]')
 async function enterAndRead(page) {
   await sampleKey(page,13)
@@ -200,7 +205,7 @@ test('automatic playback drains input once and reset restores the preview', asyn
   await page.click('#openHistory')
   assert.deepEqual(await page.locator('.history code').allTextContents(), ['ab\\n'])
   await page.click('#close')
-  await page.click('#reset')
+  await resetLab(page)
   await page.keyboard.press('x')
   await finish(page)
   assert.deepEqual(await enterAndRead(page), ['x\\n'])
@@ -803,11 +808,11 @@ test('Echo connects TTY to the kernel lane and animates the return before Input 
   assert.deepEqual(result,{aligned:true,forward:'sending',tx:true,output:true,reverse:'returning',returned:true,ordered:true},String(width))
  }
  await page.emulateMedia({reducedMotion:'reduce'})
- await page.click('#reset')
+ await resetLab(page)
  await page.click('#nodes [data-index="6"]')
  assert.equal(await page.textContent('#echoLabel'),'ECHO on')
  assert.equal(await page.locator('#echoLink .packet').evaluate(el=>el.getAnimations().length),0)
- await page.click('#reset')
+ await resetLab(page)
  await sampleKey(page,127)
  await page.click('#nodes [data-index="6"]')
  assert.equal(await page.textContent('#echoLabel'),'Bỏ qua')
@@ -822,20 +827,20 @@ test('Echo connects TTY to the kernel lane and animates the return before Input 
  }
 })
 
-test('icon controls stay centered with symmetric reset and speed targets',async t=>{
+test('play controls are aligned and speed and sound have the same compact size',async t=>{
  const page=await openLab(t)
  for(const width of [320,360,390,430,768,1024,1440]){
   await page.setViewportSize({width,height:800})
   const issues=await page.evaluate(()=>{
    const rect=s=>document.querySelector(s).getBoundingClientRect()
    const center=s=>rect(s).left+rect(s).width/2
-   const mid=center('.controls'),issues=[]
-   if(Math.abs(center('#play')-mid)>1)issues.push('play')
-   for(const [left,right] of [['#prev','#next'],['#reset','#speed']]){
-    if(Math.abs(center(left)+center(right)-2*mid)>1)issues.push(left)
-   }
-   if(rect('#reset').right>rect('#prev').left||rect('#next').right>rect('#speed').left)issues.push('overlap')
-   if(document.querySelector('.manual').textContent.trim()||document.querySelector('.speed .icon,.speed span'))issues.push('label')
+   const midY=s=>rect(s).top+rect(s).height/2
+   const issues=[]
+   if(Math.abs(center('#prev')+center('#next')-2*center('#play'))>1)issues.push('play')
+   if(Math.abs(rect('#speed').width-rect('#sound').width)>1||Math.abs(rect('#speed').height-rect('#sound').height)>1)issues.push('tool size')
+   if(Math.abs(midY('#play')-midY('#sound'))>1)issues.push('vertical center')
+   if(rect('#next').right>rect('#speed').left||rect('#speed').right>rect('#sound').left)issues.push('overlap')
+   if(document.querySelector('.controls #reset')||!document.querySelector('#morePanel #reset'))issues.push('reset location')
    return issues
   })
   assert.deepEqual(issues,[],String(width))
@@ -904,7 +909,7 @@ test('sample keys occupy the second row and the popup handles extra controls',as
  await page.focus('#more')
  await page.keyboard.press('Enter')
  await page.keyboard.press('Tab')
- assert.equal(await page.evaluate(()=>document.activeElement.id),'tryDemo')
+ assert.equal(await page.evaluate(()=>document.activeElement.id),'reset')
  await page.keyboard.press('Escape')
  assert.equal(await page.evaluate(()=>document.activeElement.id),'more')
  for(const byte of [98,99,32,127,13,21,23,4,97]){
@@ -933,7 +938,7 @@ test('the inline toolbar keeps the demo in the key menu and the explanation in s
   assert.equal(await page.locator('#morePanel').isVisible(),false)
   await page.click('#play')
   assert.equal(await page.textContent('#appData'),'abc\\n')
-  await page.click('#reset')
+  await resetLab(page)
  }
  await page.getByRole('radio',{name:'Raw'}).check()
  await page.click('#more')

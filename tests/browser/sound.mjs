@@ -71,6 +71,7 @@ test('touch and keyboard share optional cues; navigation and rewinds stay silent
   await page.clock.pauseAt(new Date('2026-01-01T12:00:01Z'))
   await page.getByRole('radio',{name:'Raw'}).check()
   await page.selectOption('#speed','4')
+  await page.click('#more')
   await page.click('#reset')
   await page.keyboard.type('xy')
   await page.clock.runFor(12000)
