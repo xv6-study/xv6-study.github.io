@@ -1,9 +1,10 @@
 /* Inline glossary examples. Colors follow the simulator's hardware, kernel and user space. */
 .term-diagram{
   container:term/inline-size;
+  --inner-radius:calc(var(--radius-block) - 1px);
   margin:0 22px 16px;
   border:1px solid var(--line);
-  border-radius:12px;
+  border-radius:var(--radius-block);
   background:var(--bg);
   --td-wire:color-mix(in srgb,var(--dim) 75%,var(--line));
 }
@@ -13,27 +14,27 @@
 }
 .term-diagram figcaption{
   justify-content:space-between;gap:10px 16px;flex-wrap:wrap;padding:12px 18px;
-  border-bottom:1px solid var(--line);background:var(--surface);border-radius:11px 11px 0 0
+  border-bottom:1px solid var(--line);background:var(--surface);border-radius:var(--inner-radius) var(--inner-radius) 0 0
 }
 .term-diagram figcaption>span{gap:9px;font-size:15px;font-weight:610}
 .term-diagram figcaption .icon,.td-note .icon{color:var(--ac)}
 .term-diagram [role=group]{flex-wrap:wrap;gap:4px}
 .term-diagram button{
   padding:7px 13px;min-height:34px;font-size:13px;font-weight:570;color:var(--dim);
-  border:1px solid var(--line);border-radius:7px;background:var(--panel)
+  border:1px solid var(--line);border-radius:var(--radius-pill);background:var(--panel)
 }
 .term-diagram button:hover{color:var(--ac);border-color:var(--ac)}
 .term-diagram button[aria-pressed=true]{color:white;background:#6848cc;border-color:#6848cc}
 .td-scene{
   background:radial-gradient(color-mix(in srgb,var(--dim) 18%,transparent) .8px,transparent 1px) center/17px 17px;
-  border-radius:0 0 11px 11px
+  border-radius:0 0 var(--inner-radius) var(--inner-radius)
 }
 .td-flow,.td-ring{max-width:1030px;margin:auto;padding:24px clamp(16px,3.5cqw,36px)}
 .td-flow{align-items:stretch;justify-content:center}
 .td-block,.td-pair{min-width:0;flex:1}
 .td-block{
   --tone:var(--dim);border:1px solid color-mix(in srgb,var(--tone) 48%,var(--panel));
-  background:color-mix(in srgb,var(--tone) 5%,var(--panel));border-radius:10px;
+  background:color-mix(in srgb,var(--tone) 5%,var(--panel));border-radius:var(--radius-block);
   padding:14px 9px;display:flex;flex-direction:column;justify-content:center;align-items:center;
   gap:6px;text-align:center;overflow-wrap:anywhere;font-size:14px;line-height:1.4
 }
@@ -53,12 +54,12 @@
 .td-wire i{display:block;height:10px;background:var(--td-wire);clip-path:var(--arrow-right)}
 .td-note{
   gap:9px;align-items:flex-start;padding:13px 18px;border-top:1px solid var(--line);
-  background:var(--panel);font-size:14px;line-height:1.55;border-radius:0 0 11px 11px
+  background:var(--panel);font-size:14px;line-height:1.55;border-radius:0 0 var(--inner-radius) var(--inner-radius)
 }
 .td-note .icon{margin-top:3px}
 .td-fifo{gap:4px}
 .td-fifo b,.td-slot b{
-  display:grid;place-items:center;border:1px solid var(--line);background:var(--panel);border-radius:7px;
+  display:grid;place-items:center;border:1px solid var(--line);background:var(--panel);border-radius:var(--radius-key);
   font:600 17px/1 var(--mono);width:100%;height:44px
 }
 .td-fifo b{width:30px;height:30px}

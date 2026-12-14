@@ -17,6 +17,8 @@
 /* A light surface for each view, with the same hardware, kernel and user colors. */
 :root[data-theme=light]{
  color-scheme:light;
+ --active-bg:#ece7ff;--hover-bg:#eaeef8;
+ --shadow-card:0 3px 14px #253b6809;--shadow-popup:0 14px 42px #18285324;
  --bg:#f5f7fc;--panel:#fff;--surface:#f7f9fd;--line:#dce2ef;
  --ink:#18223b;--dim:#53617a;--ac:#6040be;--purple:#7050d7;
  --cyan:#006c89;--green:#087257;--amber:#8f5307;--text:#364560;--border:#ccd5e6;
@@ -24,7 +26,6 @@
  --blue-tint:#e3f6fc;--blue-line:#60b5cc;
  header{background:var(--panel);border-color:var(--line)}
  .course{color:var(--dim);border-color:var(--border)}
- .box,dialog,.popover{box-shadow:0 3px 12px #26366408}
  :focus-visible{outline-color:var(--purple)}
  button:disabled{opacity:.5}
  nav button:hover,.tabbar button:hover,.tabbar a:hover{color:var(--ac)}
@@ -35,7 +36,6 @@
  .reggroupbar button:hover,.bare:hover{background:var(--hover);border-color:#aab6d2;color:var(--ink)}
  .select .icon,.keys-label,.bare,.foot,.foot button,.legend,.pointers,#capacity,#readout,
  .fact,.code-caption,.history,.popover p{color:var(--dim)}
- .popover{box-shadow:0 10px 32px #22305324}
  .popover button,.tty{background:var(--hover)}
  .tty,.data-title,#modcontent h3{color:var(--text)}
  .keys button{color:var(--text);background:linear-gradient(white,#f0f3fb);border-color:var(--border);box-shadow:0 2px 0 #d4dcec}
@@ -104,11 +104,10 @@
  #blocks .sky{--tone:#006887;--rgb:0,130,167}
  #blocks .green{--tone:#087052;--rgb:0,137,95}
  #blocks .gold{--tone:#88500b;--rgb:188,121,21}
- .viewtabs{background:var(--surface);border-color:var(--line)}
- .viewtabs button,.gtitle>span,.direct small,.unit small,.buildrow,
+ .gtitle>span,.direct small,.unit small,.buildrow,
  .stepsmenu small,.persistence,.stepcircle{color:var(--dim)}
- .viewtabs button:hover,.stepsmenu button:hover{color:var(--ink);background:var(--hover)}
- .viewtabs button[aria-pressed=true],.stepsmenu button[aria-pressed=true]{
+ .stepsmenu button:hover{color:var(--ink);background:var(--hover)}
+ .stepsmenu button[aria-pressed=true]{
   background:#eae4ff;color:#4c29a3;box-shadow:inset 0 0 0 1px #c8bbf2
  }
  .cluster{background:linear-gradient(rgba(var(--rgb),.06),rgba(var(--rgb),.025)),white}
@@ -137,14 +136,14 @@
 #theme{
   display:grid;grid-template-columns:1fr 1fr;place-items:center;
   position:relative;isolation:isolate;gap:0;padding:3px;flex:none;
-  width:74px;height:38px;border:1px solid var(--border,var(--line));border-radius:999px;
+  width:74px;height:38px;border:1px solid var(--border,var(--line));border-radius:var(--radius-pill);
   background:var(--surface);color:var(--dim)
 }
 #theme::before{
   content:"";position:absolute;z-index:-1;left:3px;top:3px;
-  width:calc(50% - 3px);height:calc(100% - 6px);border-radius:999px;
+  width:calc(50% - 3px);height:calc(100% - 6px);border-radius:var(--radius-pill);
   background:var(--panel);box-shadow:0 1px 4px #13234726;
-  transition:transform .18s ease
+  transition:transform var(--ui-time) ease
 }
 #theme:hover{border-color:var(--ac)}
 #theme[aria-checked=true]::before{transform:translateX(100%);background:#453574}
@@ -154,7 +153,7 @@
   .heading #theme{width:76px;height:42px}
   #blocks .viewtabs{order:1;width:100%}
   #terms .heading h1,#road .studyhead h1{margin-right:auto}
-  #terms #search{order:1;width:100%}
+  #terms .term-search{order:1;width:100%}
 }
 @media(max-width:815px),(pointer:coarse) and (max-width:860px){
   #sim .heading{display:grid;grid-template-columns:auto 1fr;align-items:center}

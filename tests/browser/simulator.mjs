@@ -612,3 +612,38 @@ test('advancing from a scrolled lesson always exposes the next heading',async t=
     assert.match(await page.textContent('#courseTitle'),/Interrupt/)
   }
 })
+
+test('rounded controls stay aligned across the four views, including reduced motion',async t=>{
+  const page=await openLab(t)
+  await page.evaluate(()=>document.fonts.ready)
+  const radius=selector=>page.locator(selector).first().evaluate(e=>parseFloat(getComputedStyle(e).borderTopLeftRadius))
+  const pill=await radius('#theme')
+  for(const width of [320,390,768,816,1024,1440]){
+    await page.setViewportSize({width,height:820})
+    for(const id of ['sim','blocks','road','terms']){
+      await page.click('nav [data-page="'+id+'"]')
+      await page.waitForSelector('#'+id+' h1')
+      assert.equal(await radius('nav [aria-current]'),pill)
+      assert.equal(await radius('#'+id+' .box'),20)
+      for(const selector of {sim:['#mode','#mode span','.tabbar button','#play','#speed'],
+        blocks:['.viewtabs button'],road:['.download','.advance'],terms:['#search']}[id]){
+        assert.equal(await radius(selector),pill,selector)
+      }
+      const overflow=await page.evaluate(()=>[...document.querySelectorAll(
+        'html,header .top,nav,nav button,.heading,.viewtabs,.tabbar>*,.controls,.keys'
+      )].filter(e=>e.clientWidth&&e.scrollWidth>e.clientWidth+1).map(e=>e.className||e.tagName))
+      assert.deepEqual(overflow,[],id+' at '+width)
+    }
+    if(width===768)await page.click('#theme')
+  }
+  await page.fill('#search','Input Buffer')
+  await page.click('#otherTerms summary:has-text("Input Buffer")')
+  assert.equal(await radius('#otherTerms details[open] .term-diagram'),16)
+  await page.emulateMedia({reducedMotion:'reduce'})
+  await page.click('nav [data-page="sim"]')
+  await page.click('#openHistory')
+  assert.equal(await radius('#modal'),24)
+  await page.click('#close')
+  assert.equal(await radius('.keys button'),12)
+  assert.equal(await page.locator('#mode span').first().evaluate(e=>getComputedStyle(e).transitionDuration),'0s')
+})

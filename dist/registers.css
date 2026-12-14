@@ -1,16 +1,18 @@
 /* Register explorer */
 .tabbar button,.tabbar a{flex:1;min-width:0;white-space:nowrap;font-size:14px;gap:6px}
-.tabbar a{color:var(--dim);font-weight:540;height:100%}
-.tabbar a:hover{color:#fff}
+.tabbar a{color:var(--dim);font-weight:580;height:100%}
 .inspector{container:inspect/inline-size}
 @container inspect (max-width:420px){.tabbar .icon{display:none}}
-@container inspect (max-width:332px){.tabbar a,.tabbar button{font-size:13px}}
+@container inspect (max-width:355px){
+ .tabbar{margin:8px 6px 0;gap:1px;padding:3px;height:42px}
+ .tabbar a,.tabbar button{font-size:13px}
+}
 #registerPanel>summary small{margin-left:auto;color:var(--dim);font:13px var(--mono)}
-#registerPanel[open]>summary{position:sticky;top:0;z-index:3;background:var(--panel);border-radius:12px 12px 0 0;box-shadow:0 1px var(--line)}
+#registerPanel[open]>summary{position:sticky;top:0;z-index:3;background:var(--panel);border-radius:var(--radius-card) var(--radius-card) 0 0;box-shadow:0 1px var(--line)}
 #registerPanel{overflow-wrap:anywhere}
 #registerIntro{padding-top:clamp(12px,1.5vw,18px)}
 #registers{scroll-margin-top:64px}
-#registers{padding:0 clamp(10px,1.6vw,22px) 10px;border-top:1px solid var(--line);background:var(--bg);border-radius:0 0 12px 12px}
+#registers{padding:0 clamp(10px,1.6vw,22px) 10px;border-top:1px solid var(--line);background:var(--bg);border-radius:0 0 var(--radius-card) var(--radius-card)}
 #registers .heading{flex-wrap:wrap;margin:16px 0}
 #registers .heading h2{font-size:20px}
 #regGit{display:flex}
@@ -19,7 +21,7 @@
 .regcontrols select{min-width:110px}
 .regcontrols code{color:var(--cyan);font-size:16px;margin-right:8px}
 .reggroups{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:16px}
-.reggroups button{background:#151927;color:#bcc5da;min-height:65px;border-radius:10px;border:1px solid var(--line);flex-direction:column;gap:4px;padding:6px 9px;text-wrap:balance;font-size:14px;font-weight:560}
+.reggroups button{background:#151927;color:#bcc5da;min-height:65px;border-radius:var(--radius-block);border:1px solid var(--line);flex-direction:column;gap:4px;padding:6px 9px;text-wrap:balance;font-size:14px;font-weight:560}
 .reggroups small{font:13px var(--mono);color:#93a1c0}
 .reggroups button[aria-pressed=true]{color:#ede7ff;background:#292240;border-color:#a38bff}
 .reggroups button[aria-pressed=true] small{color:#c4afff}
@@ -27,11 +29,11 @@
 .regpanel{padding:clamp(16px,1.8vw,25px)}
 .reggroupbar{gap:8px;margin-bottom:14px}
 .reggroupbar span{margin-right:auto}
-.reggroupbar button{width:38px;height:34px;border:1px solid #383c53;background:#1b1f30;border-radius:7px}
+.reggroupbar button{width:38px;height:34px;border:1px solid #383c53;background:#1b1f30;border-radius:var(--radius-pill)}
 .regpanel h2{font-weight:630;font-size:23px;letter-spacing:-.035em}
 .regpanel p{font-size:16px;line-height:1.55;margin:8px 0 0;color:#bbc6da}
 #regList{display:grid;gap:7px;margin-top:18px}
-#regList button{font:15px var(--mono);min-height:48px;padding:10px 13px;text-align:left;justify-content:space-between;gap:8px;border:1px solid #2d354a;border-radius:8px;background:#171c2b;overflow-wrap:anywhere}
+#regList button{font:15px var(--mono);min-height:48px;padding:10px 13px;text-align:left;justify-content:space-between;gap:8px;border:1px solid #2d354a;border-radius:var(--radius-key);background:#171c2b;overflow-wrap:anywhere}
 #regList code{font-size:14px;color:#afbdd5;text-align:right;white-space:normal}
 #regList button[aria-pressed=true]{border-color:#58cbe0;background:#122a37;color:#a2f2ff}
 #regList button[aria-pressed=true] code,.regname code{color:var(--cyan)}
@@ -41,7 +43,7 @@
 .regname h2{font-family:var(--mono)}
 .regname code{font-size:21px;font-weight:600}
 .regmeta{font-size:14px;color:#adbbd4;margin:6px 0 18px}
-.bitgrid{display:flex;gap:6px;margin:0 0 20px;background:#0e121e;padding:12px;border:1px solid #2b3246;border-radius:10px}
+.bitgrid{display:flex;gap:6px;margin:0 0 20px;background:#0e121e;padding:12px;border:1px solid #2b3246;border-radius:var(--radius-block)}
 .bitgrid div{flex:1;min-width:0;text-align:center;font:13px var(--mono);color:#a4afc4}
 .bitgrid strong{display:block;margin-top:7px;font-size:20px;font-weight:500;line-height:38px;background:#1c2232;border:1px solid #323c56;border-radius:6px;color:#cddef9}
 .bitgrid .lit strong{background:#15333f;color:#76e2fa;border-color:#31788f}
