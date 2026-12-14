@@ -6,6 +6,15 @@ GitHub Actions chạy kiểm thử mô hình và nội dung mỗi khi có thay �
 
 ## Chạy trên máy
 
+Trên máy mới, clone repo web và mở thư mục vừa clone làm thư mục gốc cho Agent. [AGENTS.md](AGENTS.md) ghi rõ nơi push, cách kiểm thử và kiểm tra bản live.
+
+```sh
+git clone https://github.com/xv6-study/xv6-study.github.io.git tty-lab-hust
+cd tty-lab-hust
+```
+
+Nếu dùng nvm, chạy `nvm install` để chọn phiên bản Node.js trong `.nvmrc`.
+
 Ứng dụng tĩnh mô phỏng đường đi của một byte trên xv6-riscv. Mã nguồn, phông chữ và giấy phép nằm trong `dist/`. Có thể chạy trực tiếp từ thư mục dự án mà không cần build.
 
 ```sh
