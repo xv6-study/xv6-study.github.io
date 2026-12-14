@@ -110,7 +110,7 @@ dialog{
 @media(max-width:815px),(pointer:coarse){
   :root{
     --top-space:calc(var(--safe-top) + 6px);
-    --top-fade:calc(var(--safe-top) + 26px);
+    --top-fade:calc(var(--safe-top) + 24px);
     --bar-height:60px;
     --bottom-space:calc(var(--safe-bottom) + var(--bar-height) + 22px);
     --float-side:calc(var(--safe-side) + 14px);
@@ -127,9 +127,15 @@ dialog{
     background:transparent;border:0;pointer-events:none
   }
   header:before,header:after{content:"";position:fixed;inset-inline:0;pointer-events:none}
+  /* Like ChatGPT: text stays faintly visible behind the clock and battery,
+     then the veil thins out just below the status bar. */
   header:before{
     top:0;height:var(--top-fade);
-    background:linear-gradient(180deg,var(--bg) var(--safe-top),color-mix(in srgb,var(--bg) 72%,transparent) calc(var(--safe-top) + 9px),transparent)
+    background:linear-gradient(180deg,
+      color-mix(in srgb,var(--bg) 74%,transparent),
+      color-mix(in srgb,var(--bg) 60%,transparent) var(--safe-top),
+      color-mix(in srgb,var(--bg) 28%,transparent) calc(var(--safe-top) + 12px),
+      transparent)
   }
   header:after{
     bottom:0;height:calc(var(--bottom-space) + 14px);
