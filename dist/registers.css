@@ -1,12 +1,4 @@
 /* Register explorer */
-.tabbar button,.tabbar a{flex:1;min-width:0;white-space:nowrap;font-size:14px;gap:6px}
-.tabbar a{color:var(--dim);font-weight:580;height:100%}
-.inspector{container:inspect/inline-size}
-@container inspect (max-width:420px){.tabbar .icon{display:none}}
-@container inspect (max-width:355px){
- .tabbar{margin:8px 6px 0;gap:1px;padding:3px;height:42px}
- .tabbar a,.tabbar button{font-size:13px}
-}
 #registerPanel>summary small{margin-left:auto;color:var(--dim);font:13px var(--mono)}
 #registerPanel[open]>summary{position:sticky;top:0;z-index:3;background:var(--panel);border-radius:var(--radius-card) var(--radius-card) 0 0;box-shadow:0 1px var(--line)}
 #registerPanel{overflow-wrap:anywhere}

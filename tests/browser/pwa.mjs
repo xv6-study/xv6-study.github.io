@@ -341,6 +341,7 @@ test('legacy tabs can update on the next navigation without closing other window
   const page=await context.newPage()
   await page.goto(url)
   await page.waitForFunction(()=>!!navigator.serviceWorker.controller)
+  await page.click('#more')
   await page.click('[data-byte="98"]')
   await publish('current')
   await page.evaluate(async()=>{
@@ -369,6 +370,7 @@ test('a complete update can be deferred or applied offline in just one tab',asyn
   await page.tap('#theme')
   const sim=await context.newPage()
   await sim.goto(url)
+  await sim.tap('#more')
   await sim.tap('[data-byte="98"]')
   await publish('broken')
   await sim.evaluate(async()=>{

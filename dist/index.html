@@ -59,19 +59,22 @@
         <div class="keybar">
           <span class="keys-label"><i data-icon="keyboard"></i><span>Phím mẫu</span></span>
           <div class="keys" id="keys">
-            <button data-byte="97">A</button><button data-byte="98">B</button><button data-byte="99">C</button>
-            <button data-byte="32">Space</button>
-            <button data-byte="127" aria-label="Backspace" title="Backspace"><i data-icon="erase"></i><span>Backspace</span></button>
-            <button data-byte="13" aria-label="Enter"><i data-icon="enter"></i>Enter</button>
+            <button data-byte="97">A</button>
             <button id="more" aria-controls="morePanel" aria-label="Phím khác" aria-expanded="false" title="Phím khác"><i data-icon="more"></i></button>
           </div>
           <div class="popover" id="morePanel" hidden>
+            <div class="sampleKeys" role="group" aria-label="Phím mẫu khác">
+              <button data-byte="98">B</button>
+              <button data-byte="99">C</button>
+              <button data-byte="32">Space</button>
+              <button data-byte="127"><i data-icon="erase"></i>Backspace</button>
+              <button data-byte="13"><i data-icon="enter"></i>Enter</button>
+            </div>
             <b>Phím điều khiển</b>
             <button data-byte="21">Ctrl + U <span>Xóa dòng</span></button>
             <button data-byte="23">Ctrl + W <span>Xóa từ</span></button>
             <button data-byte="4">Ctrl + D <span>EOF</span></button>
-            <p>Các thao tác này áp dụng cho chế độ nhập dòng. Ở Raw, chương trình nhận trực tiếp mã byte.</p>
-            <p>Gõ phím ASCII trên bàn phím để thử ký tự khác. Dùng các nút ở đây để thử tổ hợp Ctrl.</p>
+            <p>Ở chế độ Raw, ứng dụng nhận trực tiếp mã byte của từng tổ hợp Ctrl.</p>
           </div>
           <button class="bare" id="expand" title="Phóng to sơ đồ" aria-label="Phóng to sơ đồ"><i data-icon="expand"></i></button>
         </div>
@@ -126,7 +129,7 @@
         </div>
       </section>
       <section class="box inspector" aria-label="Thông tin bước">
-        <div class="tabbar"><button id="explain" aria-pressed="true"><i data-icon="detail"></i>Chi tiết bước</button><a id="regLink" href="#thanh-ghi" title="Xem Registers ở bước này"><i data-icon="chip"></i>Registers</a><button id="source" aria-pressed="false"><i data-icon="code"></i>Mã nguồn</button></div>
+        <div class="tabbar"><button id="explain" aria-pressed="true"><i data-icon="detail"></i>Chi tiết bước</button><button id="source" aria-pressed="false"><i data-icon="code"></i>Mã nguồn</button></div>
         <div class="ins-inner">
           <div class="progress"><span id="counter"></span><div id="ticks"></div></div>
           <div id="detail"></div><div id="codeview" hidden></div>

@@ -36,9 +36,9 @@ nav,.tabbar,.viewtabs{
 }
 nav{height:46px;box-shadow:0 1px 4px #0b122609}
 nav button{padding:0 clamp(9px,1.1vw,18px);white-space:nowrap}
-nav button,.tabbar :is(button,a),.viewtabs button{border-radius:var(--radius-pill)}
+nav button,.tabbar button,.viewtabs button{border-radius:var(--radius-pill)}
 @media(hover:hover){
- nav button:hover,.tabbar :is(button,a):hover,.viewtabs button:hover{background:var(--hover-bg);color:var(--ink)}
+ nav button:hover,.tabbar button:hover,.viewtabs button:hover{background:var(--hover-bg);color:var(--ink)}
 }
 nav button[aria-current],.tabbar button[aria-pressed=true],.viewtabs button[aria-pressed=true]{
  background:var(--active-bg);color:var(--ac)
@@ -78,15 +78,22 @@ dialog,.popover{border-radius:var(--radius-popup);box-shadow:var(--shadow-popup)
 .keys-label{gap:10px;font-size:14px;color:#bdc4d7;white-space:nowrap;font-weight:500}
 .keys-label .icon{width:21px;height:21px}
 .keys{gap:9px}
-.keys button{height:35px;min-width:37px;padding:0 12px;border-radius:var(--radius-key);background:linear-gradient(#252938,#1e2230);border-color:#3b4050;box-shadow:0px 2px 0 #080b13,inset 0 -2px 0 #ffffff07;gap:7px}
+.keys button{height:40px;min-width:42px;padding:0 12px;border-radius:var(--radius-key);background:linear-gradient(#252938,#1e2230);border-color:#3b4050;box-shadow:0px 2px 0 #080b13,inset 0 -2px 0 #ffffff07;gap:7px}
 .keys button.selected,.keys button[aria-expanded=true]{background:#392f62;border-color:#a78aff;color:#d5c5ff;box-shadow:0 0 0 1px #8c6bff28,0 1px 9px #8661ec21,inset 0 -2px #8563e54a}
 .keys button.tap{animation:tap .22s}
 @keyframes tap{50%{transform:translateY(3px);background:#664bbb}}
 .keys #more{padding:0 6px}
 .bare{color:#a7afc5;min-width:28px;height:32px;border-radius:var(--radius-pill);margin-left:auto}
 .bare:hover{background:#ffffff08}
-.popover{position:absolute;z-index:20;right:min(42px,2.5%);top:calc(100% + 3px);padding:16px;width:min(318px,95%);max-height:calc(100dvh - var(--bottom-space,0px) - var(--safe-top,0px) - 100px);overflow-y:auto;overscroll-behavior:contain}
-.popover b{font-size:15px}.popover button{width:100%;justify-content:space-between;color:var(--ac);margin-top:8px;padding:9px 12px;border-radius:var(--radius-pill);background:#ffffff07}.popover button:hover{background:#ffffff13}.popover button span{color:var(--ink)}.popover p{font-size:14px;color:var(--dim);margin-top:12px}
+.popover{position:absolute;z-index:20;left:min(var(--pad),2.5%);top:calc(100% + 3px);padding:16px;width:min(318px,95%);max-height:calc(100dvh - var(--bottom-space,0px) - var(--safe-top,0px) - 100px);overflow-y:auto;overscroll-behavior:contain}
+.popover b{font-size:15px}
+.popover button{width:100%;min-height:40px;justify-content:space-between;color:var(--ac);margin-top:8px;padding:9px 12px;border-radius:var(--radius-pill);background:var(--hover-bg)}
+.popover button:hover,.popover button.selected{background:var(--active-bg);box-shadow:inset 0 0 0 1px var(--ac)}
+.popover button span{color:var(--ink)}
+.popover p{font-size:14px;color:var(--dim);margin-top:12px}
+.sampleKeys{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;padding-bottom:14px;margin-bottom:12px;border-bottom:1px solid var(--line)}
+.sampleKeys button{grid-column:span 2;justify-content:center;gap:6px;padding-inline:4px;margin:0}
+.sampleKeys button:nth-child(n+4){grid-column:span 3}
 .map{display:flex;flex-direction:column;justify-content:center;flex:1;background:radial-gradient(circle,#5464863b .94px,transparent 1.05px) center/18px 18px,#0e121d;position:relative;isolation:isolate;min-height:370px;padding:17px 0 16px}
 .nodes{display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(2,1fr);padding:0 2%;--span:69%;--clear:3px;--row-gap:32px;row-gap:var(--row-gap);position:relative;flex:1}
 .node{display:flex;justify-content:center;align-items:center;position:relative;min-width:0;--type:var(--ac);--halo:143,104,255}
@@ -123,9 +130,13 @@ dialog,.popover{border-radius:var(--radius-popup);box-shadow:var(--shadow-popup)
 .controls button.primary:hover{background:#9277f6;border-color:#b39ffe}
 .manual{gap:8px}.controls #reset{width:var(--side-width);background:none;border-color:transparent;color:#b7c0d3}
 .speed{justify-self:end}.speed select{width:var(--side-width);padding:0;text-align:center;text-align-last:center;height:40px;background:#1b1f2b;font-variant-numeric:tabular-nums}
-.inspector{overflow:hidden}
+.inspector{overflow:hidden;container:inspect/inline-size}
 .tabbar{height:46px;margin:12px 12px 0;justify-content:space-evenly;flex-shrink:0}
-.tabbar button{width:50%;font-size:14px}
+.tabbar button{flex:1;min-width:0;white-space:nowrap;font-size:14px;gap:6px}
+@container inspect (max-width:355px){
+ .tabbar{margin:8px 6px 0;gap:1px;padding:3px;height:42px}
+ .tabbar button{font-size:13px}
+}
 .ins-inner{padding:var(--pad);flex:1;display:flex;flex-direction:column;min-width:0;position:relative}
 .progress{gap:18px;margin-bottom:17px}
 #counter{font-size:13px;white-space:nowrap;text-transform:uppercase;color:var(--ac);letter-spacing:.055em;font-weight:680}
@@ -225,11 +236,9 @@ dialog::backdrop{background:#060712be;backdrop-filter:blur(4px)}
 .zoom .nodes{--row-gap:48px;max-width:1480px;width:100%;margin:auto}
 @container board (max-width:760px){
  .keybar,.controls{padding-left:17px;padding-right:17px;gap:12px}
- .keys{gap:6px}.keys button{padding:0 10px;min-width:34px}
  .nodes{--span:73%;--clear:2px}
 }
 @container board (max-width:665px){
- .keys-label span,.keys [data-byte="127"] span{display:none}
  .nodes{--span:77%;--clear:2px}
  .controls{gap:8px}
  .node .value{font-size:12px}
@@ -238,16 +247,13 @@ dialog::backdrop{background:#060712be;backdrop-filter:blur(4px)}
  .node button{padding:5px 0;min-height:108px}
  .node .device{width:16cqw;margin-bottom:6px}
  .node .name{font-size:14px}.node .value{font-size:12px;letter-spacing:-.04em}
- .keys-label{display:none}.keybar,.controls{gap:7px;padding:0 11px;min-height:59px}
- .keys button{padding:0 8px}
+ .keybar,.controls{gap:10px;padding:0 12px;min-height:59px}
  .controls button.primary{width:44px;height:44px}
  .map{min-height:302px;padding-top:14px}
  .legend{gap:16px;margin-top:14px;font-size:12px}
  .node.on button:before{top:6px;left:6px;width:5px;height:5px}
 }
 @container board (max-width:445px){
- .keys button{font-size:13px;padding:0 7px;min-width:30px;gap:3px;height:33px}
- .keys{gap:5px}.keys .icon{width:16px}
  .node button{min-height:98px}.nodes{--span:82%;--clear:1px;padding:0 .5%}
  .node .name{font-size:13px}.node .value{font-size:12px;max-width:100%;white-space:normal;line-height:1.1;overflow-wrap:anywhere}
  .node .device{width:15.8cqw}
@@ -258,9 +264,7 @@ dialog::backdrop{background:#060712be;backdrop-filter:blur(4px)}
  .legend span{gap:5px}.legend{gap:12px}.legend span:before{width:6px;height:6px}
 }
 @container board (max-width:365px){
- .keybar{justify-content:center;padding:0 4px;gap:4px}.keys{gap:3px}#expand{margin-left:0}
- .keys button{min-width:26px;padding:0 5px}
- .keys [data-byte="13"] svg{display:none}
+ .keys-label{font-size:13px;gap:6px}
  .node .name{white-space:normal;font-size:12px}
  .node .value{font-size:12px;letter-spacing:-.06em}.node.on button:before{display:none}
  .legend{gap:8px}.controls{gap:4px;padding:0 6px}

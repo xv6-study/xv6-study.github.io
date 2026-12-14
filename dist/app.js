@@ -7,7 +7,6 @@ import {lesson,esc,names,outputNames} from './steps.js'
 import {animateStep} from './motion.js'
 import {definitions,drawings} from './diagram.js'
 import {icon} from './icons.js'
-import {registerTargets} from './registers.js'
 import {initStudy} from './study.js'
 import {scope,base} from './learn.js'
 
@@ -40,7 +39,7 @@ function terminalHTML(s){
     return '<span class="'+(run[0]==='p'?'appColor':'echoColor')+'">'+esc(content)+'</span>'
   }).join('')
 }
-// Follow the current row, leaving room for playback, navigation and safe areas.
+// Follow the current row and respect the navigation and safe areas.
 function followStep(){
   const board=document.querySelector('.simulator')
   const wide=document.body.classList.contains('zoom')
@@ -50,9 +49,7 @@ function followStep(){
   if(!active||page!=='sim')return
   const view=viewport()
   const top=wide?board.querySelector('.keybar').getBoundingClientRect().bottom+6:view.top+6
-  const controls=board.querySelector('.controls')
-  const sticky=getComputedStyle(controls).position==='sticky'
-  const bottom=(wide?board.getBoundingClientRect().bottom:view.bottom)-(sticky?controls.offsetHeight:0)-6
+  const bottom=(wide?board.getBoundingClientRect().bottom:view.bottom)-6
   const box=active.getBoundingClientRect()
   // Keep the whole Input or Output group in view where there is room.
   const group=active.closest('#nodes,#outputPath')||active
@@ -75,6 +72,9 @@ function followStep(){
     const last=ends.map(el=>el.getBoundingClientRect().bottom).find(y=>y-start<=bottom-top)
     if(last)target={top:start,bottom:last}
   }
+  // Include the inline controls only if they fit alongside the current step.
+  const controls=board.querySelector('.controls').getBoundingClientRect()
+  if(controls.bottom-target.top<=bottom-top)target={top:target.top,bottom:controls.bottom}
   const dy=target.top<top?target.top-top:target.bottom>bottom?target.bottom-bottom:0
   if(dy)(wide?board:window).scrollBy({top:dy,behavior:reduced()||$('speed').value>=4?'instant':'smooth'})
 }
@@ -236,7 +236,7 @@ function render(){
     btn.classList.toggle('selected',selected)
     btn.setAttribute('aria-pressed',selected)
   })
-  $('more').classList.toggle('selected',[4,21,23].includes(byte))
+  $('more').classList.toggle('selected',!!$('morePanel').querySelector('.selected'))
   const letter=({3:'^C',127:'DEL',13:'CR',32:'␣',4:'^D',21:'^U',23:'^W'})[byte]||keyText(byte)
   keyLabel(letter)
   const active=position()
@@ -257,7 +257,6 @@ function render(){
     node.querySelector('button').setAttribute('aria-pressed',i+1===active)
     node.querySelector('.value').textContent=info.values[i]
   })
-  $('regLink').href='#thanh-ghi/'+(registerTargets[step-1]||(step<=11?'gpr/a7':'uart/thr'))
   const suffix=hasOutput?['a','b','c'][['tty','tx','display'].indexOf(phase)]:''
   $('counter').textContent='Bước '+String(step).padStart(2,'0')+suffix+' / '+String(end).padStart(2,'0')
   all('#ticks button').forEach((tick,i)=>{tick.hidden=i>=end;tick.classList.toggle('filled',i<step)})
@@ -373,9 +372,15 @@ function reset(){
   pause();more(false);queue.length=0;prior=blank();seek(1);byte=97;preview=true;$('notice').hidden=true;render()
 }
 function more(show){
-  $('morePanel').hidden=!show
+  const panel=$('morePanel')
+  if(show===!panel.hidden)return
+  if(!show&&panel.contains(document.activeElement))$('more').focus({preventScroll:true})
+  panel.hidden=!show
   $('more').setAttribute('aria-expanded',show)
-  if(show)$('morePanel').scrollIntoView({block:'nearest',behavior:reduced()?'instant':'smooth'})
+  if(show){
+    panel.scrollTop=0
+    panel.scrollIntoView({block:'nearest',behavior:reduced()?'instant':'smooth'})
+  }
 }
 function dialog(title,body){
   pause();html('modtitle',title);html('modcontent',body);$('modal').showModal()

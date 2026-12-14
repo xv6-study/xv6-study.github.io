@@ -25,9 +25,14 @@ async function openLab(t, hash = '', owner = browser) {
   return page
 }
 
+async function sampleKey(page,byte){
+  if(byte!==97)await page.click('#more')
+  await page.click('[data-byte="'+byte+'"]')
+}
+
 const finish = page => page.click('#nodes [data-index="8"]')
 async function enterAndRead(page) {
-  await page.click('[data-byte="13"]')
+  await sampleKey(page,13)
   await finish(page)
   await page.click('#openHistory')
   return page.locator('.history code').allTextContents()
@@ -85,7 +90,7 @@ test('queueing a key keeps the selected source and its GitHub link', async t => 
   await page.click('#source')
   await page.selectOption('#file', '1')
   const link = await page.getAttribute('#openSource', 'href')
-  await page.click('[data-byte="99"]')
+  await sampleKey(page,99)
   assert.equal(await page.inputValue('#file'), '1')
   assert.equal(await page.getAttribute('#openSource', 'href'), link)
   await page.click('#explain')
@@ -115,7 +120,7 @@ test('glossary opens registers on demand and searches their names', async t => {
   await page.fill('#search', 'xyz123')
   assert.ok(await page.isVisible('#empty'))
   await page.click('[data-page="sim"]')
-  await page.click('#regLink')
+  await page.evaluate(()=>location.hash='thanh-ghi/gpr/a7')
   await page.waitForSelector('#regInspector h2')
   assert.equal(await page.textContent('#regInspector h2'), 'a7')
   assert.equal(await page.inputValue('#search'), '')
@@ -160,12 +165,13 @@ test('input modes fit a phone and support keyboard navigation without stepping t
   assert.equal(await page.textContent('#appData'),'b')
 })
 
-test('simulator links preserve the live byte and mode in the register panel', async t => {
+test('opening Registers from the glossary preserves the live byte and mode', async t => {
   const page = await openLab(t)
   await page.getByRole('radio',{name:'Raw'}).check()
-  await page.click('[data-byte="98"]')
+  await sampleKey(page,98)
   await page.click('#nodes [data-index="2"]')
-  await page.click('#regLink')
+  await page.click('nav [data-page="terms"]')
+  await page.click('#registerPanel > summary')
   await page.waitForSelector('#regInspector h2')
   assert.equal(await page.textContent('#regInspector h2'), 'RHR')
   assert.equal(await page.textContent('#regByte'), '0x62')
@@ -412,10 +418,7 @@ test('input, echo and application share stable controls through the trace',async
         if(i===7)get('explain').click()
         const board=document.querySelector('.simulator')
         const stage=document.querySelector('.routeStage')
-        // Sticky controls stay fixed in viewport coordinates while the map scrolls.
-        const play=get('play').getBoundingClientRect()
-        const sticky=getComputedStyle(board.querySelector('.controls')).position==='sticky'
-        return [play.top+(sticky?0:scrollY),board.scrollWidth-board.clientWidth,
+        return [get('play').getBoundingClientRect().top+scrollY,board.scrollWidth-board.clientWidth,
           get('outputPath').dataset.stage,stage.scrollHeight-stage.clientHeight]
       })
     })
@@ -428,7 +431,7 @@ test('input, echo and application share stable controls through the trace',async
 test('live slots track edits, commit, consumption, wraparound and a full buffer',async t=>{
   const page=await openLab(t)
   const marker=index=>page.textContent('#cells [data-slot="'+index+'"] .markers')
-  const key=b=>page.click('[data-byte="'+b+'"]')
+  const key=b=>sampleKey(page,b)
   const slotChange=(i,action)=>page.locator('#cells [data-slot="'+i+'"][data-change="'+action+'"]').count()
   const seven=()=>page.click('#nodes [data-index="7"]')
   await seven()
@@ -519,7 +522,7 @@ test('all course diagrams, definitions, annotated source ranges and answers work
 test('roadmap presets load the correct input, mode and output and leave free input intact',async t=>{
   const {guides}=await import('../../dist/course-data.js')
   const page=await openLab(t)
-  await page.click('[data-byte="98"]')
+  await sampleKey(page,98)
   await finish(page)
   for(const [i,guide] of guides.entries()){
     for(const [j,[,mode,,byte,position]] of guide.samples.entries()){
@@ -683,7 +686,7 @@ test('source tree separates subsystems, keeps old links and opens individual Use
  assert(await dir('kernel/trap').evaluate(d=>d.open))
 })
 
-test('phone playback follows visible targets above controls and navigation',async t=>{
+test('phone playback follows the current step, keeping inline controls visible when they fit',async t=>{
  const page=await openLab(t)
  await page.emulateMedia({reducedMotion:'reduce'})
  for(const [width,height] of [[320,568],[360,800],[390,844],[430,932],[768,1024]]){
@@ -695,8 +698,10 @@ test('phone playback follows visible targets above controls and navigation',asyn
    const check=()=>{
     const active=rect('.node.on button,.lane [aria-pressed=true],#txNode[aria-pressed=true],#displayNode[aria-pressed=true]')
     const play=rect('#play')
-    if(active.top<0||active.bottom>rect('.controls').top||play.bottom>rect('nav').top||
-     !el('#play').contains(document.elementFromPoint(play.x+8,play.y+15))||
+    const controls=rect('.controls'),nav=rect('nav')
+    const fits=controls.bottom-active.top<=nav.top-48
+    const reachable=play.bottom<=nav.top&&el('#play').contains(document.elementFromPoint(play.x+8,play.y+15))
+    if(active.top<0||active.bottom>Math.min(controls.top,nav.top)||(fits&&!reachable)||
      el('.simulator').scrollWidth>el('.simulator').clientWidth)issues.push(el('#outputPath').dataset.stage)
    }
    scrollTo(0,0)
@@ -784,7 +789,7 @@ test('Echo connects TTY to the kernel lane and animates the return before Input 
  assert.equal(await page.textContent('#echoLabel'),'ECHO on')
  assert.equal(await page.locator('#echoLink .packet').evaluate(el=>el.getAnimations().length),0)
  await page.click('#reset')
- await page.click('[data-byte="127"]')
+ await sampleKey(page,127)
  await page.click('#nodes [data-index="6"]')
  assert.equal(await page.textContent('#echoLabel'),'Bỏ qua')
  for(const mode of ['raw','noecho']){
@@ -840,5 +845,52 @@ test('control key popup follows the active theme even while open',async t=>{
    }
   },theme)
   assert.deepEqual(result,{theme,open:true,matches:true,visible:true})
+ }
+})
+
+test('simulator has two equal tabs and playback controls scroll with the board',async t=>{
+ const page=await openLab(t)
+ await page.emulateMedia({reducedMotion:'reduce'})
+ await page.evaluate(()=>document.fonts.ready)
+ assert.deepEqual(await page.locator('#sim .tabbar > *').allTextContents(),['Chi tiết bước','Mã nguồn'])
+ assert.equal(await page.locator('#sim a[href^="#thanh-ghi"]').count(),0)
+ for(const width of [320,390,768,1440]){
+  await page.setViewportSize({width,height:568})
+  const [detail,code]=await page.locator('.tabbar button').evaluateAll(buttons=>buttons.map(b=>b.getBoundingClientRect().width))
+  assert.ok(Math.abs(detail-code)<1,String(width))
+  const offset=await page.evaluate(()=>{
+   const y=()=>document.querySelector('.controls').getBoundingClientRect().top
+   scrollTo(0,0)
+   const before=y()
+   scrollBy(0,120)
+   return before-y()
+  })
+  assert.equal(offset,120,String(width))
+ }
+ await page.click('#source')
+ await page.waitForSelector('#codeview')
+ await page.click('#explain')
+ await page.waitForSelector('#detail')
+ await page.setViewportSize({width:390,height:568})
+ await page.click('#expand')
+ assert.equal(await page.locator('.controls').evaluate(el=>getComputedStyle(el).position),'relative')
+})
+
+test('A sits next to the more button and the popup handles all other sample keys',async t=>{
+ const page=await openLab(t)
+ await page.setViewportSize({width:320,height:568})
+ await page.emulateMedia({reducedMotion:'reduce'})
+ assert.deepEqual(await page.locator('#keys button').evaluateAll(btns=>btns.map(b=>b.dataset.byte||b.id)),['97','more'])
+ await page.focus('#more')
+ await page.keyboard.press('Enter')
+ await page.keyboard.press('Tab')
+ assert.equal(await page.evaluate(()=>document.activeElement.dataset.byte),'98')
+ await page.keyboard.press('Escape')
+ assert.equal(await page.evaluate(()=>document.activeElement.id),'more')
+ for(const byte of [98,99,32,127,13,21,23,4,97]){
+  await sampleKey(page,byte)
+  assert.equal(await page.getAttribute('#more','aria-expanded'),'false')
+  assert.equal(await page.locator('[data-byte][aria-pressed=true]').getAttribute('data-byte'),String(byte))
+  assert.equal(await page.locator('#more.selected').count(),byte===97?0:1)
  }
 })

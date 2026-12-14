@@ -174,9 +174,6 @@
  .node .device{width:min(8cqw,63px)}
  .node button{min-height:92px}
 }
-@media(max-width:1020px),(max-height:1120px){
- .simulator .controls{position:sticky;bottom:0;background:var(--panel);z-index:5;border-radius:0 0 var(--radius-card) var(--radius-card)}
-}
 .bypass #echoFlag,.inactive #appFlag{color:var(--dim)}
 .outputPreview{font-size:14px;margin:4px 0 16px;padding:12px;border-radius:var(--radius-block);background:var(--surface);border:1px solid var(--line)}
 .outputPreview strong{font-weight:570}
@@ -202,7 +199,6 @@
 .map .displayUnit{margin:0 var(--edge)}
 .map #screen{height:60px;font:15px/17px var(--mono);padding:4px 10px}
 .map #flowNote{margin:0;line-height:1.4;height:2.8em;min-height:0;display:grid;align-content:center}
-.simulator .controls{position:relative}
 @media(min-width:1021px){
  .inspector{position:static;height:0;min-height:100%;align-self:stretch}
  .ins-inner,#detail,#codeview{min-height:0}
@@ -224,16 +220,14 @@
  .simulator .map{gap:5px;padding-block:7px}
 }
 .zoom .map{justify-content:center;min-height:max-content;flex:none;margin-block:auto}
-.zoom .keybar,.zoom .controls{position:sticky;background:var(--panel);z-index:5}
-.zoom .keybar{top:0;z-index:6}
-.zoom .controls{bottom:0}
+.zoom .keybar{position:sticky;top:0;background:var(--panel);z-index:6}
 .zoom .routeStage{height:clamp(294px,46dvh,530px)}
 .zoom .routeStage .nodes{--row-gap:clamp(18px,4dvh,48px)}
 .zoom .node .device{width:min(12cqw,11dvh,130px)}
 @container board (max-width:590px){
  .zoom .node .device{width:min(16cqw,12dvh,84px)}
 }
-.zoom .simulator{background:var(--panel);overscroll-behavior:contain;scroll-padding:72px 0}
+.zoom .simulator{background:var(--panel);overscroll-behavior:contain;scroll-padding-top:72px}
 @media(max-height:500px){
  .zoom .keybar,.zoom .controls{min-height:48px}
  .zoom .routeStage{height:280px}

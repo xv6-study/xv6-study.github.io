@@ -28,7 +28,7 @@
  .course{color:var(--dim);border-color:var(--border)}
  :focus-visible{outline-color:var(--purple)}
  button:disabled{opacity:.5}
- nav button:hover,.tabbar button:hover,.tabbar a:hover{color:var(--ac)}
+ nav button:hover,.tabbar button:hover{color:var(--ac)}
  #repo,select,.controls button,.speed select,.reggroupbar button,#search{
   color:var(--text);border-color:var(--border);background:var(--surface)
  }
@@ -36,7 +36,7 @@
  .reggroupbar button:hover,.bare:hover{background:var(--hover);border-color:#aab6d2;color:var(--ink)}
  .select .icon,.keys-label,.bare,.foot,.foot button,.legend,.pointers,#capacity,#readout,
  .fact,.code-caption,.history{color:var(--dim)}
- .popover button,.tty{background:var(--hover)}
+ .tty{background:var(--hover)}
  .tty,.data-title,#modcontent h3{color:var(--text)}
  .keys button{color:var(--text);background:linear-gradient(white,#f0f3fb);border-color:var(--border);box-shadow:0 2px 0 #d4dcec}
  .keys button.selected,.keys button[aria-expanded=true]{
