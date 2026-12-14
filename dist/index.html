@@ -78,16 +78,12 @@
         </div>
         <div class="map">
           <div class="routeBar">
-            <div role="group" aria-label="Luồng hiển thị">
-              <button id="inputRoute" aria-controls="nodes" aria-pressed="true">Input</button>
-              <button id="outputRoute" aria-controls="outputPath" aria-pressed="false">Output</button>
-            </div>
             <div class="notice" id="notice" role="status" hidden></div>
             <div class="legend"><span class="host">Host</span><span class="hw">Virtual Hardware</span><span class="os">Kernel Space</span><span class="us">User Space</span></div>
           </div>
           <div class="routeStage">
           <div class="nodes" id="nodes"></div>
-          <div class="outputPath" id="outputPath" hidden>
+          <div class="outputPath" id="outputPath" aria-label="Output">
             <section class="lane appLane" aria-labelledby="appTitle">
               <div class="laneHead"><strong id="appTitle">Application Output</strong><span id="appFlag"></span></div>
               <button data-out="9"><i data-icon="code"></i><b>ttydemo</b><small id="demoState"></small></button>

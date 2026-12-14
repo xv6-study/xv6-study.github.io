@@ -42,7 +42,7 @@ Mở [TTY Lab](http://127.0.0.1:8080/). Trong **Thuật ngữ**, mở **Register
 
 Giao diện mặc định dùng tiếng Việt và giữ tên kỹ thuật bằng tiếng Anh, chẳng hạn `Input Buffer`, `UART Driver` và `System Call`. Nút VI/EN đổi ngôn ngữ nội dung trong Sơ đồ khối và Thuật ngữ. Trình duyệt lưu lựa chọn này.
 
-Sơ đồ tự chuyển giữa Input và Output khi mô phỏng. Chọn một trong hai để tạm dừng và xem luồng tương ứng. Nét đứt màu vàng biểu diễn tín hiệu ngắt. Trong Input Buffer, số phía trên mỗi ô là chỉ số vật lý, các nhãn bên dưới cho biết vị trí của `r`, `w` và `e`. Mở rộng để xem đủ 128 ô.
+Sơ đồ hiện cả hai chiều trên một màn hình: lưới Input từ Keyboard tới `read()` ở trên, dải Output ở dưới gồm hai làn Application và Kernel Echo cùng đổ vào UART TX rồi tới Terminal. Trên điện thoại, trang tự cuộn tới phần đang chạy. Keyboard mang màu Host vì phím được gõ trên máy thật, ngoài máy ảo. Mũi tên nét đứt biểu diễn tín hiệu ngắt IRQ, không phải byte dữ liệu. Trong Input Buffer, số phía trên mỗi ô là chỉ số vật lý, các nhãn bên dưới cho biết vị trí của `r`, `w` và `e`. Mở rộng để xem đủ 128 ô.
 
 ## Lộ trình
 

@@ -249,10 +249,15 @@
 .fifo,.trap,.ttyByte,.node.on .prompt{display:none}
 .node.on :is(.fifo,.trap,.ttyByte){display:block}
 .trap{transform-box:fill-box;transform-origin:center;opacity:0}
-#nodes .node.signal:is(.on,.past) .wire{color:#d58b16}
-#nodes .signal .wire .packet{border-radius:1px;transform:rotate(45deg);background:#ffca51;box-shadow:0 0 6px #d58b16}
-.node.signal .wire:after{background:repeating-linear-gradient(to right,currentColor 0 5px,transparent 5px 8px)}
-.node.signal .wire:before{content:'';position:absolute;right:0;inset-block:0;width:8px;clip-path:polygon(0 0,100% 50%,0 100%);background:currentColor}
+/* IRQ lines: a dashed 2px shaft counted back from a solid head, so the head
+   matches the other arrows at any width. Hardware color, a diamond packet. */
+#nodes .signal .wire .packet{border-radius:1px;transform:rotate(45deg);background:var(--type);box-shadow:0 0 6px var(--type)}
+.node.signal .wire:after{
+  clip-path:none;inset:4px 7px 4px 0;
+  background:repeating-linear-gradient(to left,currentColor 0 var(--dash,4px),transparent var(--dash,4px) var(--dash-step,7px))
+}
+.node.signal .wire:before{content:'';position:absolute;right:0;inset-block:0;width:7px;clip-path:polygon(0 0,100% 50%,0 100%);background:currentColor}
+@media(max-width:815px){.node.signal .wire{--dash:3px;--dash-step:5px}}
 
 #cells{grid-template-columns:repeat(var(--slots,8),minmax(0,1fr))}
 .slot,.slotGap{min-width:0;text-align:center;font-family:var(--mono);color:var(--dim)}
@@ -282,4 +287,39 @@
 }
 @container board (max-width:445px){
  .node .value{min-height:2.3em;line-height:1.15;display:grid;place-items:center}
+}
+
+/* One stage for both directions: the RX grid on top, a compact TX strip below.
+   Two horizontal lanes (application, kernel echo) feed the shared UART TX. */
+.routeStage{height:auto;display:flex;flex-direction:column;align-items:stretch;gap:12px}
+.routeStage .nodes{height:clamp(268px,33vh,318px)}
+.outputPath{grid-template-columns:minmax(0,1fr) minmax(150px,24%);gap:8px 18px;margin:0 var(--edge)}
+.routeStage .lane{grid-column:1;display:flex;align-items:center;gap:12px;margin:0;padding:6px 8px;border-radius:11px}
+.routeStage .laneHead{flex:0 0 8.4em;flex-direction:column;align-items:flex-start;justify-content:center;gap:0;margin:0;font-size:13px}
+.routeStage .laneHead span{font-size:12px}
+.routeStage .lane button{flex:1 1 auto;height:34px;justify-content:center;padding-inline:8px;gap:6px}
+.routeStage .lane button small{display:none}
+.routeStage .echoLane button{grid-row:auto;flex-direction:row}
+.routeStage .lane button b{font-size:13px;white-space:nowrap}
+.routeStage .lane>button+button:before{left:auto;right:calc(100% + 2px);bottom:auto;top:calc(50% - 5px);width:8px;height:10px;clip-path:var(--arrow-right)}
+.routeStage .lane:after{top:calc(50% - 5px);bottom:auto;left:calc(100% + 4px);width:10px;height:10px;clip-path:var(--arrow-right)}
+.routeStage .sharedTX{grid-column:2;grid-row:1/3;margin:0}
+.routeStage #txNode{height:100%;flex-direction:column;gap:2px;padding:6px}
+.routeStage .txData{flex-direction:column;align-items:center;gap:0;text-align:center}
+.routeStage #txChip svg{width:40px}
+@media(min-width:1021px) and (max-height:800px){.routeStage .nodes{height:262px}}
+.zoom .routeStage{height:auto}
+.zoom .routeStage .nodes{height:clamp(280px,40dvh,480px)}
+@container board (max-width:590px){
+ .routeStage .nodes{height:290px}
+ .outputPath{grid-template-columns:minmax(0,1fr);row-gap:8px}
+ .routeStage .lane{flex-wrap:wrap;row-gap:4px;column-gap:10px;padding:5px 6px 6px}
+ .routeStage .laneHead{flex:1 0 100%;flex-direction:row;align-items:baseline;justify-content:space-between}
+ .routeStage .lane button{height:30px;padding-inline:4px}
+ .routeStage .lane button b{font-size:11.5px;letter-spacing:-.02em}
+ .routeStage .lane:after{display:none}
+ .routeStage .sharedTX{grid-column:1;grid-row:auto;margin-top:4px}
+ .routeStage .sharedTX:before{content:'';position:absolute;bottom:calc(100% + 1px);left:calc(50% - 5px);width:10px;height:9px;background:var(--track);clip-path:var(--arrow-down)}
+ .routeStage #txNode{height:40px;flex-direction:row;gap:10px}
+ .routeStage .txData{flex-direction:row;gap:9px}
 }

@@ -39,14 +39,19 @@ function terminalHTML(s){
     return '<span class="'+(run[0]==='p'?'appColor':'echoColor')+'">'+esc(content)+'</span>'
   }).join('')
 }
+// Input and output share one stage. Mark the active part and, when it has
+// left the screen (mostly on phones), scroll just enough to show it.
+let route
 function showRoute(output){
-  const leaving=output?$('nodes'):$('outputPath')
-  const moveFocus=leaving.contains(document.activeElement)
-  $('nodes').hidden=output
-  $('outputPath').hidden=!output
-  $('inputRoute').setAttribute('aria-pressed',!output)
-  $('outputRoute').setAttribute('aria-pressed',output)
-  if(moveFocus)$(output?'outputRoute':'inputRoute').focus({preventScroll:true})
+  if(route===output)return
+  const first=route===undefined
+  route=output
+  $('nodes').classList.toggle('current',!output)
+  $('outputPath').classList.toggle('current',output)
+  if(first)return
+  const target=$(output?'outputPath':'nodes'),box=target.getBoundingClientRect()
+  if(box.top<0||box.bottom>innerHeight)target.scrollIntoView({block:'nearest',
+    behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})
 }
 function echoView(){
   const {s,op,m,tx,sent,shown,results}=current
@@ -367,8 +372,6 @@ function init(){
   all('[data-index]').forEach(b=>b.onclick=()=>jump(+b.dataset.index))
   all('[data-byte]').forEach(b=>b.onclick=()=>key(+b.dataset.byte))
   $('prev').onclick=()=>jump(adjacent(-1));$('next').onclick=()=>jump(adjacent(1))
-  $('inputRoute').onclick=()=>{pause();showRoute(false)}
-  $('outputRoute').onclick=()=>{pause();showRoute(true)}
   $('tryDemo').onclick=()=>tryDemo(true)
   for(const btn of all('[data-out]'))btn.onclick=()=>{
     if(+btn.dataset.out<=end)return jump(+btn.dataset.out)

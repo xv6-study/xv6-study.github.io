@@ -259,3 +259,29 @@ test('the keyboard is colored as Host, apart from the kernel, and the legend say
     }
   }
 })
+
+test('input and output share one stage, IRQ arrows keep a solid head, phones follow the echo',async t=>{
+  for(const [name,opts] of [['desktop',desktopSize],['phone',devices['iPhone 13']]]){
+    const page=await browser.newPage(opts)
+    t.after(()=>page.close())
+    page.setDefaultTimeout(6000)
+    await page.goto(url)
+    await page.waitForSelector('#nodes .on')
+    assert.equal(await page.locator('#inputRoute,#outputRoute').count(),0,name+' route toggle')
+    assert.ok(await page.isVisible('#nodes') && await page.isVisible('#outputPath'),name+' both directions visible')
+    const arrows=await page.evaluate(()=>[...document.querySelectorAll('#nodes .node.signal .wire')].map(w=>{
+      const head=getComputedStyle(w,'::before'),shaft=getComputedStyle(w,'::after')
+      return {head:head.width,gap:shaft.right,clip:shaft.clipPath}
+    }))
+    assert.equal(arrows.length,2,name)
+    for(const a of arrows)assert.deepEqual(a,{head:'7px',gap:'7px',clip:'none'},name+' IRQ arrow '+JSON.stringify(a))
+    // Step to the kernel echo (6b): the output strip must be on screen.
+    for(let i=0;i<6;i++)await page.click('#next')
+    await page.waitForSelector('#syncNode[aria-pressed="true"]')
+    await page.waitForTimeout(700)
+    const box=await page.locator('#outputPath').boundingBox()
+    const height=page.viewportSize().height
+    assert.ok(box.y>=0 && box.y<height-80,name+' output strip at '+JSON.stringify(box))
+    await page.close()
+  }
+})
