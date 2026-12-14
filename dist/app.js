@@ -58,23 +58,22 @@ function followStep(){
   if(step>=8||phase==='display'){
     const start=step===8?box.top:$('outputPath').getBoundingClientRect().top
     const end=$('displayNode').getBoundingClientRect().bottom
-    if(end-start<=bottom-top){
-      const note=$('flowNote').getBoundingClientRect()
-      target={top:start,bottom:note.bottom-start<=bottom-top?note.bottom:end}
-    }
+    if(end-start<=bottom-top)target={top:start,bottom:end}
   }
   // Follow the call and return together. On short screens start with the
   // branch, then bring the Terminal into view when the character appears.
   if((step===6||(step===7&&current.tx.length))&&phase!=='display'){
     const start=document.querySelector('#nodes [data-index="6"]').getBoundingClientRect().top
-    const ends=[$('flowNote'),$('displayNode'),$('txNode')]
+    const ends=[$('displayNode'),$('txNode')]
     if(phase!=='tx')ends.push(document.querySelector('.echoLane'),$('echoLink'))
     const last=ends.map(el=>el.getBoundingClientRect().bottom).find(y=>y-start<=bottom-top)
     if(last)target={top:start,bottom:last}
   }
   // Include the inline controls only if they fit alongside the current step.
-  const controls=board.querySelector('.controls').getBoundingClientRect()
-  if(controls.bottom-target.top<=bottom-top)target={top:target.top,bottom:controls.bottom}
+  const bar=board.querySelector('.keybar').getBoundingClientRect()
+  if(!wide&&box.bottom-bar.top<=bottom-top){
+    target={top:bar.top,bottom:target.bottom-bar.top<=bottom-top?target.bottom:box.bottom}
+  }
   const dy=target.top<top?target.top-top:target.bottom>bottom?target.bottom-bottom:0
   if(dy)(wide?board:window).scrollBy({top:dy,behavior:reduced()||$('speed').value>=4?'instant':'smooth'})
 }
@@ -93,9 +92,10 @@ function echoView(){
   path.classList.toggle('echoActive',step===6&&!!tx.length)
   path.classList.toggle('appActive',step>=9&&!!program.text)
   const returning=step===7&&tx.length>0
+  path.classList.toggle('returning',returning)
   $('echoLink').className=!tx.length?'bypass':returning?'returning':step===6?'sending':''
-  $('echoLabel').textContent=!m.echo?'ECHO off':!tx.length?'Bỏ qua':returning?'Về TTY':'ECHO on'
-  $('echoFlag').textContent=!tx.length?'Không gửi':sent?'Đã gửi':active===6?'Đang gửi':'Chờ TTY'
+  $('echoLabel').textContent=!m.echo?'ECHO off':!tx.length?'Bỏ qua':returning?'return':'ECHO on'
+  $('echoFlag').textContent=!tx.length?'Không gửi':returning?'Về TTY Layer':sent?'Đã gửi':active===6?'Đang gửi':'Chờ TTY'
   $('appFlag').textContent=!results.length?'Chờ read()':!program.text?'Không in':step===14?'Đã in':step>=10?'Đang ghi':results.reduce((total,part)=>total+part.length,0)+' byte'
   $('demoState').textContent=end===8?'Chờ':step<9?'User space':program.text?'printf()':'Thoát'
   $('sendCount').textContent=step>=10?program.text.length+' byte':'UART'
@@ -117,35 +117,6 @@ function echoView(){
   const payload=results.map(a=>a.length?a.map(byteText).join(''):'EOF').join(' · ')
   $('appData').textContent=payload||'Chưa nhận dữ liệu'
   $('appData').classList.toggle('received',!!results.length)
-  let note=m.echo?'TTY gửi echo qua UART TX trước khi chốt dòng cho read().':
-    m.canon?'ECHO tắt. Terminal giữ nguyên, read() chờ kết thúc dòng.':'Raw tắt ECHO. ttydemo tự in mã phím sau khi đọc.'
-  if(step<=5)note=[
-    'Keyboard gửi byte '+hex(byte)+' tới UART RX.',
-    'RX FIFO giữ byte '+hex(byte)+'. UART báo IRQ 10 cho PLIC.',
-    'PLIC báo ngắt cho CPU. Byte '+hex(byte)+' vẫn nằm trong RX FIFO.',
-    'CPU vào Trap. devintr() nhận IRQ 10 và gọi UART Driver.',
-    'UART Driver đọc RHR và chuyển byte '+hex(byte)+' cho TTY.'
-  ][step-1]
-  if(step===6&&tx.length)note=active==='tx'?
-    (op.erase?'Mỗi ký tự xóa dùng 3 byte · 08 20 08.':'Driver ghi '+hex(op.c)+' vào THR. UART phát byte tới Terminal.'):
-    active==='display'?'Terminal nhận Echo. CPU trở về consoleintr() sau khi gửi.':'ECHO bật. TTY gọi consputc() để gửi ký tự tới Terminal.'
-  if(step===6&&m.echo&&!tx.length)note='Không có ký tự để xóa. UART không gửi echo.'
-  if(step===6&&active==='display'&&op.erase)note='Đã xóa '+op.erase+' ký tự trên Terminal. read() vẫn chờ.'
-  if(step===7)note=op.commit?'Dữ liệu đã chốt. Tiến trình đọc được đánh thức.':'Đang sửa dòng trong Input Buffer. read() vẫn chờ.'
-  if(step===7&&tx.length)note=op.erase?'Trở về TTY. Input Buffer đã bỏ '+op.erase+' ký tự.':
-    'TTY ghi '+hex(op.c)+' vào Input Buffer.'+(op.commit?' TTY chốt dòng.':' read() vẫn chờ.')
-  if(step===8&&!results.length)note=
-    (shown&&op.add?'Ký tự đã hiện. ':'')+'read() vẫn chờ. Chọn Enter rồi Tự chạy để chốt dòng.'
-  if(step===8&&results.length)note='read() trả về '+results.map(a=>a.length).join(' rồi ')+' byte. Bước tiếp theo là ttydemo.'
-  if(step>8)note=[
-    program.text?'ttydemo tạo chuỗi để in bằng printf().':'ttydemo kết thúc. Phím tiếp theo sẽ mở phiên mới.',
-    'write() gửi dữ liệu tới fd 1, đầu ra chuẩn của ứng dụng.',
-    'consolewrite() chuyển dữ liệu của tty0 cho driver UART.',
-    'uartwrite() đợi THR sẵn sàng để ghi từng byte.',
-    'UART TX phát '+program.text.length+' byte. Giá trị THR minh họa byte đầu tiên.',
-    program.ended?'ttydemo đã in kết quả và thoát. Phím tiếp theo mở phiên mới.':'Chữ xanh lá do ttydemo in. '+(m.echo?'Chữ tím là echo của TTY.':'ECHO vẫn tắt.')
-  ][step-9]
-  $('flowNote').textContent=note
 }
 function state(){
   const {s,results,op}=current
@@ -412,6 +383,15 @@ function init(){
   html('nodes',definitions+drawings.map((d,i)=>`<div class="node ${['host','hw','hw','hw','os','os','os','us'][i]}"><button data-index="${i+1}" title="Bước ${i+1} · ${names[i]}">${d}<span class="name">${names[i]}</span><span class="value"></span></button>${i<7?'<span class="wire" aria-hidden="true"><span class="packet"></span></span>':''}</div>`).join(''))
   document.querySelector('#nodes [data-index="6"]').parentElement.insertAdjacentHTML('beforeend',
     '<span id="echoLink" aria-hidden="true"><span id="echoLabel"></span><span class="packet"></span></span>')
+  // The branch bends towards consputc() as the two output lanes reflow.
+  const branch=new ResizeObserver(()=>{
+    const link=$('echoLink').getBoundingClientRect()
+    const cons=$('consNode').getBoundingClientRect()
+    const reach=link.left+link.width/2-cons.left-cons.width/2
+    $('echoLink').style.setProperty('--reach',reach+'px')
+  })
+  branch.observe($('consNode'))
+  branch.observe($('nodes'))
   html('txChip',drawings[1])
   html('ticks',[...names,...outputNames].map((name,i)=>`<button data-index="${i+1}" aria-label="Bước ${i+1} · ${name}" title="${name}"></button>`).join(''))
   all('[data-index]').forEach(b=>b.onclick=()=>jump(+b.dataset.index))

@@ -159,7 +159,11 @@
   #sim .heading{display:grid;grid-template-columns:auto 1fr;align-items:center}
   #sim .heading h1{grid-column:1/-1;grid-row:1;padding-right:84px;font-size:clamp(17px,5.26vw,24px)}
   #sim #theme{grid-column:2;grid-row:1;justify-self:end}
-  #sim .mode{justify-self:end}
+  #sim .mode{grid-column:1/-1;justify-content:space-between;font-size:13px;gap:4px}
+}
+@media(max-width:380px){
+  #sim .mode{font-size:12px}
+  #mode span{padding-inline:7px}
 }
 @media(max-width:390px){
   #road .download{font-size:0;gap:0;padding:0;width:38px;height:38px}

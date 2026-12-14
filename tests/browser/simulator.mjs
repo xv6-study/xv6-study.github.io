@@ -142,14 +142,14 @@ test('old register links open the glossary with the requested row on mobile', as
 
 test('input modes fit a phone and support keyboard navigation without stepping the simulator',async t=>{
   const page=await openLab(t)
-  const modes=page.getByRole('radiogroup',{name:'Chế độ nhập'})
+  const modes=page.getByRole('radiogroup',{name:'Terminal Modes'})
   assert.deepEqual(await modes.locator('span').allTextContents(),['Cooked','Raw','No-Echo'])
   for(const width of [320,360,390,768]){
     await page.setViewportSize({width,height:800})
     const row=await modes.boundingBox()
-    const demo=await page.locator('#tryDemo').boundingBox()
-    assert.ok(row.x>=demo.x+demo.width && row.x+row.width<=width)
-    assert.ok(Math.abs(row.y+row.height/2-demo.y-demo.height/2)<1)
+    const label=await page.locator('.mode > span').boundingBox()
+    assert.ok(row.x>=label.x+label.width && row.x+row.width<=width)
+    assert.ok(Math.abs(row.y+row.height/2-label.y-label.height/2)<1)
   }
   await modes.getByRole('radio',{name:'Cooked'}).focus()
   for(const name of ['Raw','No-Echo','Cooked']){
@@ -708,9 +708,9 @@ test('phone playback follows the current step, keeping inline controls visible w
     const active=rect('.node.on button,.lane [aria-pressed=true],#txNode[aria-pressed=true],#displayNode[aria-pressed=true]')
     const play=rect('#play')
     const controls=rect('.controls'),nav=rect('nav')
-    const fits=controls.bottom-active.top<=nav.top-48
+    const fits=active.bottom-rect('.keybar').top<=nav.top-48
     const reachable=play.bottom<=nav.top&&el('#play').contains(document.elementFromPoint(play.x+8,play.y+15))
-    if(active.top<0||active.bottom>Math.min(controls.top,nav.top)||(fits&&!reachable)||
+    if(active.top<Math.max(0,controls.bottom)||active.bottom>nav.top||(fits&&!reachable)||
      el('.simulator').scrollWidth>el('.simulator').clientWidth)issues.push(el('#outputPath').dataset.stage)
    }
    scrollTo(0,0)
@@ -774,23 +774,27 @@ test('Echo connects TTY to the kernel lane and animates the return before Input 
    get('#reset').click()
    get('#nodes [data-index="6"]').click()
    const stem=rect('#echoLink'),tty=rect('#nodes [data-index="6"]'),lane=rect('.echoLane')
-   const motion=()=>track('#echoLink .packet').getKeyframes().map(f=>f.top).filter(Boolean)
+   const motion=()=>track('#echoLink .packet').getKeyframes().map(f=>[f.left,f.top])
    const down=motion()
    const forward=link.className
    get('#next').click()
-   const tx=!!track('.txLink .packet')
+   const tx=!!track('.txLink .packet')&&!!track('#txChip .tx')
    get('#next').click()
+   const display=rect('.displayLink')
+   const output=!!track('.displayLink .packet')&&Math.abs(display.top-rect('#txNode').bottom-3)<1&&
+    Math.abs(rect('#displayNode').top-display.bottom-3)<1&&display.left>rect('.appLane').right
    get('#next').click()
+   const sync=track('.callLink .packet').getComputedTiming()
    const back=track('#echoLink .packet').getComputedTiming()
    const buffer=track('#nodes .node:has([data-index="6"]) .wire .packet').getComputedTiming()
    return {
     aligned:Math.abs(stem.left+stem.width/2-tty.left-tty.width/2)<1&&stem.top>=tty.bottom&&
      stem.bottom<=lane.top&&stem.left>lane.left&&stem.right<lane.right&&stem.height>=20,
-    forward,tx,reverse:link.className,returned:down.length===2&&down.reverse().join()===motion().join(),
-    ordered:back.endTime<=buffer.delay
+    forward,tx,output,reverse:link.className,returned:down.length===4&&down.reverse().join()===motion().join(),
+    ordered:sync.endTime<=back.delay&&back.endTime<=buffer.delay
    }
   })
-  assert.deepEqual(result,{aligned:true,forward:'sending',tx:true,reverse:'returning',returned:true,ordered:true},String(width))
+  assert.deepEqual(result,{aligned:true,forward:'sending',tx:true,output:true,reverse:'returning',returned:true,ordered:true},String(width))
  }
  await page.emulateMedia({reducedMotion:'reduce'})
  await page.click('#reset')
@@ -808,6 +812,7 @@ test('Echo connects TTY to the kernel lane and animates the return before Input 
   assert.equal(await page.locator('#echoLink .packet').evaluate(el=>el.getAnimations().length),0)
   await page.click('#next')
   assert.equal(await page.getAttribute('#outputPath','data-stage'),'7')
+  assert.equal(await page.locator('#outputPath.returning').count(),0)
  }
 })
 
@@ -902,4 +907,31 @@ test('A sits next to the more button and the popup handles all other sample keys
   assert.equal(await page.locator('[data-byte][aria-pressed=true]').getAttribute('data-byte'),String(byte))
   assert.equal(await page.locator('#more.selected').count(),byte===97?0:1)
  }
+})
+
+test('the inline toolbar keeps the demo in the key menu and the explanation in step details',async t=>{
+ const page=await openLab(t)
+ await page.emulateMedia({reducedMotion:'reduce'})
+ assert.equal(await page.locator('#flowNote').count(),0)
+ assert.equal(await page.textContent('#nodes [data-index="6"] .name'),'TTY Layer')
+ for(const width of [320,360,390,768,1440]){
+  await page.setViewportSize({width,height:800})
+  assert.equal(await page.locator('.keybar :is(#keys,.controls,#expand)').count(),3)
+  assert.equal(await page.locator('#tryDemo').isVisible(),false)
+  await sampleKey(page,98)
+  assert.match(await page.textContent('#detail'),/0x62/)
+  await page.click('#next')
+  assert.match(await page.textContent('#announce'),/UART nhận byte/)
+  await page.click('#more')
+  await page.click('#morePanel #tryDemo')
+  assert.equal(await page.locator('#morePanel').isVisible(),false)
+  await page.click('#play')
+  assert.equal(await page.textContent('#appData'),'abc\\n')
+  await page.click('#reset')
+ }
+ await page.getByRole('radio',{name:'Raw'}).check()
+ await page.click('#more')
+ assert.equal(await page.textContent('#tryDemo'),'Thử phím A')
+ await page.click('#tryDemo')
+ assert.equal(await page.textContent('#appData'),'a')
 })

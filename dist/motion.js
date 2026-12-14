@@ -12,6 +12,22 @@ export function animateStep(track,active,{op,results,m,tx},byte){
       {opacity:1,offset:.88},{[axis]:reverse?edge:end,opacity:0}
     ],from,to)
   }
+  function echoBranch(from,to,reverse=false){
+    const tty='1.5px',cons='calc(1.5px - var(--reach))',mid='calc(50% - 3.5px)'
+    const frames=[
+      {top:'0px',left:tty,opacity:0},
+      {top:mid,left:tty,opacity:1},
+      {top:mid,left:cons,opacity:1},
+      {top:'calc(100% - 7px)',left:cons,opacity:0}
+    ]
+    if(reverse)frames.reverse()
+    frames[1].offset=.15
+    frames[2].offset=.85
+    track(document.querySelector('#echoLink .packet'),frames,from,to)
+  }
+  if(active==='tx'||active===13){
+    track(document.querySelector('#txChip .tx'),{transform:['translateX(-42px)','translateX(0)']},active==='tx'?.55:0,.95,'ease-out')
+  }
   if(!node){
     if(active==='tx'){
       const wire=document.querySelector('.txLink')
@@ -20,7 +36,10 @@ export function animateStep(track,active,{op,results,m,tx},byte){
       pulse(document.querySelector('#txNode'),.54,.98)
     }
     else if(active===13)pulse(document.querySelector('#txNode'))
-    else if(active==='display'||active===14)pulse(document.querySelector('#displayNode'))
+    else if(active==='display'||active===14){
+      transfer(document.querySelector('.displayLink'),'top',0,.55)
+      pulse(document.querySelector('#displayNode'),.45,.96)
+    }
     else pulse(document.querySelector('[data-out="'+active+'"]'))
     return
   }
@@ -46,7 +65,7 @@ export function animateStep(track,active,{op,results,m,tx},byte){
       label.textContent=!m.canon?'Raw':!op.add?'−'+op.erase:byte===13?'CR→LF':byteText(op.c)
       track(label,{opacity:[0,1],transform:['translateY(9px)','translateY(0)']},0,.35)
       if(tx.length){
-        transfer(get('#echoLink'),'top',.18,.68)
+        echoBranch(.18,.68)
         pulse(document.querySelector('#consNode'),.55,.98)
       }
       break
@@ -54,9 +73,13 @@ export function animateStep(track,active,{op,results,m,tx},byte){
     case 7:
       if(tx.length){
         const tty=document.querySelector('#nodes [data-index="6"]')
-        transfer(document.querySelector('#echoLink'),'top',.04,.37,true)
-        pulse(tty,.25,.57)
-        transfer(tty.parentElement.querySelector('.wire'),'left',.42,.72)
+        // The CPU returns through the callers. No byte travels back from UART TX.
+        pulse(document.querySelector('#syncNode'),0,.18)
+        transfer(document.querySelector('.callLink'),'left',.07,.24,true)
+        pulse(document.querySelector('#consNode'),.18,.36)
+        echoBranch(.26,.53,true)
+        pulse(tty,.47,.65)
+        transfer(tty.parentElement.querySelector('.wire'),'left',.55,.76)
       }
       if(op.add||op.erase){
         const slots=[...node.querySelectorAll('.device>g>g')]

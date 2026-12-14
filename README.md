@@ -44,7 +44,9 @@ Mở [TTY Lab](http://127.0.0.1:8080/). Trong **Thuật ngữ**, mở **Register
 
 Giao diện dùng tiếng Việt và giữ tên kỹ thuật bằng tiếng Anh, chẳng hạn `Input Buffer`, `UART Driver` và `System Call`. Bạn vẫn có thể tìm thuật ngữ bằng tên tiếng Anh hoặc từ khóa tiếng Việt không dấu.
 
-Sơ đồ hiện cả hai chiều trên một màn hình: lưới Input từ Keyboard tới `read()` ở trên, dải Output ở dưới gồm hai làn Application và Kernel Echo cùng đổ vào UART TX rồi tới Terminal. Trên điện thoại, trang tự cuộn tới phần đang chạy. Keyboard mang màu Host vì phím được gõ trên máy thật, ngoài máy ảo. Mũi tên nét đứt biểu diễn tín hiệu ngắt IRQ, không phải byte dữ liệu. Trong Input Buffer, số phía trên mỗi ô là chỉ số vật lý, các nhãn bên dưới cho biết vị trí của `r`, `w` và `e`. Mở rộng để xem đủ 128 ô.
+Trong **Mô phỏng**, chọn Cooked, Raw hoặc No-Echo ở **Terminal Modes**. Mở menu `…` cạnh phím A để chọn phím khác hoặc chạy ví dụ có sẵn từ bước `read()`. Ví dụ sẽ đặt lại lượt hiện tại.
+
+Lưới Input ở trên mô tả đường đi từ Keyboard tới `read()`. Dải Output bên dưới gồm hai nhánh Application Output và Kernel Echo cùng đi qua UART TX tới Terminal. Trên điện thoại, trang tự cuộn tới phần đang chạy. Keyboard mang màu Host vì phím được gõ trên máy thật, ngoài máy ảo. Mũi tên nét đứt từ UART RX qua PLIC tới CPU biểu diễn tín hiệu ngắt IRQ. Trong nhánh Kernel Echo, mũi tên nét đứt `return` cho biết CPU quay về `consputc()` rồi tiếp tục chạy trong TTY Layer. Byte đi theo mũi tên liền từ UART TX tới Terminal. Trong Input Buffer, số phía trên mỗi ô là chỉ số vật lý, các nhãn bên dưới cho biết vị trí của `r`, `w` và `e`. Mở rộng để xem đủ 128 ô.
 
 ## Cây mã nguồn xv6
 

@@ -29,7 +29,6 @@
 #screen{display:block;min-height:0;height:62px;max-height:none;font:17px/22px var(--mono);padding:9px 13px;background:transparent;color:#b9ffeb;border:0;border-radius:0}
 .screen:before{display:none}
 #screen:after{background:#58efc3}
-#flowNote{text-align:center;min-height:1.5em;line-height:1.5;font-size:14px;font-weight:520;padding:0 12px;margin-top:12px;text-wrap:balance}
 .legend{margin-top:8px}
 #appData{background:var(--surface);border:1px solid var(--line);color:var(--dim);font:14px/22px var(--mono);border-radius:var(--radius-block);padding:8px 12px;white-space:pre-wrap;overflow-wrap:anywhere;max-height:65px;overflow:auto}
 #appData.received{color:var(--green);font-size:16px}
@@ -46,7 +45,6 @@
  .node .device{width:14cqw;margin-bottom:4px}
  .node button{padding-block:6px;min-height:104px}
  #txValue{font-size:12px;letter-spacing:-.055em}
- #flowNote{font-size:13px;min-height:3em;margin-top:9px}
  #screen{height:55px;font:16px/21px var(--mono);padding:6px 9px}
  .monitorBar{height:30px;padding-inline:8px;font-size:13px;gap:5px}
  .node .name{line-height:1.1}
@@ -73,7 +71,6 @@
  .node button{min-height:102px;padding-block:4px}
  .map{padding-block:9px}
  #screen{height:54px;padding-block:5px}
- #flowNote{margin-top:8px}
  .legend{margin-top:5px}
 }
 
@@ -86,8 +83,8 @@
  .node .value{margin-top:2px}
 }
 
-#tryDemo{margin-left:auto;min-height:42px;padding:8px 12px;border:1px solid var(--line);border-radius:var(--radius-pill);color:var(--ac);background:var(--panel);white-space:nowrap}
-#tryDemo:hover{border-color:var(--ac)}
+#morePanel #tryDemo{justify-content:center;margin:10px 0 14px;border:1px solid var(--line);background:var(--surface)}
+#morePanel #tryDemo:hover{border-color:var(--ac);background:var(--active-bg)}
 #sim .heading{flex-wrap:wrap}
 /* Keep a visible shaft between each pair of buttons and into UART TX. */
 .outputPath{
@@ -135,21 +132,17 @@
 .monitorBar .appColor,.screen .appColor{color:#7af3c9}
 .screen.large{background:#101b2b}
 #screen{height:79px;padding:7px 12px;font:16px/21px var(--mono)}
-#flowNote{margin-top:8px}
 #ticks{gap:3px}
 #ticks button:before{min-width:4px}
 @media(max-width:1020px){
  #sim .heading{gap:8px}
- #tryDemo{font-size:13px}
 }
 @media(max-width:760px){
  #sim .heading h1{width:100%}
- #tryDemo{margin-left:0}
 }
 @media(max-width:359px){
- #mode,#tryDemo{font-size:12px}
+ #mode{font-size:12px}
  #mode label{min-width:40px}
- #tryDemo{padding-inline:7px}
 }
 @container board (max-width:590px){
  #txNode,.txData{gap:9px}
@@ -160,7 +153,9 @@
  .monitorBar span:not(.origin){display:none}
 }
 @container board (max-width:365px){
- #txChip,.monitorBar .icon{display:none}
+ .monitorBar .icon{display:none}
+ .routeStage #txNode .txData,.routeStage .sharedTX #txNode{gap:5px}
+ .routeStage .sharedTX #txChip svg{width:28px}
  #txFunc{max-width:80px}
  .monitorBar{font-size:12px}
  #txValue{font-size:11px}
@@ -187,7 +182,7 @@
 }
 
 /* Reserve the same stage for RX and TX, regardless of the active explanation. */
-.simulator .map{padding:10px 0;gap:8px;justify-content:start}
+.simulator .map{--map-gap:8px;--terminal-gap:26px;padding:10px 0;gap:var(--map-gap);justify-content:start}
 .routeBar,.routeBar [role=group]{display:flex;align-items:center}
 .routeBar{position:relative;margin:0 var(--edge);justify-content:space-between;gap:8px}
 .routeBar [role=group]{background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:3px}
@@ -198,7 +193,6 @@
 .routeStage .nodes{height:100%;grid-template-rows:repeat(2,minmax(0,1fr))}
 .map .displayUnit{margin:0 var(--edge)}
 .map #screen{height:60px;font:15px/17px var(--mono);padding:4px 10px}
-.map #flowNote{margin:0;line-height:1.4;height:2.8em;min-height:0;display:grid;align-content:center}
 @media(min-width:1021px){
  .inspector{position:static;height:0;min-height:100%;align-self:stretch}
  .ins-inner,#detail,#codeview{min-height:0}
@@ -209,7 +203,6 @@
  .routeStage{height:294px}
  .routeBar{justify-content:center;flex-direction:column;gap:6px}
  .routeBar .legend{font-size:11px;gap:10px}
- .map #flowNote{height:4.2em}
  .map .displayUnit{margin-inline:2%}
 }
 @container board (max-width:350px){
@@ -217,7 +210,7 @@
 }
 @media(min-width:1021px) and (max-height:800px){
  .routeStage{height:276px}
- .simulator .map{gap:5px;padding-block:7px}
+ .simulator .map{--map-gap:5px;padding-block:7px}
 }
 .zoom .map{justify-content:center;min-height:max-content;flex:none;margin-block:auto}
 .zoom .keybar{position:sticky;top:0;background:var(--panel);z-index:6}
@@ -229,11 +222,14 @@
 }
 .zoom .simulator{background:var(--panel);overscroll-behavior:contain;scroll-padding-top:72px}
 @media(max-height:500px){
- .zoom .keybar,.zoom .controls{min-height:48px}
+ .zoom .keybar{min-height:48px}
  .zoom .routeStage{height:280px}
 }
-.fifo,.trap,.ttyByte,.node.on .prompt{display:none}
-.node.on :is(.fifo,.trap,.ttyByte){display:block}
+.trap,.ttyByte,.node.on .prompt,.device1 :is(.rx,.tx){display:none}
+.node.on :is(.trap,.ttyByte,.rx),#txNode[aria-pressed=true] .tx{display:block}
+.device1{color:#4685a2}
+.node .rxLane,#txChip .txLane{color:#88eaff}
+.node.on .rxLane,#txNode[aria-pressed=true] .txLane{color:#9effec;filter:drop-shadow(0 0 4px #24f1e1)}
 .trap{transform-box:fill-box;transform-origin:center;opacity:0}
 /* IRQ lines: a dashed 2px shaft counted back from a solid head, so the head
    matches the other arrows at any width. Hardware color, a diamond packet. */
@@ -277,7 +273,7 @@
 
 /* One stage for both directions: the RX grid on top, a compact TX strip below.
    Two horizontal lanes (application, kernel echo) feed the shared UART TX. */
-.routeStage{height:auto;display:flex;flex-direction:column;align-items:stretch;--branch-gap:34px;gap:var(--branch-gap)}
+.routeStage{height:auto;padding-bottom:var(--terminal-gap);margin-bottom:calc(-1 * var(--map-gap));display:flex;flex-direction:column;align-items:stretch;--branch-gap:34px;gap:var(--branch-gap)}
 .routeStage .nodes{height:clamp(268px,33vh,318px)}
 .routeStage .sharedTX{grid-column:2;grid-row:1/3;margin:0}
 .routeStage #txNode{height:100%;flex-direction:column;gap:2px;padding:6px}
@@ -302,7 +298,7 @@
  .routeStage #txNode{height:40px;flex-direction:row;gap:10px}
  .routeStage .txData{flex-direction:row;gap:9px}
 }
-@container board (max-width:355px){
+@container board (max-width:370px){
  .outputPath{--link-gap:16px}
  .lane{padding-inline:3px}
  .lane button{padding-inline:1px}
@@ -313,21 +309,35 @@
 #echoLink{
  position:absolute;top:calc(100% + 3px);left:calc(50% - 5px);
  height:calc(var(--branch-gap) - 6px);width:10px;pointer-events:none;
- color:var(--connector)
+ color:var(--connector);--reach:0px
 }
-#echoLink:before,.txLink:before{
+.txLink:before{
  content:"";position:absolute;inset:0;background:currentColor;clip-path:var(--arrow-down)
 }
 #echoLabel{
- position:absolute;right:13px;top:50%;transform:translateY(-50%);
+ position:absolute;left:13px;top:50%;transform:translateY(-50%);
  white-space:nowrap;font:600 12px/1.4 var(--mono);color:var(--dim)
 }
 #echoLink:is(.sending,.returning),#echoLink:is(.sending,.returning) #echoLabel{color:var(--ac)}
-#echoLink.returning:before{transform:rotate(180deg)}
-#echoLink.returning .packet{border-radius:1px;transform:rotate(45deg)}
-#echoLink.bypass:before,.bypass .txLink{opacity:.35}
-#echoLink.bypass:before{background:linear-gradient(currentColor,currentColor) bottom/100% 8px no-repeat,repeating-linear-gradient(currentColor 0 4px,transparent 4px 7px)}
-#echoLink .packet,.txLink .packet{
+#echoLink:before{
+ content:"";position:absolute;top:0;right:4px;width:calc(var(--reach) + 2px);height:100%;
+ background:linear-gradient(currentColor,currentColor) right top/2px 52% no-repeat,
+  linear-gradient(currentColor,currentColor) center/100% 2px no-repeat,
+  linear-gradient(currentColor,currentColor) left bottom/2px 52% no-repeat
+}
+#echoLink:after{
+ content:"";position:absolute;bottom:0;right:var(--reach);
+ width:10px;height:7px;background:currentColor;clip-path:polygon(0 0,100% 0,50% 100%)
+}
+#echoLink.returning:before{
+ background:repeating-linear-gradient(currentColor 0 3px,transparent 3px 5px) right top/2px 52% no-repeat,
+  repeating-linear-gradient(90deg,currentColor 0 4px,transparent 4px 7px) center/100% 2px no-repeat,
+  repeating-linear-gradient(currentColor 0 3px,transparent 3px 5px) left bottom/2px 52% no-repeat
+}
+#echoLink.returning:after{top:0;right:0;transform:rotate(180deg)}
+#echoLink.returning .packet,.callLink .packet{border-radius:1px;transform:rotate(45deg)}
+#echoLink.bypass:before,#echoLink.bypass:after,.bypass .txLink{opacity:.35}
+#echoLink .packet,.txLink .packet,.callLink .packet,.displayLink .packet{
  position:absolute;left:1.5px;top:0;width:7px;height:7px;opacity:0;
  border-radius:50%;background:var(--ac);box-shadow:0 0 0 1px var(--panel),0 0 7px var(--ac)
 }
@@ -337,7 +347,7 @@
 }
 .txLink:before{clip-path:var(--arrow-right)}
 .txLink .packet{left:0;top:1.5px}
-.sent:not(.bypass) .txLink{color:var(--stripe)}
+.sent:not(.bypass,.returning) .txLink{color:var(--stripe)}
 @container board (max-width:590px){
  /* Both paths point to the same TX button, with no crossing lines. */
  .txLink,.appLane:after{left:calc(50% - 5px);height:18px;width:10px}
@@ -345,4 +355,35 @@
  .txLink:before,.appLane:after{clip-path:var(--arrow-down)}
  .txLink .packet{top:0;left:1.5px}
  .appLane:after{display:block;top:auto;bottom:calc(100% + 3px);transform:rotate(180deg)}
+}
+
+/* Return control to consputc(), then consoleintr(). Only data enters UART TX. */
+.callLink{
+ position:absolute;right:calc(100% + 3px);width:calc(var(--link-gap) - 4px);
+ top:calc(50% - 5px);height:10px;pointer-events:none
+}
+.callLink .packet{left:0;top:1.5px}
+.returning #syncNode:before{
+ transform:rotate(180deg);color:var(--ac);
+ background:linear-gradient(currentColor,currentColor) right/7px 100% no-repeat,repeating-linear-gradient(90deg,currentColor 0 3px,transparent 3px 5px)
+}
+.displayLink{
+ position:absolute;grid-column:2;grid-row:1/3;
+ bottom:calc(3px - var(--terminal-gap));height:calc(var(--terminal-gap) - 6px);
+ left:calc(50% - 5px);width:10px;pointer-events:none;color:var(--connector)
+}
+.displayLink:before{content:"";position:absolute;inset:0;background:currentColor;clip-path:var(--arrow-down)}
+.outputPath[data-stage=display] .displayLink{color:var(--ac)}
+.outputPath[data-stage="14"] .displayLink{color:var(--green)}
+.displayLink .packet{background:currentColor;box-shadow:0 0 0 1px var(--panel),0 0 7px currentColor}
+@container board (max-width:590px){
+ /* On phones the application sits below TX. Leave a clear path beside it. */
+ .appLane{grid-row:3;margin-right:20px}
+ .displayLink{grid-column:1;grid-row:3;top:-19px;height:auto;left:auto;right:5px}
+}
+
+@container board (max-width:310px){
+ .appLane{padding-inline:1px;margin-right:17px}
+ .appLane button{padding-inline:0}
+ .displayLink{right:3px}
 }

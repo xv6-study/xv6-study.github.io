@@ -73,8 +73,9 @@ select:hover,.controls button:hover:not(:disabled),.keys button:hover{background
 dialog,.popover{border-radius:var(--radius-popup);box-shadow:var(--shadow-popup)}
 .simulator,.inspector{display:flex;flex-direction:column;min-width:0}
 .simulator{container:board/inline-size}
-.keybar,.controls{position:relative;padding:0 var(--pad);gap:18px;min-height:72px}
-.keybar{border-bottom:1px solid var(--line)}
+.keybar{position:relative;padding:0 var(--pad);gap:18px;min-height:72px}
+.keybar{display:grid;grid-template-columns:1fr auto 1fr;border-bottom:1px solid var(--line)}
+#expand{width:40px;height:40px}
 .keys-label{gap:10px;font-size:14px;color:#bdc4d7;white-space:nowrap;font-weight:500}
 .keys-label .icon{width:21px;height:21px}
 .keys{gap:9px}
@@ -91,7 +92,7 @@ dialog,.popover{border-radius:var(--radius-popup);box-shadow:var(--shadow-popup)
 .popover button:hover,.popover button.selected{background:var(--active-bg);box-shadow:inset 0 0 0 1px var(--ac)}
 .popover button span{color:var(--ink)}
 .popover p{font-size:14px;color:var(--dim);margin-top:12px}
-.sampleKeys{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;padding-bottom:14px;margin-bottom:12px;border-bottom:1px solid var(--line)}
+.sampleKeys{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;}
 .sampleKeys button{grid-column:span 2;justify-content:center;gap:6px;padding-inline:4px;margin:0}
 .sampleKeys button:nth-child(n+4){grid-column:span 3}
 .map{display:flex;flex-direction:column;justify-content:center;flex:1;background:radial-gradient(circle,#5464863b .94px,transparent 1.05px) center/18px 18px,#0e121d;position:relative;isolation:isolate;min-height:370px;padding:17px 0 16px}
@@ -118,13 +119,13 @@ dialog,.popover{border-radius:var(--radius-popup);box-shadow:var(--shadow-popup)
 .node.past .wire,.node.on .wire{color:var(--type)}
 .wire .packet{position:absolute;opacity:0;border-radius:50%;width:7px;height:7px;top:1.5px;left:0;background:#fff;z-index:1;box-shadow:0 0 8px 2px var(--type)}
 .node:nth-of-type(4) .packet{left:1.5px;top:0}
-.controls:before{content:'';position:absolute;top:-1px;left:0;right:0;height:2px;background:var(--ac);transform:scaleX(var(--progress,0));transform-origin:left}
-@media(prefers-reduced-motion:reduce){.controls:before{display:none}}
+.keybar:before{content:'';position:absolute;bottom:-1px;z-index:1;left:0;right:0;height:2px;background:var(--ac);transform:scaleX(var(--progress,0));transform-origin:left}
+@media(prefers-reduced-motion:reduce){.keybar:before{display:none}}
 .legend{justify-content:center;gap:26px;margin-top:18px;font-size:13px;color:#b0b7ca}
 .legend span{display:flex;align-items:center;gap:8px}
 .legend span:before{content:'';width:8px;height:8px;border-radius:50%;background:var(--ac)}
 .legend .host:before{background:var(--amber)}.legend .hw:before{background:var(--cyan)}.legend .us:before{background:var(--green)}
-.controls{--side-width:68px;display:grid;grid-template-columns:1fr auto 1fr;border-top:1px solid var(--line);min-height:78px;gap:12px}
+.controls{position:relative;--side-width:56px;display:grid;grid-template-columns:1fr auto 1fr;gap:12px}
 .controls button{width:42px;height:42px;padding:0}
 .controls button.primary{color:#fff;background:#8061ec;border-color:#997efb;width:48px;height:48px;box-shadow:inset 0 1px #ffffff1c,0 2px 9px #7f55ef22}
 .controls button.primary:hover{background:#9277f6;border-color:#b39ffe}
@@ -235,7 +236,7 @@ dialog::backdrop{background:#060712be;backdrop-filter:blur(4px)}
 .zoom .node button{max-height:none}
 .zoom .nodes{--row-gap:48px;max-width:1480px;width:100%;margin:auto}
 @container board (max-width:760px){
- .keybar,.controls{padding-left:17px;padding-right:17px;gap:12px}
+ .keybar{padding-left:17px;padding-right:17px;gap:12px}
  .nodes{--span:73%;--clear:2px}
 }
 @container board (max-width:665px){
@@ -247,7 +248,7 @@ dialog::backdrop{background:#060712be;backdrop-filter:blur(4px)}
  .node button{padding:5px 0;min-height:108px}
  .node .device{width:16cqw;margin-bottom:6px}
  .node .name{font-size:14px}.node .value{font-size:12px;letter-spacing:-.04em}
- .keybar,.controls{gap:10px;padding:0 12px;min-height:59px}
+ .keybar{gap:10px;padding:0 12px;min-height:59px}
  .controls button.primary{width:44px;height:44px}
  .map{min-height:302px;padding-top:14px}
  .legend{gap:16px;margin-top:14px;font-size:12px}
@@ -259,7 +260,6 @@ dialog::backdrop{background:#060712be;backdrop-filter:blur(4px)}
  .node .device{width:15.8cqw}
  .wire{top:calc(34% - 5px)}
  .map{min-height:282px;padding:12px 0}
- .controls{--side-width:58px}
  .manual{gap:4px}.controls #prev,.controls #next{width:40px}
  .legend span{gap:5px}.legend{gap:12px}.legend span:before{width:6px;height:6px}
 }
@@ -267,12 +267,12 @@ dialog::backdrop{background:#060712be;backdrop-filter:blur(4px)}
  .keys-label{font-size:13px;gap:6px}
  .node .name{white-space:normal;font-size:12px}
  .node .value{font-size:12px;letter-spacing:-.06em}.node.on button:before{display:none}
- .legend{gap:8px}.controls{gap:4px;padding:0 6px}
+ .legend{gap:8px}
 }
 @media(min-width:1021px) and (max-height:820px){
  :root{--pad:20px;--gap:16px}
  .top{height:61px}.heading{margin:21px 0 18px}
- .keybar{min-height:61px}.controls{min-height:65px}
+ .keybar{min-height:61px}
  .map{min-height:320px;padding:12px 0}.nodes{--row-gap:24px}
  .node button{min-height:118px;padding:6px 0 8px}
  .node .device{width:min(10cqw,90px);margin:0 0 5px}
@@ -294,10 +294,10 @@ dialog::backdrop{background:#060712be;backdrop-filter:blur(4px)}
  .workspace{grid-template-columns:minmax(0,1fr)}
  .statebox{grid-template-columns:minmax(0,1fr) 34%}
  .top{height:60px}.heading{margin:20px 0 16px}
- .course,nav .wide,.mode>span:first-child,#repo span{display:none}
+ .course,nav .wide,#repo span{display:none}
  #repo{height:34px;width:35px;padding:0}
  .nodes{--row-gap:24px}
- .keybar,.controls{min-height:60px}
+ .keybar{min-height:60px}
  .map{min-height:320px;padding:12px 0}
  .node button{min-height:115px;padding:7px 0 8px}
  .node .device{width:min(10.8cqw,90px)}
@@ -349,7 +349,7 @@ dialog::backdrop{background:#060712be;backdrop-filter:blur(4px)}
  .node button{min-height:103px}
  .map{min-height:282px}
  .top{padding-inline:4px}.heading{padding:0 4px}
- .keybar,.controls{min-height:56px}
+ .keybar{min-height:56px}
  #capacity{font-size:12px}.section-label{gap:7px}
  .foot>span{gap:6px;font-size:12px}
  .foot>span svg,nav button svg{display:none}
@@ -363,4 +363,28 @@ pre span{min-height:1.6em}
 @media (max-width:1020px) and (min-width:636px){
  .codeblock{min-height:clamp(192px,28vh,305px)}
  .code-caption{line-height:1.5}
+}
+
+/* The sample keys and playback share one inline toolbar. */
+@container board (max-width:780px){
+ .keys-label span{display:none}
+}
+@container board (max-width:610px){
+ .keys-label{display:none}
+ .keybar{padding-inline:8px;gap:6px}
+ .controls{--side-width:48px;gap:5px}
+ .keys,.manual{gap:5px}
+}
+@container board (max-width:445px){
+ .keybar{grid-template-columns:auto 1fr auto;padding-inline:5px;gap:3px}
+ .controls{--side-width:44px;gap:2px}
+ .speed select{font-size:13px}
+ .keys button{min-width:38px;padding-inline:6px}
+ .keys,.manual{gap:3px}
+}
+@container board (max-width:356px){
+ .keybar{grid-template-columns:1fr auto;gap:6px;padding:7px 10px}
+ .keys-label,.keys-label span{display:flex}
+ .keys{gap:8px}
+ .controls{grid-row:2;grid-column:1/-1}
 }

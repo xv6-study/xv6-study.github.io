@@ -42,17 +42,33 @@ function base(y=0,f='url(#board)',rim='#63e6ff',side='url(#edge)'){
   <path d="M15 50l40 20q5 3 10 0l40-20" stroke="${rim}" fill="none" opacity=".64"/>
   </g>`
 }
-function chip(cpu){
-  const label=cpu?'CPU':'UART'
+function uart(){
+  // RX and TX are the two directions of the same serial device.
+  return `<path d="M8 26 27 13H107Q114 13 114 20V70L95 86H14Q7 86 7 79Z" fill="url(#edge)" stroke="#6fe6ff" stroke-width="2"/>
+  <path d="M9 26 27 13H107L90 26Z" fill="url(#plate)"/>
+  <path d="M95 34 113 19V70L95 85Z" fill="url(#silicon)" stroke="#54bfda"/>
+  <rect x="7" y="26" width="90" height="60" rx="7" fill="url(#board)" stroke="#a2f5ff" stroke-width="2"/>
+  <path d="M13 56H91M101 59l9-7m-9 13 9-7m-9 13 9-7" stroke="#4192ae" stroke-width="2"/>
+  <g class="rxLane" fill="currentColor">
+    <rect x="16" y="36" width="9" height="11" rx="2"/>
+    <path d="M34 42 49 31V38H87V46H49V53Z"/>
+    <circle class="rx" cx="37" cy="42" r="5" fill="white"/>
+  </g>
+  <g class="txLane" fill="currentColor">
+    <rect x="16" y="65" width="9" height="11" rx="2"/>
+    <path d="M88 70 73 59V66H35V74H73V81Z"/>
+    <circle class="tx" cx="84" cy="70" r="5" fill="white"/>
+  </g>`
+}
+function cpu(){
   return `<g transform="translate(0,6)">
   <g transform="translate(0 85) scale(1 -1)">${pins()}</g>
   ${base(3)}${pins()}
-  ${cpu?`<path d="M19 39l29-15m23 0 30 15M19 48l35 18m12 0 35-18" stroke="#81fffc" stroke-width="2" stroke-dasharray="2 3"/>`:''}
-  <g transform="translate(60 38) scale(${cpu?.76:.81}) translate(-60 -46)">${base(-3,cpu?'url(#plate)':'url(#silicon)','#84eeff')}</g>
-  <path d="M28 32l32-16 32 16-32 17Z" stroke="${cpu?'#ecffff':'#41a2b6'}" fill="${cpu?'#1580a2':'none'}" stroke-width="1"/>
-  <text transform="matrix(1 .5 -1 .5 54 35)" font-family="Inter,sans-serif" letter-spacing=".6" text-anchor="middle" font-size="${cpu?17:14}" font-weight="780" fill="#d9feff">${label}</text>
-  ${cpu?'<path class="trap" d="M60 9L108 33 60 58 12 33Z" fill="none" stroke="#ffbe47" stroke-width="4"/>':
-   '<g class="fifo"><rect x="28" y="66" width="64" height="20" rx="4" fill="#0b213a" stroke="#60eecb"/><path d="M50 66v20M71 66v20" stroke="#60eecb"/><rect class="rx" x="31" y="69" width="16" height="14" rx="2" fill="#71ffde"/></g>'}
+  <path d="M19 39l29-15m23 0 30 15M19 48l35 18m12 0 35-18" stroke="#81fffc" stroke-width="2" stroke-dasharray="2 3"/>
+  <g transform="translate(60 38) scale(.76) translate(-60 -46)">${base(-3,'url(#plate)','#84eeff')}</g>
+  <path d="M28 32l32-16 32 16-32 17Z" stroke="#ecffff" fill="#1580a2" stroke-width="1"/>
+  <text transform="matrix(1 .5 -1 .5 54 35)" font-family="Inter,sans-serif" letter-spacing=".6" text-anchor="middle" font-size="17" font-weight="780" fill="#d9feff">CPU</text>
+  <path class="trap" d="M60 9L108 33 60 58 12 33Z" fill="none" stroke="#ffbe47" stroke-width="4"/>
   <circle cx="18" cy="42" r="1.6" fill="#b3fdff"/></g>`
 }
 function plic(){
@@ -104,5 +120,5 @@ function reader(){
     <g class="consume">${glow('M31 29l-12 10 12 10m21-20 12 10-12 10M45 26l-7 26','#7affd8',3.8)}</g>
   </g>`
 }
-export const drawings=[key(),chip(false),plic(),chip(true),driver(),tty(),buffer(),reader()].map((d,i)=>`<svg viewBox="0 0 120 102" class="device device${i}" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`)
+export const drawings=[key(),uart(),plic(),cpu(),driver(),tty(),buffer(),reader()].map((d,i)=>`<svg viewBox="0 0 120 102" class="device device${i}" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`)
 

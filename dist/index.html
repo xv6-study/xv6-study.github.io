@@ -48,17 +48,16 @@
     <a id="returnLesson" hidden></a>
     <div class="heading">
       <h1>Đường đi của một phím bấm</h1>
-      <button id="tryDemo" title="Xem đầu ra của ttydemo với dữ liệu mẫu">Thử abc + Enter</button>
       <div class="mode">
-        <span>Chế độ nhập</span>
-        <div id="mode" role="radiogroup" aria-label="Chế độ nhập" title="Đổi chế độ sẽ bắt đầu lượt mô phỏng mới"></div>
+        <span>Terminal Modes</span>
+        <div id="mode" role="radiogroup" aria-label="Terminal Modes" title="Đổi chế độ sẽ bắt đầu lượt mô phỏng mới"></div>
       </div>
     </div>
     <div class="workspace">
       <section class="box simulator" aria-label="Sơ đồ tương tác">
         <div class="keybar">
-          <span class="keys-label"><i data-icon="keyboard"></i><span>Phím mẫu</span></span>
-          <div class="keys" id="keys">
+          <div class="keys" id="keys" role="group" aria-label="Phím mẫu">
+            <span class="keys-label"><i data-icon="keyboard"></i><span>Phím mẫu</span></span>
             <button data-byte="97">A</button>
             <button id="more" aria-controls="morePanel" aria-label="Phím khác" aria-expanded="false" title="Phím khác"><i data-icon="more"></i></button>
           </div>
@@ -70,11 +69,23 @@
               <button data-byte="127"><i data-icon="erase"></i>Backspace</button>
               <button data-byte="13"><i data-icon="enter"></i>Enter</button>
             </div>
+            <button id="tryDemo" title="Xem đầu ra của ttydemo với dữ liệu mẫu">Thử abc + Enter</button>
             <b>Phím điều khiển</b>
             <button data-byte="21">Ctrl + U <span>Xóa dòng</span></button>
             <button data-byte="23">Ctrl + W <span>Xóa từ</span></button>
             <button data-byte="4">Ctrl + D <span>EOF</span></button>
             <p>Ở chế độ Raw, ứng dụng nhận trực tiếp mã byte của từng tổ hợp Ctrl.</p>
+          </div>
+          <div class="controls">
+            <button id="reset" aria-label="Đặt lại" title="Đặt lại toàn bộ mô phỏng"><i data-icon="reset"></i></button>
+            <div class="manual">
+              <button id="prev" aria-label="Bước trước" title="Bước trước (←)"><i data-icon="prev"></i></button>
+              <button class="primary" id="play" aria-label="Tự chạy"></button>
+              <button id="next" aria-label="Bước tiếp" title="Bước tiếp (→)"><i data-icon="next"></i></button>
+            </div>
+            <div class="speed"><select aria-label="Tốc độ tự chạy" title="Tốc độ tự chạy" id="speed">
+              <option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option><option value="4">4×</option></select>
+            </div>
           </div>
           <button class="bare" id="expand" title="Phóng to sơ đồ" aria-label="Phóng to sơ đồ"><i data-icon="expand"></i></button>
         </div>
@@ -89,7 +100,7 @@
             <section class="lane echoLane" aria-labelledby="echoTitle">
               <div class="laneHead"><strong id="echoTitle">Kernel Echo</strong><span id="echoFlag"></span></div>
               <button id="consNode"><i data-icon="terminal"></i><b>consputc()</b><small>Phản hồi từ TTY</small></button>
-              <button id="syncNode"><i data-icon="chip"></i><b>uartputc_sync()</b><small>Chờ TX sẵn sàng</small></button>
+              <button id="syncNode"><span class="callLink" aria-hidden="true"><span class="packet"></span></span><i data-icon="chip"></i><b>uartputc_sync()</b><small>Chờ TX sẵn sàng</small></button>
               <span class="txLink" aria-hidden="true"><span class="packet"></span></span>
             </section>
             <section class="lane appLane" aria-labelledby="appTitle">
@@ -99,6 +110,7 @@
               <button data-out="11"><i data-icon="terminal"></i><b>consolewrite()</b><small>tty0</small></button>
               <button data-out="12"><i data-icon="chip"></i><b>uartwrite()</b><small id="sendCount"></small></button>
             </section>
+            <span class="displayLink" aria-hidden="true"><span class="packet"></span></span>
             <div class="sharedTX">
                 <button id="txNode" aria-label="UART TX và thanh ghi THR">
                   <span id="txChip" aria-hidden="true"></span>
@@ -113,18 +125,6 @@
                 <span class="screen" id="screen"></span>
               </button>
               <button id="openTTY" title="Phóng to màn hình" aria-label="Phóng to màn hình"><i data-icon="expand"></i></button>
-          </div>
-          <div id="flowNote"></div>
-        </div>
-        <div class="controls">
-          <button id="reset" aria-label="Đặt lại" title="Đặt lại toàn bộ mô phỏng"><i data-icon="reset"></i></button>
-          <div class="manual">
-            <button id="prev" aria-label="Bước trước" title="Bước trước (←)"><i data-icon="prev"></i></button>
-            <button class="primary" id="play" aria-label="Tự chạy"></button>
-            <button id="next" aria-label="Bước tiếp" title="Bước tiếp (→)"><i data-icon="next"></i></button>
-          </div>
-          <div class="speed"><select aria-label="Tốc độ tự chạy" title="Tốc độ tự chạy" id="speed">
-            <option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option><option value="4">4×</option></select>
           </div>
         </div>
       </section>

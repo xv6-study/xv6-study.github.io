@@ -4,7 +4,7 @@ export const esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').rep
 const span=(p,a,b,h=a,j=h)=>[repoPath(p),a,b,h,j]
 const con=(...args)=>span('console.c',...args)
 const short=x=>x.length>19?x.slice(0,16)+'…':x
-export const names=['Keyboard','UART RX','PLIC','CPU','UART Driver','TTY','Input Buffer','read()']
+export const names=['Keyboard','UART RX','PLIC','CPU','UART Driver','TTY Layer','Input Buffer','read()']
 export function lesson(frame,prior,byte,step){
   const {s,op,m,results}=frame
   const {kind,c,commit,add,erase,full}=op
@@ -64,16 +64,17 @@ export function lesson(frame,prior,byte,step){
   }
   if(step===6){
     const action=raw?'ICANON, ECHO và ISIG đều tắt. TTY giữ nguyên byte <code>'+value+'</code>. ttydemo nhận từng byte và tự in mã phím.':!add?'Lùi chỉ số <code>e</code> để xóa '+erase+' byte chưa chốt. Không được lùi qua <code>w</code>.':kind==='eof'?'Ctrl+D sẽ chốt dữ liệu hiện có và đánh dấu EOF.':(byte===13?'Đổi CR thành LF (<code>\\n</code>) để kết thúc dòng.':'Giữ ký tự <code>'+esc(repr)+'</code> cho dòng đang soạn.')+(m.echo?' TTY chuẩn bị gửi echo qua UART.':' ECHO tắt nên màn hình không hiện ký tự.')
-    return item('TTY xử lý ký tự','<code>consoleintr()</code> áp dụng quy tắc nhập (line discipline) cho tty0. '+action,'Cờ của struct tty',
+    return item('TTY Layer xử lý ký tự','<code>consoleintr()</code> áp dụng quy tắc nhập (line discipline) cho tty0. '+action,'Cờ của struct tty',
       [['lflag',hex(m.flags)],['ICANON · sửa dòng',raw?'0':'1'],['ECHO · hiện ký tự',m.echo?'1':'0'],['ISIG · tạo tín hiệu',raw?'0':'1']],
       [edit,con(284,315,289,290),span('termios.h',7,17,14,16),con(217,227,221,225),con(25,36,28,34),span('uart.c',102,120,114,116)],
       'Line Discipline nằm trong console.c. consputc() gửi echo qua uartputc_sync(). Màn hình có thể hiện ký tự trước khi read() trả về.')
   }
   if(step===7){
     const reason=raw?'Raw chốt ngay từng byte.':full?'Input Buffer đủ 128 byte nên TTY chốt dữ liệu.':kind==='eof'?'Ctrl+D chốt phần đang soạn.':'Xuống dòng nên TTY chốt cả dòng.'
+    const resume=frame.tx.length?'Sau khi ghi THR, <code>uartputc_sync()</code> trả quyền điều khiển về <code>consputc()</code>. '+(add?'':'Qua <code>echoerase()</code>, ')+'CPU tiếp tục chạy <code>consoleintr()</code> trong TTY Layer. ':''
     const text1=add?'Ghi <code>'+hex(c)+'</code> vào <code>buf['+prior.e%128+']</code>. ':'Xóa '+erase+' byte bằng cách lùi <code>e</code>. '
     const text2=commit?reason+' <code>w = e</code> và <code>wakeup()</code> cho phép tiến trình chạy lại.':'Chưa chốt dòng nên <code>w</code> giữ nguyên. Tiến trình đọc tiếp tục ngủ.'
-    return item(commit?'Chốt dữ liệu trong Input Buffer':'Cập nhật Input Buffer',text1+text2+' Sau khi xử lý hết FIFO, kernel hoàn tất IRQ 10.','Input Buffer trong RAM',
+    return item(commit?'Chốt dữ liệu trong Input Buffer':'Cập nhật Input Buffer',resume+text1+text2+' Sau khi xử lý hết FIFO, kernel hoàn tất IRQ 10.','Input Buffer trong RAM',
       [['r · vị trí đọc',s.r],['w · cuối phần đã chốt',s.w],['e · cuối phần đang sửa',s.e],['Đọc được',(s.w-s.r)+' byte']],
       [raw?con(317,327,321,323):add?con(353,370,362,368):edit,con(38,63,43,46),span('proc.c',645,666,659,660),span('trap.c',202,219,216,217),span('plic.c',41,47,46)],
       'Chỉ số logic tăng theo byte, vị trí vật lý lấy modulo 128. plic_complete(10) ghi ID về PLIC sau khi uartintr() trở lại.')
