@@ -5,7 +5,7 @@ import {icon} from './icons.js'
 import {english} from './english.js'
 import {blocks} from './blocks-data.js'
 export const views={'ma-nguon':['Mã nguồn','folder','tty'],'kien-truc':['Kiến trúc','layers','firmware'],kernel:['Kiến trúc Kernel','chip','kFile'],tty:['console.c','code','devsw'],'tty-functions':['Chức năng TTY','tree','ttyPurpose'],'user-space':['User Space','process','edit']}
-const repository=sourceTree()
+const repository={vi:sourceTree(),en:sourceTree(true)}
 export function diagrams(lang,focus){
 const en=lang==='en'
 const t=(english,vietnamese)=>en?english:vietnamese
@@ -32,7 +32,7 @@ const functionTree=()=>`
  }).join('')}</div>`
 return {
  'tty-functions':functionTree(),
- 'ma-nguon':root('repo','hedieuhanh-hust/')+repository+
+ 'ma-nguon':root('repo','hedieuhanh-hust/')+repository[lang]+
   `<div class="buildrow sky"><span><code>kernel/kernel</code> + <code>fs.img</code></span>${arrow('right')}${b('qemu','QEMU virt','','','chip')}</div>`,
  'kien-truc':group('User Space','U-mode','green',
    row(b('init',t('init and shell','init và shell'),'init.c · sh.c'),b('apps',t('Applications','Ứng dụng'),'cat · ttydemo · spin'),b('stub',t('Library and syscall stubs','Thư viện và System Call Stubs'),'ulib.c · usys.S')),'process')+

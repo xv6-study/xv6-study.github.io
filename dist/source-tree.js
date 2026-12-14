@@ -26,29 +26,56 @@ export function fileRefs(path){
 function file(path){
  const name=path.split('/').pop()
  const unit=lessons[path]?' data-unit="'+lessons[path]+'"':''
- return `<button class="unit fileRow" data-file="${esc(path)}"${unit} title="${esc(path)}">${icon('code',16)}<strong>${esc(name)}</strong></button>`
+ return `<button class="fileRow" data-file="${esc(path)}"${unit} title="${esc(path)}">${icon('file',15)}<strong>${esc(name)}</strong></button>`
+}
+// These are display groups only. All Git paths stay directly under user/.
+const userGroups={
+ 'Shell':['init.c','sh.c'],
+ 'TTY':['ttydemo.c'],
+ 'Job Control':['counter.c','kill.c','spin.c'],
+ 'Text Utilities':['cat.c','echo.c','grep.c','wc.c'],
+ 'File System':['ln.c','ls.c','mkdir.c','rm.c','sync.c'],
+ 'User Library':['printf.c','ulib.c','umalloc.c','user.h'],
+ 'Build':['user.ld','usys.pl'],
+ 'Tests':['dorphan.c','forktest.c','forphan.c','grind.c','logstress.c','stressfs.c','usertests.c','zombie.c']
+}
+function branch(name,count,content,prefix){
+ const main=prefix==='kernel/'||prefix==='user/'
+ const attr=prefix?`data-dir="${prefix}"`:`data-user-group="${name}"`
+ return `<div class="folderRow"><details class="sourceDir" ${attr}>
+  <summary>${icon('folder',18)}<strong>${name}${prefix?'/':''}</strong><span>${topics[name]||''}</span><small>${count}</small>${icon('down',16)}</summary>
+  <div class="fileList">${content}</div>
+ </details>
+  ${main?`<button class="dirInfo" data-unit="${name}" aria-label="${name}/ · Info">${icon('detail',18)}</button>`:''}
+ </div>`
+}
+function userFolder(en){
+ const paths=group('user/')
+ const remaining=new Set(paths)
+ const groups=Object.entries(userGroups).map(([label,names])=>{
+  const items=names.map(name=>'user/'+name).filter(path=>remaining.has(path))
+  for(const path of items)remaining.delete(path)
+  return items.length?branch(label,items.length,items.map(file).join('')):''
+ })
+ const heading=`<div class="groupHint">${en?'Grouped by function':'Nhóm theo chức năng'}</div>`
+ return branch('user',paths.length,heading+groups.join('')+[...remaining].map(file).join(''),'user/')
 }
 function folder(prefix){
  const paths=group(prefix)
- const name=prefix.split('/').at(-2)
  const dirs=new Set(),children=[]
  for(const path of paths){
   const rest=path.slice(prefix.length)
   if(!rest.includes('/'))children.push(file(path))
   else dirs.add(prefix+rest.split('/')[0]+'/')
  }
- const main=name==='kernel'||name==='user'
- return `<div class="folderRow"><details class="sourceDir" data-dir="${prefix}">
-  <summary>${icon('folder',18)}<strong>${name}/</strong><span>${topics[name]||''}</span><small>${paths.length}</small>${icon('down',16)}</summary>
-  <div class="fileList">${[...dirs].map(dir=>folder(dir)).join('')}${children.join('')}</div>
- </details>
-  ${main?`<button class="dirInfo" data-unit="${name}" aria-label="${name}/ · Info">${icon('detail',18)}</button>`:''}
- </div>`
+ const contents=[...dirs].map(folder).join('')+children.join('')
+ return branch(prefix.split('/').at(-2),paths.length,contents,prefix)
 }
-export function sourceTree(){
+export function sourceTree(en=false){
  return `<div class="sourceTree">
-  <div class="split"><div class="violet">${folder('kernel/')}</div><div class="green">${folder('user/')}</div></div>
-  <div class="gold">${folder('mkfs/')}${folder('.github/')}</div>
+  <div class="split"><div class="violet">${folder('kernel/')}</div><div class="green">${userFolder(en)}</div></div>
+  <div class="split gold">${folder('mkfs/')}${folder('.github/')}</div>
+  <div class="rootLabel">${en?'Files at repository root':'File ở thư mục gốc'}</div>
   <div class="rootFiles sky">${files.filter(p=>!p.includes('/')).map(file).join('')}</div>
  </div>`
 }

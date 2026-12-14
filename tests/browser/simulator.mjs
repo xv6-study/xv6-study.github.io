@@ -670,6 +670,14 @@ test('source tree separates subsystems, keeps old links and opens individual Use
  }
  await dir('kernel').locator(':scope > summary').click()
  await dir('user').locator(':scope > summary').click()
+ const rootFile=page.locator('[data-file="Makefile"]')
+ assert.equal(await rootFile.evaluate(el=>getComputedStyle(el).borderWidth),'0px')
+ const groups=dir('user').locator('[data-user-group]')
+ assert.equal(await groups.count(),8)
+ assert.equal(await groups.locator('[data-file]').count(),29)
+ assert.equal(await dir('user').locator('[data-dir]').count(),0)
+ const textGroup=dir('user').locator('[data-user-group="Text Utilities"]')
+ await textGroup.locator('summary').click()
  await page.click('[data-file="user/echo.c"]')
  const check=async path=>{
    await page.locator('#unitdialog[open]').waitFor()
@@ -681,6 +689,7 @@ test('source tree separates subsystems, keeps old links and opens individual Use
  await check('user/echo.c')
  await page.reload()
  await check('user/echo.c')
+ assert(await textGroup.evaluate(d=>d.open))
  await page.goto('http://tty.test/#so-do/ma-nguon/interrupt')
  await check('kernel/trap/trap.c')
  assert(await dir('kernel/trap').evaluate(d=>d.open))

@@ -48,7 +48,7 @@ Sơ đồ hiện cả hai chiều trên một màn hình: lưới Input từ Key
 
 ## Cây mã nguồn xv6
 
-[Mã nguồn](https://xv6-study.github.io/#so-do/ma-nguon) hiển thị các thư mục và File theo commit ghi trong `dist/sources.js`. Chọn File để đọc đoạn mã đã lưu ngoại tuyến. Biểu tượng GitHub mở bản đầy đủ ở cùng commit.
+[Mã nguồn](https://xv6-study.github.io/#so-do/ma-nguon) hiển thị các thư mục và File theo commit ghi trong `dist/sources.js`. Các nhóm trong `user/` giúp tra cứu theo chức năng. Đường dẫn Git vẫn là `user/<tên File>`. Chọn File để đọc đoạn mã đã lưu ngoại tuyến. Biểu tượng GitHub mở bản đầy đủ ở cùng commit.
 
 Khi đổi commit tham chiếu, cập nhật các đoạn mã của bài học rồi chạy `node scripts/sync-tree.mjs /đường/dẫn/đến/hedieuhanh-hust`. Lệnh này kiểm tra từng đoạn mã với Git và tạo lại `dist/file-previews.js` từ danh sách File tại commit đó. Các File chưa có trong bài học được trích tối đa 24 dòng đầu. Chạy `npm test` để kiểm tra và tạo lại cache.
 

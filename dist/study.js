@@ -164,7 +164,7 @@ function map(view,target,highlight){
  }
  const smallTree=view==='ma-nguon'&&$('mapcontent').clientWidth<=650
  if(view==='ma-nguon'){
-  const dirs=$('mapcontent').querySelectorAll('[data-dir]')
+  const dirs=$('mapcontent').querySelectorAll('.sourceDir')
   for(const dir of dirs){
    if(!smallTree&&['kernel/','user/'].includes(dir.dataset.dir))dir.open=true
    dir.querySelector('summary').onclick=()=>{

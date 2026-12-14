@@ -248,7 +248,7 @@ p.finished{color:var(--green);margin-top:15px}
  .fnItem code{margin-top:3px;font-size:11px}
 }
 
-/* Source tree. Only directories that exist in Git are expandable. */
+/* Folders and functional groups share the same tree. Files are plain leaves. */
 .sourceTree{display:grid;gap:var(--space);margin:var(--space) 0}
 .sourceTree .split{align-items:start}
 .folderRow{position:relative;min-width:0}
@@ -267,14 +267,32 @@ p.finished{color:var(--green);margin-top:15px}
 .fileList .sourceDir>summary{padding:6px;min-height:42px;border-radius:var(--radius-key)}
 .fileList .sourceDir>summary:is(:hover,details[open]>summary){background:rgba(var(--rgb),.08)}
 .fileList .fileList{margin:4px 0 6px 14px}
-.sourceTree .fileRow{justify-content:start;text-align:left;padding:7px 10px;gap:8px;min-height:42px;border-radius:var(--radius-key)}
-.fileRow strong{font:500 14px var(--mono);overflow-wrap:anywhere}
-.fileRow .icon{display:block}
-.rootFiles{display:grid;gap:5px;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr))}
-.sourceTree .gold{display:grid;gap:var(--space)}
+.groupHint,.rootLabel{font-size:12px;font-weight:520;color:var(--dim);padding:4px 6px}
+.rootLabel{display:flex;align-items:center;gap:10px;padding:4px 0 0 12px}
+.rootLabel:after{content:"";flex:1;height:1px;background:var(--line)}
+.fileRow{
+ position:relative;min-width:0;justify-content:start;text-align:left;
+ padding:6px 8px;gap:8px;min-height:40px;color:var(--ink)
+}
+.fileRow strong{font:400 14px var(--mono);overflow-wrap:anywhere}
+.fileRow .icon{flex:none;color:var(--dim)}
+.fileRow[aria-pressed=true]{color:var(--tone);background:linear-gradient(90deg,rgba(var(--rgb),.13),transparent);box-shadow:inset 2px 0 var(--tone)}
+.fileRow[aria-pressed=true] .icon{color:inherit}
+@media(hover:hover){.fileRow:hover{background-color:rgba(var(--rgb),.08)}}
+.fileList>.fileRow:before,.rootFiles>.fileRow:before{
+ content:"";position:absolute;right:100%;width:var(--indent,10px);border-top:1px solid rgba(var(--rgb),.4)
+}
+.rootFiles{
+ display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,215px),1fr));
+ margin-inline:20px 8px;column-gap:18px
+}
+.rootFiles>.fileRow{margin-left:10px}
+.rootFiles>.fileRow:before{height:100%;top:0;border:0;border-left:1px solid var(--line);
+ background:linear-gradient(var(--line),var(--line)) left center/100% 1px no-repeat}
 @container blue (max-width:650px){
  .sourceTree .split{grid-template-columns:1fr}
- .fileList{margin-left:13px;padding-left:7px}
+ .fileList{margin-left:13px;--indent:7px;padding-left:var(--indent)}
+ .rootFiles{margin-left:13px}
  .sourceDir>summary{gap:6px}
 }
 @container blue (max-width:355px){
@@ -297,6 +315,3 @@ p.finished{color:var(--green);margin-top:15px}
 }
 
 .onlyRange{font:13px var(--mono);color:var(--dim);margin-right:auto}
-@container blue (min-width:775px){
- [data-dir="user/"]>.fileList{grid-template-columns:repeat(2,minmax(0,1fr))}
-}
