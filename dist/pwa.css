@@ -104,3 +104,120 @@ dialog{
 @media(max-width:380px){
   .compactToolbar nav button{font-size:11px}
 }
+
+#toolItems{display:contents}
+.header-actions #installApp{order:-1}
+#openShortcuts,#openTools{display:none}
+.mobileSheet{padding:8px;overscroll-behavior:contain}
+.mobileSheet::backdrop{background:#0e14252e;backdrop-filter:blur(2px)}
+.sheetTitle{display:flex;align-items:center;gap:9px;padding:0 2px 5px 12px}
+.sheetTitle strong{font-size:18px;letter-spacing:-.03em}
+.sheetTitle form{margin-left:auto}
+.sheetTitle button{width:42px;height:42px;border-radius:50%}
+#shortcuts h2{margin:6px 0 3px;padding:10px 13px 5px;color:var(--dim);font-size:13px;border-top:1px solid var(--line)}
+#shortcuts a,#mobileTools #toolItems>*{
+  display:flex;justify-content:flex-start;gap:12px;
+  min-height:46px;width:100%;height:auto;padding:10px 13px;
+  color:var(--ink);background:none;border:0;border-radius:12px;
+  font-size:15px;font-weight:530;line-height:1.4;text-align:left
+}
+#stageLinks span{
+  display:grid;place-items:center;width:24px;height:24px;flex:none;
+  border-radius:50%;background:var(--tint,#292244);color:var(--ac);font-size:13px;font-weight:650
+}
+#shortcuts a svg{margin-inline:3px;color:var(--ac)}
+#shortcuts a:hover,#mobileTools #toolItems>*:hover,.sheetTitle button:hover{background:var(--surface)}
+#mobileTools #theme:after{content:attr(title)}
+#mobileTools #toolItems span{display:inline}
+#mobileTools #installApp{color:var(--ac)}
+body:has(.mobileSheet[open]){overflow:hidden}
+
+/* Content scrolls behind two small controls and a floating tab bar. */
+@media(max-width:815px),(pointer:coarse){
+  :root{
+    --top-space:calc(var(--safe-top) + 64px);
+    --bar-height:60px;
+    --bottom-space:calc(var(--safe-bottom) + var(--bar-height) + 22px);
+    --float-side:calc(var(--safe-side) + 14px);
+    --float-shadow:0 4px 20px #10173114,0 1px 4px #1017310a;
+    --glass:color-mix(in srgb,var(--panel) 93%,transparent);
+    scroll-padding-block:var(--top-space) var(--bottom-space)
+  }
+  :root[data-theme=dark]{--float-shadow:0 5px 20px #0005,0 0 0 1px #ffffff16}
+  body{padding-bottom:var(--bottom-space)}
+  body.zoom header{display:none}
+  :root body header{
+    container:none;position:fixed;inset:0 0 auto;z-index:20;padding:0;
+    background:transparent;border:0;pointer-events:none
+  }
+  header:before,header:after{
+    content:"";position:fixed;inset-inline:0;pointer-events:none;
+    background:linear-gradient(var(--fade,180deg),var(--bg),color-mix(in srgb,var(--bg) 67%,transparent) 52%,transparent)
+  }
+  header:before{top:0;height:calc(var(--top-space) + 12px)}
+  header:after{bottom:0;--fade:0deg;height:calc(var(--bottom-space) + 14px)}
+  :root header .top{
+    position:relative;z-index:1;width:auto;height:auto;max-width:none;
+    margin:calc(var(--safe-top) + 10px) var(--float-side) 0;padding:0;
+    flex-wrap:nowrap;gap:0;justify-content:space-between
+  }
+  header .brand{display:none}
+  header #openShortcuts,header .header-actions,header nav{
+    display:flex;pointer-events:auto;border-radius:999px;background:var(--glass);
+    box-shadow:var(--float-shadow);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)
+  }
+  header .header-actions{gap:0;padding-inline:2px}
+  header #appFullscreen,header #openShortcuts,header #openTools{
+    width:46px;height:46px;display:flex;color:var(--ink);border:none;border-radius:50%
+  }
+  header #appFullscreen,header #openTools{background:transparent}
+  header .top .icon{width:22px;height:22px}
+  header #openTools .icon{transform:rotate(90deg)}
+  header #appFullscreen[aria-pressed=true]{color:var(--ac);background:none}
+  header .top button:active{background:var(--hover,var(--surface))}
+  :root header nav{
+    position:fixed;inset:auto 0 calc(var(--safe-bottom) + 10px);
+    width:min(480px,calc(100% - 2 * var(--float-side)));margin:0 auto;
+    display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
+    gap:0;height:var(--bar-height);padding:4px
+  }
+  header nav button{
+    display:flex;flex-direction:column;gap:3px;white-space:nowrap;
+    height:100%;max-width:none;width:100%;padding:0;line-height:1.15;
+    font-size:clamp(10px,2.9vw,12px);border-radius:999px;color:var(--dim)
+  }
+  header .top nav button .icon{display:block;width:20px;height:20px}
+  header nav button[aria-current]{background:var(--tint,#302748);color:var(--ac);font-weight:650}
+  header nav button[aria-current]:after{display:none}
+  main.wrap{padding-top:var(--top-space);display:flow-root}
+  #screenStatus:not(:empty){
+    position:relative;z-index:1;background:var(--panel);margin:6px auto;
+    width:fit-content;max-width:90%;border-radius:12px;box-shadow:var(--float-shadow)
+  }
+  #shortcuts,#mobileTools{
+    inset:var(--top-space) var(--float-side) auto;
+    max-height:calc(var(--usable-height) - 78px);margin:0;
+    width:min(338px,calc(100vw - 2 * var(--float-side)));border-radius:22px
+  }
+  #mobileTools{width:min(275px,calc(100vw - 2 * var(--float-side)));margin-left:auto}
+  .compactToolbar header #openShortcuts{visibility:hidden}
+  .compactToolbar header .header-actions{padding:0}
+  .compactToolbar header:before{opacity:0}
+  #registerPanel[open]>summary{top:var(--top-space)}
+  .checklist,#unitinfo{top:var(--top-space);max-height:calc(100dvh - var(--top-space) - var(--bottom-space))}
+  :root:has(body.zoom){scroll-padding-block:0}
+}
+@media(max-width:815px){
+  .checklist{max-height:none}
+}
+@media(pointer:coarse) and (min-width:640px),(min-width:640px) and (max-width:815px){
+  :root{--bar-height:56px;--float-side:calc(var(--safe-side) + 18px)}
+  :root header nav{width:min(570px,calc(100% - 2 * var(--float-side)))}
+  header nav button{flex-direction:row;gap:7px;font-size:14px}
+}
+@media(max-height:500px) and (pointer:coarse),(max-height:500px) and (max-width:815px){
+  :root{--top-space:calc(var(--safe-top) + 52px);--bar-height:48px}
+  :root header .top{margin-top:calc(var(--safe-top) + 5px)}
+  header #appFullscreen,header #openShortcuts,header #openTools{width:42px;height:42px}
+  :root header nav{bottom:calc(var(--safe-bottom) + 5px);padding:2px}
+}

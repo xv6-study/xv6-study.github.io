@@ -1,4 +1,5 @@
 const glyphs={
+  menu:'<path d="M4 8h16M4 16h10" stroke-width="2.25"/>',
   fullscreen:'<path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/>',
   windowed:'<path d="M4 9h5V4m6 0v5h5M4 15h5v5m6 0v-5h5"/>',
   toolbar:'<path d="M4 5h16m-13 10 5-5 5 5"/>',

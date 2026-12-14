@@ -62,7 +62,7 @@ for(let i=0;i<8;i++){
  for(const part of ['2','3'])assert.deepEqual(resolveLesson(String(i),part),[4,i])
 }
 const manifest=JSON.parse(readFileSync(new URL('../dist/manifest.webmanifest',import.meta.url)))
-assert.equal(manifest.display,'fullscreen')
+assert.equal(manifest.display,'standalone')
 assert.equal(manifest.orientation,'any')
 assert.match(page,/viewport-fit=cover/)
 for(const size of [180,192,512]){

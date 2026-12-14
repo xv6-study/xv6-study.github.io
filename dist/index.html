@@ -27,6 +27,7 @@
 </head>
 <body>
 <header><div class="wrap top">
+  <button id="openShortcuts" aria-label="Truy cập nhanh" aria-controls="shortcuts" aria-haspopup="dialog"><i data-icon="menu"></i></button>
   <div class="brand"><img src="mark.svg" alt="" width="35" height="35">TTY Lab<span class="course">HUST</span></div>
   <nav aria-label="Điều hướng">
     <button data-page="sim" aria-current="page"><i data-icon="pulse"></i>Mô phỏng</button>
@@ -35,12 +36,15 @@
     <button data-page="terms"><i data-icon="book"></i>Thuật ngữ</button>
   </nav>
   <div class="header-actions">
-    <button id="installApp" aria-label="Cài TTY Lab" aria-haspopup="dialog" title="Cài TTY Lab" hidden><i data-icon="download"></i><span>Cài app</span></button>
     <button id="appFullscreen" type="button" aria-label="Toàn màn hình" hidden>
       <i data-icon="fullscreen"></i><i data-icon="windowed"></i><i data-icon="toolbar"></i>
     </button>
-    <button id="theme" type="button" aria-label="Giao diện tối" aria-pressed="false"><i data-icon="moon"></i><i data-icon="sun"></i></button>
-    <a id="repo" aria-label="GitHub hedieuhanh-hust" href="https://github.com/kudohieu1209/hedieuhanh-hust" target="_blank" rel="noreferrer"><i data-icon="github"></i><span>hedieuhanh-hust</span></a>
+    <button id="openTools" aria-label="Tùy chọn" aria-controls="mobileTools" aria-haspopup="dialog"><i data-icon="more"></i></button>
+    <div id="toolItems">
+      <button id="installApp" aria-label="Cài TTY Lab" aria-haspopup="dialog" title="Cài TTY Lab" hidden><i data-icon="download"></i><span>Cài app</span></button>
+      <button id="theme" type="button" aria-label="Giao diện tối" aria-pressed="false"><i data-icon="moon"></i><i data-icon="sun"></i></button>
+      <a id="repo" aria-label="GitHub hedieuhanh-hust" href="https://github.com/kudohieu1209/hedieuhanh-hust" target="_blank" rel="noreferrer"><i data-icon="github"></i><span>hedieuhanh-hust</span></a>
+    </div>
   </div>
 </div><div id="screenStatus" role="status"></div></header>
 <main class="wrap">
@@ -166,6 +170,24 @@
     </div>
   </section>
 </main>
+<dialog id="shortcuts" class="mobileSheet" aria-label="Truy cập nhanh">
+  <div class="sheetTitle">
+    <img src="mark.svg" alt="" width="32" height="32"><strong>TTY Lab</strong>
+    <form method="dialog"><button aria-label="Đóng"><i data-icon="x"></i></button></form>
+  </div>
+  <h2>Lộ trình học TTY</h2>
+  <div id="stageLinks"></div>
+  <h2>Tra cứu nhanh</h2>
+  <a href="#thanh-ghi/uart"><i data-icon="chip"></i>Registers</a>
+  <a href="#so-do/kien-truc"><i data-icon="tree"></i>Kiến trúc hệ thống</a>
+  <a href="#so-do/tty-functions"><i data-icon="layers"></i>Chức năng TTY</a>
+</dialog>
+<dialog id="mobileTools" class="mobileSheet" aria-label="Tùy chọn">
+  <div class="sheetTitle">
+    <strong>Tùy chọn</strong>
+    <form method="dialog"><button aria-label="Đóng"><i data-icon="x"></i></button></form>
+  </div>
+</dialog>
 <dialog id="installGuide" aria-labelledby="installTitle">
   <div class="dialog-heading">
     <img src="icon-white-180.png" width="44" height="44" alt="">
