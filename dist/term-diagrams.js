@@ -225,6 +225,22 @@ export function termDiagrams(lang){
           'Once scheduled, the process reacquires the lock and rechecks r and w before reading.')
       ][i])
     },
+    privilege:{
+      title:t('CPU đổi chế độ khi nào?','When does the CPU change privilege?'),
+      options:['M-mode','S-mode','U-mode'],target:'kien-truc/boot',
+      draw:i=>[
+        scene(flow(os('M-mode','start.c · Machine'),wire('mret'),
+          os('S-mode','main() · Supervisor')),
+          t('Chỉ lúc khởi động: start.c đặt chế độ đích là S-mode rồi chạy mret để vào main().',
+            'At boot only, start.c selects S-mode and executes mret to enter main().')),
+        scene(flow(user('U-mode','cat · read()'),wire('ecall'),os('S-mode','usertrap() · sys_read()')),
+          t('Ứng dụng cần kernel đọc dữ liệu. ecall làm CPU chuyển từ U-mode sang S-mode.',
+            'The application asks the kernel to read data. ecall transfers the CPU from U-mode to S-mode.')),
+        scene(flow(os('S-mode','prepare_return()'),wire('sret'),user('U-mode','cat · read()')),
+          t('Kernel chuẩn bị địa chỉ quay lại; sret trả CPU về U-mode để chương trình chạy tiếp.',
+            'The kernel prepares the return address. sret resumes the application in U-mode.'))
+      ][i]
+    },
     fg:{
       title:t('Ai được đọc tty0?','Who may read tty0?'),
       options:['Foreground','Background','fgpgid = 0'],target:'tty/fg',

@@ -89,8 +89,8 @@ for(const id of all){
  assert.equal(english[id].length,3)
  assert(english[id].every(str=>str.length>0))
 }
-assert.equal(termsEn.length,13)
-console.log('OK: both languages, 13 English glossary entries and diagram arrows.')
+assert.equal(termsEn.length,14)
+console.log('OK: both languages, 14 English glossary entries and diagram arrows.')
 
 import {branches,functions as ttyFunctions} from '../dist/tty-functions.js'
 assert.deepEqual(branches.map(b=>b[3].length),[3,2,2])
@@ -130,6 +130,9 @@ for(const [id,diagram] of Object.entries(examples)){
 assert(!examples.irq.draw(1).includes('PLIC'))
 assert.match(examples.discipline.draw(2),/SIGINT/)
 assert.match(examples.fg.draw(1),/SIGTTIN/)
+assert.match(examples.privilege.draw(0),/M-mode.*mret.*S-mode/s)
+assert.match(examples.privilege.draw(1),/U-mode.*ecall.*S-mode/s)
+assert.match(examples.privilege.draw(2),/S-mode.*sret.*U-mode/s)
 console.log(scenarios,'glossary diagram states in both languages, source diagram links OK')
 
 import {previews} from '../dist/file-previews.js'

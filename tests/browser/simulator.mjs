@@ -977,3 +977,21 @@ test('Architecture groups TTY and its drivers without moving hardware PLIC',asyn
  await page.waitForSelector('#unitinfo h2')
  assert.equal(await page.textContent('#unitinfo h2'),'TTY Layer')
 })
+
+// Reload is a state restore, not a fresh request to inspect the block.
+test('mobile diagram reload keeps File System selected without reopening details',async t=>{
+ const context=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true})
+ t.after(()=>context.close())
+ const page=await openLab(t,'#so-do/kien-truc/files',context)
+ const dialog=page.locator('#unitdialog')
+ await dialog.waitFor({state:'visible'})
+ await dialog.getByRole('button',{name:'Đóng chi tiết'}).click()
+ await page.reload()
+ const file=page.locator('#mapcontent [data-unit="files"]')
+ await file.waitFor({state:'visible'})
+ assert.equal(await file.getAttribute('aria-pressed'),'true')
+ assert.equal(await dialog.isVisible(),false)
+ assert.match(page.url(),/#so-do\/kien-truc\/files$/)
+ await file.click()
+ await dialog.waitFor({state:'visible'})
+})

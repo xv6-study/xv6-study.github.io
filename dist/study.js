@@ -145,7 +145,7 @@ function showUnit(id,highlight,inspect,button){
   $('unitdialog').scrollTop=0
  }
 }
-function map(view,target,highlight){
+function map(view,target,highlight,inspectTarget=true){
  selectedView=view
  $('diagramView').value=view
  $('mapname').textContent=names[view]
@@ -177,7 +177,7 @@ function map(view,target,highlight){
  $('mapcontent').dataset.map=view
  enter($('mapcontent'))
  const valid=target&&Array.from($('mapcontent').querySelectorAll('[data-unit],[data-file]')).some(e=>unitKey(e)===target)
- showUnit(valid?target:(selected[view]||(smallTree?'repo':views[view][2])),highlight,!!valid)
+ showUnit(valid?target:(selected[view]||(smallTree?'repo':views[view][2])),highlight,!!valid&&inspectTarget)
 }
 export function initStudy({navigate,jump,highlight,getSample,tryDemo,loadExample}){
  const course=initCourse(reference,highlight)
@@ -198,7 +198,7 @@ export function initStudy({navigate,jump,highlight,getSample,tryDemo,loadExample
   history.replaceState(null,'','#thanh-ghi/'+$('registers').dataset.target)
   reveal(panel,340)
  }
- const apply=()=>{
+ const apply=({inspectTarget=true}={})=>{
   if($('unitdialog').open)$('unitdialog').close()
   const [prefix,v,focus,pathName,eventNumber,returnIndex]=location.hash.slice(1).split('/')
   const registers=prefix==='thanh-ghi'
@@ -224,7 +224,7 @@ export function initStudy({navigate,jump,highlight,getSample,tryDemo,loadExample
      selected.kernel=list[selectedEvent][0]
     }else if(!focus)selected.kernel=views.kernel[2]
    }
-   map(tabs.includes(v)?v:selectedView,v==='ma-nguon'&&focus==='file'?location.hash.split('/').slice(2).join('/'):focus,highlight)
+   map(tabs.includes(v)?v:selectedView,v==='ma-nguon'&&focus==='file'?location.hash.split('/').slice(2).join('/'):focus,highlight,inspectTarget)
   }
   if(page==='road')course.open(v,focus)
   if(page==='sim'){
@@ -247,6 +247,8 @@ export function initStudy({navigate,jump,highlight,getSample,tryDemo,loadExample
    history.replaceState(null,'','#so-do/'+selectedView+'/'+(selectedView==='kernel'&&kernelPath?'path/'+kernelPath+'/'+selectedEvent:unitKey(btn)))
   }
  })
- window.addEventListener('hashchange',apply)
- apply()
+ window.addEventListener('hashchange',()=>apply())
+ // A reload keeps the selected block, but must not reopen the compact dialog.
+ const reloading=performance.getEntriesByType('navigation')[0]?.type==='reload'
+ apply({inspectTarget:!reloading})
 }
