@@ -1,0 +1,90 @@
+/* Register explorer */
+.tabbar button,.tabbar a{flex:1;min-width:0;white-space:nowrap;font-size:14px;gap:6px}
+.tabbar a{color:var(--dim);font-weight:540;height:100%}
+.tabbar a:hover{color:#fff}
+.inspector{container:inspect/inline-size}
+@container inspect (max-width:420px){.tabbar .icon{display:none}}
+@container inspect (max-width:332px){.tabbar a,.tabbar button{font-size:13px}}
+#registerPanel>summary small{margin-left:auto;color:var(--dim);font:13px var(--mono)}
+#registerPanel[open]>summary{position:sticky;top:0;z-index:3;background:var(--panel);border-radius:12px 12px 0 0;box-shadow:0 1px var(--line)}
+#registerPanel{overflow-wrap:anywhere}
+#registerIntro{padding-top:clamp(12px,1.5vw,18px)}
+#registers{scroll-margin-top:64px}
+#registers{padding:0 clamp(10px,1.6vw,22px) 10px;border-top:1px solid var(--line);background:var(--bg);border-radius:0 0 12px 12px}
+#registers .heading{flex-wrap:wrap;margin:16px 0}
+#registers .heading h2{font-size:20px}
+#regGit{display:flex}
+.regcontrols,.reggroups button,.reggroupbar,.regname,.regmeta,.regfoot,.regnote{display:flex;align-items:center}
+.regcontrols{gap:10px;color:#acb7d0;font-size:14px}
+.regcontrols select{min-width:110px}
+.regcontrols code{color:var(--cyan);font-size:16px;margin-right:8px}
+.reggroups{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:16px}
+.reggroups button{background:#151927;color:#bcc5da;min-height:65px;border-radius:10px;border:1px solid var(--line);flex-direction:column;gap:4px;padding:6px 9px;text-wrap:balance;font-size:14px;font-weight:560}
+.reggroups small{font:13px var(--mono);color:#93a1c0}
+.reggroups button[aria-pressed=true]{color:#ede7ff;background:#292240;border-color:#a38bff}
+.reggroups button[aria-pressed=true] small{color:#c4afff}
+.reggrid{display:grid;grid-template-columns:minmax(305px,37%) minmax(0,1fr);gap:var(--gap);align-items:start}
+.regpanel{padding:clamp(16px,1.8vw,25px)}
+.reggroupbar{gap:8px;margin-bottom:14px}
+.reggroupbar span{margin-right:auto}
+.reggroupbar button{width:38px;height:34px;border:1px solid #383c53;background:#1b1f30;border-radius:7px}
+.regpanel h2{font-weight:630;font-size:23px;letter-spacing:-.035em}
+.regpanel p{font-size:16px;line-height:1.55;margin:8px 0 0;color:#bbc6da}
+#regList{display:grid;gap:7px;margin:18px 0 14px}
+#regList button{font:15px var(--mono);min-height:48px;padding:10px 13px;text-align:left;justify-content:space-between;gap:8px;border:1px solid #2d354a;border-radius:8px;background:#171c2b;overflow-wrap:anywhere}
+#regList code{font-size:14px;color:#afbdd5;text-align:right;white-space:normal}
+#regList button[aria-pressed=true]{border-color:#58cbe0;background:#122a37;color:#a2f2ff}
+#regList button[aria-pressed=true] code,.regname code{color:var(--cyan)}
+#regList button:hover,.reggroupbar button:hover,.reggroups button:hover{border-color:#989fbc}
+.regfoot,.regnote{color:#a4afc6;font-size:14px;gap:9px}
+.regfoot{align-items:flex-start}.regfoot svg{margin-top:2px}
+.regname,.regmeta,.regnote{justify-content:space-between;flex-wrap:wrap;gap:6px 12px}
+.regname h2{font-family:var(--mono)}
+.regname code{font-size:21px;font-weight:600}
+.regmeta{font-size:14px;color:#adbbd4;margin:6px 0 18px}
+.bitgrid{display:flex;gap:6px;margin:0 0 20px;background:#0e121e;padding:12px;border:1px solid #2b3246;border-radius:10px}
+.bitgrid div{flex:1;min-width:0;text-align:center;font:13px var(--mono);color:#a4afc4}
+.bitgrid strong{display:block;margin-top:7px;font-size:20px;font-weight:500;line-height:38px;background:#1c2232;border:1px solid #323c56;border-radius:6px;color:#cddef9}
+.bitgrid .lit strong{background:#15333f;color:#76e2fa;border-color:#31788f}
+#regInspector .source-head{margin:18px 0 10px}
+#regSource{position:relative;max-height:235px;font-size:14px;line-height:1.55}
+.regnote{margin:14px 2px 18px}
+.regnote a{color:var(--ac);font-weight:540}
+.regguide p{font-size:16px;line-height:1.6;color:#bfcae1}
+.regguide b{color:var(--ink)}
+.regguide a{color:var(--ac);margin:0 20px 0 0}
+@media(max-width:1160px){.course{display:none}nav{gap:17px}nav button{gap:6px}}
+@media(min-width:636px) and (max-width:945px){nav button svg{display:none}.top{gap:8px}nav{gap:13px}nav button{font-size:14px}}
+@media(max-width:890px){
+ .reggroups{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .reggroups button{min-height:55px;gap:3px}
+ .reggrid{grid-template-columns:minmax(0,1fr)}
+ .regpanel{padding:16px}
+ #regList{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0 0}
+ #regList button{flex:1 0 auto;max-width:100%;min-height:40px;font-size:14px;justify-content:center}
+ .regfoot{display:none}
+ .reggroupbar{margin-bottom:6px}
+ .regpanel h2{font-size:21px}
+ #regEvent p{margin-top:4px}
+}
+@media(max-width:700px) and (min-width:636px){nav{gap:10px}nav button{font-size:13px}.brand{font-size:18px}}
+@media(max-width:560px){
+ #registerPanel>summary small{display:none}
+ .reggroups{gap:4px;margin-bottom:10px}
+ .reggroups button{font-size:13px;line-height:1.25;padding:6px}
+ .reggroups small{font-size:12px}
+ .regcontrols{gap:6px;flex-wrap:wrap}.regcontrols select{min-width:0;padding-left:8px;padding-right:28px}
+ .regcontrols .icon{right:7px}.regcontrols>span{display:none}
+ .bitgrid{padding:8px 6px;gap:4px}
+ .regmeta{margin-bottom:12px}
+ .regname code{font-size:18px}
+ .regpanel{padding:14px}
+ .regnote{font-size:13px}
+ nav{gap:5px;justify-content:space-between}
+ nav button{font-size:13px}
+}
+@media(max-width:438px){
+ nav{height:50px;gap:0;justify-content:space-around}
+ nav button{max-width:25%;font-size:12px;line-height:1.18;padding:0 2px}
+ .regcontrols code{margin-right:0}
+}

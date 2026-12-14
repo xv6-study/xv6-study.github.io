@@ -1,0 +1,107 @@
+/* Inline glossary examples. Colors follow the simulator's hardware, kernel and user space. */
+.term-diagram{
+  container:term/inline-size;
+  margin:0 22px 16px;
+  border:1px solid var(--line);
+  border-radius:12px;
+  background:var(--bg);
+  --td-wire:color-mix(in srgb,var(--dim) 75%,var(--line));
+}
+.term-diagram figcaption,.term-diagram figcaption>span,.term-diagram [role=group],
+.td-flow,.td-block strong,.td-note,.td-indices,.td-slots,.td-fifo,.term-links{
+  display:flex;align-items:center
+}
+.term-diagram figcaption{
+  justify-content:space-between;gap:10px 16px;flex-wrap:wrap;padding:12px 18px;
+  border-bottom:1px solid var(--line);background:var(--surface);border-radius:11px 11px 0 0
+}
+.term-diagram figcaption>span{gap:9px;font-size:15px;font-weight:610}
+.term-diagram figcaption .icon,.td-note .icon{color:var(--ac)}
+.term-diagram [role=group]{flex-wrap:wrap;gap:4px}
+.term-diagram button{
+  padding:7px 13px;min-height:34px;font-size:13px;font-weight:570;color:var(--dim);
+  border:1px solid var(--line);border-radius:7px;background:var(--panel)
+}
+.term-diagram button:hover{color:var(--ac);border-color:var(--ac)}
+.term-diagram button[aria-pressed=true]{color:white;background:#6848cc;border-color:#6848cc}
+.td-scene{
+  background:radial-gradient(color-mix(in srgb,var(--dim) 18%,transparent) .8px,transparent 1px) center/17px 17px;
+  border-radius:0 0 11px 11px
+}
+.td-flow,.td-ring{max-width:1030px;margin:auto;padding:24px clamp(16px,3.5cqw,36px)}
+.td-flow{align-items:stretch;justify-content:center}
+.td-block,.td-pair{min-width:0;flex:1}
+.td-block{
+  --tone:var(--dim);border:1px solid color-mix(in srgb,var(--tone) 48%,var(--panel));
+  background:color-mix(in srgb,var(--tone) 5%,var(--panel));border-radius:10px;
+  padding:14px 9px;display:flex;flex-direction:column;justify-content:center;align-items:center;
+  gap:6px;text-align:center;overflow-wrap:anywhere;font-size:14px;line-height:1.4
+}
+.td-block strong{color:var(--tone);font-weight:650;gap:7px;justify-content:center;font-size:16px;max-width:100%}
+.td-block>span{max-width:100%}
+.td-hw{--tone:var(--cyan)}.td-os{--tone:var(--ac)}.td-user{--tone:var(--green)}
+.td-alert{--tone:#faad6a}
+[data-theme=light] .td-alert{--tone:#a5410c}
+.td-pair{display:grid;gap:7px}
+.td-pair .td-block{padding:8px 5px;gap:2px}
+.td-pair .td-muted{color:var(--dim);border-style:dashed}
+.td-wire{
+  flex:0 0 auto;align-self:center;text-align:center;padding:0 5px;min-width:8%;
+  font:13px/1.4 var(--mono);color:var(--dim)
+}
+.td-wire span{display:block;padding:0 6px 4px}
+.td-wire i{display:block;height:10px;background:var(--td-wire);clip-path:var(--arrow-right)}
+.td-note{
+  gap:9px;align-items:flex-start;padding:13px 18px;border-top:1px solid var(--line);
+  background:var(--panel);font-size:14px;line-height:1.55;border-radius:0 0 11px 11px
+}
+.td-note .icon{margin-top:3px}
+.td-fifo{gap:4px}
+.td-fifo b,.td-slot b{
+  display:grid;place-items:center;border:1px solid var(--line);background:var(--panel);border-radius:7px;
+  font:600 17px/1 var(--mono);width:100%;height:44px
+}
+.td-fifo b{width:30px;height:30px}
+.td-fifo b:first-child{border-color:var(--cyan);color:var(--cyan)}
+.td-indices{gap:6px 18px;justify-content:center;font:14px var(--mono);flex-wrap:wrap;margin-bottom:14px}
+.td-indices strong{font:600 14px Inter,sans-serif;margin-right:auto}
+.td-ring{max-width:750px;padding-bottom:15px}
+.td-slots{gap:clamp(4px,1cqw,11px)}
+.td-slot{flex:1;min-width:0;display:grid;gap:5px;justify-items:center;color:var(--dim);font:13px/1.3 var(--mono)}
+.td-slot:nth-child(4){margin-left:12px;position:relative}
+.td-slot:nth-child(4):before{content:"";position:absolute;right:calc(100% + 6px + min(.5cqw,5px));top:0;height:77%;border-left:1px dashed var(--dim)}
+.td-slot strong{font-size:14px;min-height:1.4em;color:var(--ink);text-align:center}
+.td-slot.editing{--tone:var(--ac)}
+.td-slot.ready{--tone:var(--green)}
+.td-slot:not(.empty) b{color:var(--tone);border-color:var(--tone);background:color-mix(in srgb,var(--tone) 10%,var(--panel))}
+.term-links{gap:10px 24px;flex-wrap:wrap;margin:0 22px 18px}
+#terms .term-links a{display:inline-flex;gap:6px;align-items:center;margin:0;font-size:14px;font-weight:530}
+@container term (max-width:800px){
+  .td-flow{padding-inline:12px}
+  .td-wire{font-size:12px}
+  .td-wire span{padding-inline:2px}
+  .td-block strong{font-size:14px}
+  .td-block{font-size:13px}
+}
+@container term (max-width:680px){
+  .term-diagram figcaption{padding:12px;gap:10px}
+  .term-diagram [role=group]{width:100%}
+  .term-diagram button{flex:1 1 auto;padding:7px 10px;min-height:36px}
+  .td-flow{flex-direction:column;padding:14px 12px}
+  .td-block{padding:10px 8px;gap:4px}
+  .td-wire{position:relative;align-self:stretch;height:35px;margin:3px 0}
+  .td-wire span{position:absolute;left:calc(50% + 8px);right:0;top:50%;transform:translateY(-50%);text-align:left;overflow-wrap:anywhere;padding:0}
+  .td-wire i{width:10px;margin:auto;height:100%;clip-path:var(--arrow-down)}
+  .td-note{font-size:13.5px;padding:12px}
+  .td-ring{padding:14px 10px 10px}
+  .td-indices{gap:8px 14px;font-size:13px}
+  .td-indices strong{width:100%;text-align:center}
+  .td-slot,.td-slot strong{font-size:12px}
+  .td-slot b{font-size:15px;height:37px}
+}
+@media(max-width:600px){
+  .term-diagram{margin:0 10px 12px}
+  .term-links{margin:0 16px 16px}
+  #terms .gloss details.box>p,#registerIntro p{margin-inline:16px}
+  .gloss summary{padding:15px 16px}
+}

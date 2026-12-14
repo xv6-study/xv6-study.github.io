@@ -1,0 +1,4 @@
+# dist contains the hand-written static site.
+!/dist/
+
+node_modules/

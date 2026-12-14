@@ -1,0 +1,531 @@
+import assert from 'node:assert/strict'
+import {before, after, test} from 'node:test'
+import {fileURLToPath} from 'node:url'
+import {chromium} from 'playwright-core'
+
+let browser
+before(async () => {
+  const executablePath = process.env.CHROME_PATH
+  browser = await chromium.launch(executablePath ? {executablePath} : {channel:'chrome'})
+})
+after(async () => browser?.close())
+
+async function openLab(t, hash = '', owner = browser) {
+  const page = await owner.newPage()
+  t.after(() => page.close())
+  page.setDefaultTimeout(4000)
+  // Serve the real modules locally without reserving a TCP port.
+  await page.route('http://tty.test/**', route => {
+    const name = new URL(route.request().url()).pathname.slice(1) || 'index.html'
+    if (!/^[\w-]+\.\w+$/.test(name)) return route.abort()
+    return route.fulfill({path:fileURLToPath(new URL('../../dist/' + name, import.meta.url))})
+  })
+  await page.goto('http://tty.test/' + hash)
+  await page.locator('#nodes .on').waitFor({state:'attached'})
+  return page
+}
+
+const finish = page => page.click('#nodes [data-index="8"]')
+async function enterAndRead(page) {
+  await page.click('[data-byte="13"]')
+  await finish(page)
+  await page.click('#openHistory')
+  return page.locator('.history code').allTextContents()
+}
+
+test('navigation to step 1 does not submit the preview', async t => {
+  const page = await openLab(t, '#lo-trinh/0')
+  await page.click('#road a[href="#mo-phong/1"]')
+  await page.waitForSelector('#sim')
+  await page.keyboard.press('b')
+  await finish(page)
+  assert.deepEqual(await enterAndRead(page), ['b\\n'])
+})
+
+test('left at the first step leaves the initial key untouched', async t => {
+  const page = await openLab(t)
+  await page.keyboard.press('ArrowLeft')
+  await page.keyboard.press('b')
+  await finish(page)
+  assert.equal(await page.textContent('#screen'), 'b')
+})
+
+test('on-screen Enter keeps a physical key paused at step 1', async t => {
+  const page = await openLab(t)
+  await page.keyboard.press('x')
+  await page.click('#play')
+  assert.equal(await page.getAttribute('#nodes .on button', 'data-index'), '1')
+  assert.deepEqual(await enterAndRead(page), ['x\\n'])
+})
+
+test('manual advance keeps the last queued byte exactly once', async t => {
+  const page = await openLab(t)
+  await page.keyboard.type('xy')
+  await finish(page)
+  await page.click('#next')
+  assert.deepEqual(await enterAndRead(page), ['xy\\n'])
+})
+
+test('Back closes simulation dialogs before returning to the roadmap', async t => {
+  const page = await openLab(t, '#lo-trinh')
+  for (const id of ['openBuffer', 'openTTY', 'scope']) {
+    await page.click('[data-page="sim"]')
+    await page.click('#' + id)
+    await page.waitForSelector('#modal[open]')
+    await page.goBack()
+    await page.waitForSelector('#road')
+    assert.equal(await page.locator('#modal').isVisible(), false, id)
+  }
+})
+
+test('queueing a key keeps the selected source and its GitHub link', async t => {
+  const page = await openLab(t)
+  await page.keyboard.type('ab')
+  await page.click('#play')
+  await page.click('#source')
+  await page.selectOption('#file', '1')
+  const link = await page.getAttribute('#openSource', 'href')
+  await page.click('[data-byte="99"]')
+  assert.equal(await page.inputValue('#file'), '1')
+  assert.equal(await page.getAttribute('#openSource', 'href'), link)
+  await page.click('#explain')
+  await page.click('#source')
+  assert.equal(await page.inputValue('#file'), '1')
+  await page.click('#next')
+  assert.match(await page.getAttribute('#openSource', 'href'), /uart\.c#L25-L29$/)
+})
+
+test('glossary opens registers on demand and searches their names', async t => {
+  const page = await openLab(t)
+  assert.equal(await page.locator('nav [data-page="registers"]').count(), 0)
+  await page.click('nav [data-page="terms"]')
+  await page.waitForSelector('#registerPanel > summary')
+  assert.equal(await page.locator('#registerPanel[open]').count(), 0)
+  await page.fill('#search', 'SEPC')
+  await page.click('#registerPanel > summary')
+  await page.waitForSelector('#regInspector h2')
+  assert.equal(await page.textContent('#regInspector h2'), 'sepc')
+  await page.selectOption('#regMode','raw')
+  await page.click('#terms [data-lang="en"]')
+  assert.equal(await page.inputValue('#regMode'), 'raw')
+  assert.equal(await page.textContent('#regInspector h2'), 'sepc')
+  assert.equal(await page.inputValue('#search'), 'SEPC')
+  await page.click('#registerPanel > summary')
+  await page.waitForURL('**/#thuat-ngu')
+  await page.fill('#search', 'xyz123')
+  assert.ok(await page.isVisible('#empty'))
+  await page.click('[data-page="sim"]')
+  await page.click('#regLink')
+  await page.waitForSelector('#regInspector h2')
+  assert.equal(await page.textContent('#regInspector h2'), 'a7')
+  assert.equal(await page.inputValue('#search'), '')
+})
+
+test('old register links open the glossary with the requested row on mobile', async t => {
+  const page = await openLab(t,'#thanh-ghi/3')
+  await page.setViewportSize({width:360,height:780})
+  assert.equal(await page.getAttribute('nav [aria-current]', 'data-page'), 'terms')
+  assert.equal(await page.textContent('#regInspector h2'), 'PLIC_PENDING')
+  await page.click('[data-group="csr"]')
+  await page.click('#regList button:has-text("sepc")')
+  await page.reload()
+  assert.equal(await page.textContent('#regInspector h2'), 'sepc')
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+  await page.click('nav [data-page="terms"]')
+  await page.waitForSelector('#registerPanel:not([open])')
+})
+
+test('simulator links preserve the live byte and mode in the register panel', async t => {
+  const page = await openLab(t)
+  await page.selectOption('#mode', 'raw')
+  await page.click('[data-byte="98"]')
+  await page.click('#nodes [data-index="2"]')
+  await page.click('#regLink')
+  await page.waitForSelector('#regInspector h2')
+  assert.equal(await page.textContent('#regInspector h2'), 'RHR')
+  assert.equal(await page.textContent('#regByte'), '0x62')
+  assert.equal(await page.inputValue('#regMode'), 'raw')
+  await page.selectOption('#regFile','1')
+  await page.selectOption('#regKey','97')
+  assert.equal(await page.inputValue('#regFile'), '1')
+  await page.click('#regNext')
+  await page.click('#registerPanel > summary')
+  await page.waitForURL('**/#thuat-ngu')
+  await page.click('#registerPanel > summary')
+  await page.waitForURL('**/#thanh-ghi/plic/plic_pending')
+  await page.click('.regnote a')
+  await page.waitForSelector('#sim')
+  assert.equal(await page.getAttribute('#nodes .on button','data-index'), '2')
+  assert.equal(await page.getAttribute('[data-byte="98"]','aria-pressed'), 'true')
+})
+
+test('automatic playback drains input once and reset restores the preview', async t => {
+  const page = await openLab(t)
+  await page.clock.install()
+  await page.keyboard.type('ab')
+  await page.keyboard.press('Enter')
+  await page.clock.runFor(59000)
+  await page.click('#openHistory')
+  assert.deepEqual(await page.locator('.history code').allTextContents(), ['ab\\n'])
+  await page.click('#close')
+  await page.click('#reset')
+  await page.keyboard.press('x')
+  await finish(page)
+  assert.deepEqual(await enterAndRead(page), ['x\\n'])
+})
+
+test('Vietnamese UI keeps technical names and bilingual glossary search', async t => {
+  const page = await openLab(t)
+  const nav = () => page.locator('nav button').allTextContents()
+  const labels = ['Mô phỏng','Sơ đồ khối','Lộ trình','Thuật ngữ']
+  assert.deepEqual(await nav(), labels)
+  assert.equal(await page.textContent('.memory h2'), 'Input Buffer')
+  await page.click('#nodes [data-index="7"]')
+  assert.equal(await page.textContent('#nodes .on .name'), 'Input Buffer')
+  assert.match(await page.textContent('#detail h2'), /Input Buffer/)
+  await page.click('#openBuffer')
+  assert.match(await page.textContent('#modtitle'), /^Input Buffer/)
+  await page.click('#close')
+  await page.click('[data-page="blocks"]')
+  await page.click('[data-view="tty"]')
+  await page.waitForSelector('[data-unit="input"]')
+  assert.equal(await page.textContent('[data-unit="input"] small'), 'Input Buffer')
+  assert.equal(await page.textContent('[data-unit="out"] small'), 'Output Buffer')
+  await page.click('[data-page="terms"]')
+  await page.waitForSelector('#search')
+  assert.equal(await page.getAttribute('#terms','lang'), 'vi')
+  for(const q of ['bo dem dau vao','Input Buffer','Ring Buffer']){
+    await page.fill('#search',q)
+    assert.ok(await page.isVisible('summary:has-text("Input Buffer")'))
+  }
+  await page.fill('#search','thanh ghi')
+  assert.ok(await page.isVisible('#registerPanel'))
+  await page.click('#terms [data-lang="en"]')
+  await page.reload()
+  assert.equal(await page.getAttribute('#terms','lang'), 'en')
+  assert.deepEqual(await nav(), labels)
+  await page.click('#terms [data-lang="vi"]')
+  assert.equal(await page.getAttribute('#blocks','lang'), 'vi')
+})
+
+test('glossary diagram controls update independently and preserve language and simulator state', async t => {
+  const page = await openLab(t)
+  await page.keyboard.press('x')
+  await finish(page)
+  await page.click('[data-page="terms"]')
+  await page.waitForSelector('#terms')
+  assert.equal(await page.locator('.term-diagram').count(),13)
+  const figure = id => page.locator('[data-diagram="'+id+'"]')
+  const expand = id => page.locator('details:has([data-diagram="'+id+'"]) > summary').click()
+  const choose = (id,i) => figure(id).locator('button').nth(i).click()
+  await expand('buffer')
+  const ring = figure('buffer')
+  assert.deepEqual(await ring.locator('.editing b').allTextContents(), ['a','b'])
+  await choose('buffer',1)
+  assert.deepEqual(await ring.locator('.ready b').allTextContents(), ['a','b','\\n'])
+  assert.deepEqual(await ring.locator('.ready span').allTextContents(), ['[126]','[127]','[0]'])
+  await expand('irq')
+  await choose('irq',1)
+  assert.match(await figure('irq').textContent(),/uartgetc/)
+  await page.click('#terms [data-lang="en"]')
+  assert.equal(await ring.getAttribute('data-stage'),'1')
+  assert.equal(await figure('irq').getAttribute('data-stage'),'1')
+  await choose('buffer',2)
+  assert.equal(await ring.locator('.empty').count(),6)
+  await page.locator('details:has([data-diagram="buffer"]) .term-links a[href^="#so-do"]').click()
+  await page.waitForSelector('#blocks')
+  assert.equal(await page.getAttribute('[data-unit="input"]','aria-pressed'),'true')
+  await page.click('[data-page="sim"]')
+  await page.waitForSelector('#sim')
+  assert.equal(await page.textContent('#screen'),'x')
+})
+
+test('all glossary examples fit narrow screens in both languages', async t => {
+  const page = await openLab(t, '#thuat-ngu')
+  await page.setViewportSize({width:320,height:680})
+  for(const language of ['vi','en']){
+    await page.click('#terms [data-lang="'+language+'"]')
+    const issues=await page.evaluate(()=>{
+      const issues=[]
+      for(const f of document.querySelectorAll('.term-diagram')){
+        f.closest('details').open=true
+        for(const button of f.querySelectorAll('button')){
+          button.click()
+          if(button.getAttribute('aria-pressed')!=='true'||f.scrollWidth>f.clientWidth+1||
+            !f.querySelector('.td-note')?.textContent.trim())issues.push([f.dataset.diagram,button.textContent])
+        }
+      }
+      return issues
+    })
+    assert.deepEqual(issues,[])
+  }
+})
+
+test('step, arrow and speed use one pausable clock', async t => {
+  const page=await openLab(t)
+  await page.clock.install({time:new Date('2026-01-01T12:00:00Z')})
+  await page.clock.pauseAt(new Date('2026-01-01T12:00:01Z'))
+  const position=()=>page.evaluate(()=>{
+    const packet=document.querySelector('.node.on .packet')
+    return [+document.querySelector('.node.on button').dataset.index,
+      packet.getAnimations()[0]?.currentTime,parseFloat(getComputedStyle(packet).left)]
+  })
+  assert.deepEqual(await position(),[1,0,0])
+  await page.click('#play')
+  await page.clock.runFor(800)
+  const mid=await position()
+  assert.ok(mid[1]>770&&mid[1]<=800&&mid[2]>0)
+  await page.click('#play')
+  await page.clock.runFor(2500)
+  assert.deepEqual(await position(),mid)
+  await page.selectOption('#speed','4')
+  await page.click('#play')
+  await page.clock.runFor(100)
+  assert.ok((await position())[2]>mid[2])
+  await page.clock.runFor(120)
+  assert.equal((await position())[0],2)
+  await page.selectOption('#speed','0.5')
+  await page.clock.runFor(2000)
+  assert.equal((await position())[0],2)
+  await page.clock.runFor(1100)
+  assert.equal((await position())[0],3)
+  await page.emulateMedia({reducedMotion:'reduce'})
+  await page.click('#next')
+  assert.equal(await page.locator('.node.on .packet').evaluate(el=>el.getAnimations().length),0)
+})
+
+test('register lookup and MMIO are independent in both languages', async t => {
+  const page=await openLab(t,'#thuat-ngu')
+  for(const lang of ['vi','en']){
+    await page.click('#terms [data-lang="'+lang+'"]')
+    await page.fill('#search','mmio')
+    assert.equal(await page.isVisible('#registerPanel'),false)
+    const mmio=page.locator('details:has([data-diagram="mmio"])')
+    await mmio.locator('summary').click()
+    await mmio.locator('[data-stage-index="1"]').click()
+    assert.match(await mmio.innerText(),/THR/)
+    await mmio.locator('summary').click()
+    await page.fill('#search','thanh ghi')
+    assert.equal(await page.innerText('#registerPanel > summary > span'),'Registers')
+    await page.click('#registerPanel > summary')
+    await page.click('[data-diagram="registers"] [data-stage-index="1"]')
+    assert.match(await page.innerText('#registerIntro'),/scause/)
+    await page.click('#registerPanel > summary')
+  }
+})
+
+test('the register diagram clears its sticky heading on mobile and desktop',async t=>{
+  const page=await openLab(t,'#thuat-ngu')
+  await page.click('#registerPanel > summary')
+  for(const width of [320,768,1440]){
+    await page.setViewportSize({width,height:800})
+    const gap=await page.evaluate(()=>{
+      const bounds=selector=>document.querySelector(selector).getBoundingClientRect()
+      return bounds('#registerIntro .term-diagram').top-bounds('#registerPanel > summary').bottom
+    })
+    assert.ok(gap>=12, width+' px viewport, gap '+gap)
+  }
+})
+
+test('zoom stays accessible after rotation and Escape restores focus',async t=>{
+  const page=await openLab(t)
+  for(const width of [320,390,1366]){
+    await page.setViewportSize({width,height:740})
+    await page.click('#expand')
+    assert.equal(await page.locator('.inspector').evaluate(e=>e.inert),true)
+    await page.setViewportSize({width:700,height:320})
+    await page.locator('.simulator').evaluate(el=>el.scrollTop=el.scrollHeight)
+    assert.ok((await page.locator('#expand').boundingBox()).y>=0)
+    await page.focus('#speed')
+    await page.keyboard.press('Escape')
+    assert.equal(await page.evaluate(()=>document.activeElement.id),'expand')
+    assert.equal(await page.locator('.inspector').evaluate(e=>e.inert),false)
+  }
+})
+
+test('input, echo and application share stable controls through the trace',async t=>{
+  const page=await openLab(t)
+  await page.emulateMedia({reducedMotion:'reduce'})
+  for(const width of [1366,1024,768,390,320]){
+    await page.setViewportSize({width,height:768})
+    const rows=await page.evaluate(()=>{
+      const get=id=>document.getElementById(id)
+      get('reset').click()
+      document.querySelector('[data-byte="13"]').click()
+      return Array.from({length:16},(_,i)=>{
+        if(i)get('next').click()
+        if(i===3)get('source').click()
+        if(i===7)get('explain').click()
+        const board=document.querySelector('.simulator')
+        const stage=document.querySelector('.routeStage')
+        return [get('play').getBoundingClientRect().top+scrollY,board.scrollWidth-board.clientWidth,
+          get('outputPath').dataset.stage,stage.scrollHeight-stage.clientHeight]
+      })
+    })
+    assert.deepEqual(rows.map(r=>r[2]),'1 2 3 4 5 6 tx display 7 8 9 10 11 12 13 14'.split(' '))
+    assert.ok(rows.every(([y,w,,h])=>Math.abs(y-rows[0][0])<1&&w<2&&h<2),width+' '+JSON.stringify(rows))
+    assert.match(await page.textContent('#screen'),/read\(\) returned 1 bytes/)
+  }
+})
+
+test('live slots track edits, commit, consumption, wraparound and a full buffer',async t=>{
+  const page=await openLab(t)
+  const marker=index=>page.textContent('#cells [data-slot="'+index+'"] .markers')
+  const key=b=>page.click('[data-byte="'+b+'"]')
+  const slotChange=(i,action)=>page.locator('#cells [data-slot="'+i+'"][data-change="'+action+'"]').count()
+  const seven=()=>page.click('#nodes [data-index="7"]')
+  await seven()
+  assert.equal(await slotChange(0,'write'),1)
+  assert.equal(await marker(1),'e')
+  await key(127)
+  await seven()
+  assert.equal(await slotChange(0,'erase'),1)
+  assert.equal(await marker(0),'rwe')
+  await key(98)
+  await seven()
+  await key(13)
+  await seven()
+  assert.equal(await page.locator('#cells .ready').count(),2)
+  assert.equal(await marker(2),'we')
+  await finish(page)
+  assert.equal(await marker(2),'rwe')
+  assert.equal(await slotChange(1,'read'),1)
+  await page.evaluate(()=>{
+    const a=document.querySelector('[data-byte="97"]')
+    for(let i=0;i<128;i++)a.click()
+    document.querySelector('#nodes [data-index="7"]').click()
+  })
+  assert.equal(await marker(2),'rwe')
+  assert.equal(await page.textContent('#capacity'),'128 / 128 byte')
+  await page.click('#openBuffer')
+  assert.equal(await page.locator('.full .cell.ready').count(),128)
+  await page.click('#close')
+  await finish(page)
+  assert.equal(await page.textContent('#capacity'),'0 / 128 byte')
+})
+
+test('all course diagrams, definitions, annotated source ranges and answers work on a phone',async t=>{
+  const page=await openLab(t,'#lo-trinh/0')
+  const errors=[]
+  page.on('pageerror',e=>errors.push(e.message))
+  await page.setViewportSize({width:320,height:640})
+  const report=await page.evaluate(()=>{
+    const query=s=>document.querySelector('#road '+s)
+    const all=s=>[...document.querySelectorAll('#road '+s)]
+    const problems=[]
+    let excerpts=0
+    for(let i=0;i<8;i++){
+      query('[data-lesson="'+i+'"]').click()
+      for(const stage of all('[data-stage-index]')){
+        stage.click()
+        if(!query('.td-note')?.textContent||query('.term-diagram').scrollWidth>query('.term-diagram').clientWidth+1)problems.push([i,'diagram'])
+      }
+      for(const word of all('[data-word]')){
+        word.click()
+        if(!query('dialog[open] p'))problems.push([i,word.textContent])
+        query('dialog').close()
+      }
+      query('[data-part="1"]').click()
+      const field=query('.courseSelect select')
+      for(let j=0;j<field.length;j++){
+        field.selectedIndex=j
+        field.dispatchEvent(new Event('change'))
+        const range=query('.githubline').hash
+        const numbers=all('pre em')
+        if(!query('.codePurpose').textContent||range!=='#L'+numbers[0].textContent+'-L'+numbers.at(-1).textContent||
+          numbers.some(n=>n.clientHeight>n.parentNode.clientHeight+1)||query('pre').textContent.includes('undefined'))problems.push([i,j,range])
+        excerpts++
+      }
+      query('[data-part="3"]').click()
+      for(const solution of all('.solution')){
+        if(solution.open||!solution.querySelector('p').textContent)problems.push([i,'answer'])
+        solution.querySelector('summary').click()
+        if(!solution.open)problems.push([i,'summary'])
+      }
+      if(document.documentElement.scrollWidth>320)problems.push([i,'overflow'])
+    }
+    return {excerpts,problems}
+  })
+  assert.deepEqual(errors,[])
+  assert.deepEqual(report,{excerpts:32,problems:[]})
+})
+
+test('roadmap presets load the correct input, mode and output and leave free input intact',async t=>{
+  const {guides}=await import('../../dist/course-data.js')
+  const page=await openLab(t)
+  await page.click('[data-byte="98"]')
+  await finish(page)
+  for(const [i,guide] of guides.entries()){
+    for(const [j,[,mode,,byte,position]] of guide.samples.entries()){
+      await page.goto('http://tty.test/#lo-trinh/'+i+'/2')
+      await page.click('#road .samples a[href="#mo-phong/bai/'+i+'/'+j+'"]')
+      await page.waitForSelector('#returnLesson')
+      assert.equal(await page.inputValue('#mode'),mode)
+      assert.equal(await page.getAttribute('#outputPath','data-stage'),String(position))
+      if(i===5&&j===0){
+        assert.equal(await page.textContent('#cells [data-slot="0"] .cell'),'a')
+        await page.click('#ticks [data-index="14"]')
+        assert.match(await page.textContent('#screen'),/key 'a' = 97/)
+      }
+      if(i===1&&j===0)assert.deepEqual(await page.locator('#cells .edited').allTextContents(),['l','s'])
+      if(byte===3)assert.equal(await page.textContent('#keyLetter'),'^C')
+      if(i===4)assert.ok(await page.isVisible('#outputPath'))
+      await page.click('#returnLesson')
+      await page.waitForURL('**/#lo-trinh/'+i+'/2')
+    }
+  }
+  await page.click('[data-page="sim"]')
+  await page.waitForSelector('#sim')
+  assert.equal(await page.textContent('#screen'),'b')
+  assert.equal(await page.inputValue('#mode'),'cooked')
+})
+
+test('course migrates legacy checks, exports partial progress and filters oral review',async t=>{
+  const page=await openLab(t)
+  await page.evaluate(()=>localStorage.setItem('hust.tty.roadmap.v1',JSON.stringify({done:[true,false,false,false,false,false,false,false],active:1})))
+  await page.goto('http://tty.test/?restore#lo-trinh')
+  await page.waitForSelector('#passed')
+  assert.equal(await page.textContent('.completion b'),'1 / 8 bước')
+  await page.check('#passed')
+  const md=await page.locator('.download').evaluate(async a=>(await fetch(a.href)).text())
+  assert.equal(md.match(/^- \[x\]/gm).length,5)
+  assert.match(md,/#mo-phong\/bai\/4\/1/)
+  await page.reload()
+  assert.equal(await page.isChecked('#passed'),true)
+  await page.click('.courseTools [data-review]')
+  assert.match(await page.textContent('.courseDialog .meta'),/1 \/ 2 · Bước 0/)
+  await page.click('.courseDialog .solution summary')
+  await page.click('.reviewActions .advance')
+  assert.equal(await page.locator('.courseDialog .solution').evaluate(el=>el.open),false)
+  await page.click('[data-filter="all"]')
+  assert.match(await page.textContent('.courseDialog .meta'),/1 \/ 16/)
+  await page.keyboard.press('Escape')
+  assert.equal(await page.isVisible('.courseDialog'),false)
+})
+
+test('independent tabs retain both checklist updates',async t=>{
+  const context=await browser.newContext()
+  t.after(()=>context.close())
+  const a=await openLab(t,'#lo-trinh/1',context)
+  const b=await openLab(t,'#lo-trinh/2',context)
+  await Promise.all([a.check('#passed'),b.check('#passed')])
+  await a.waitForFunction(()=>document.querySelector('#road progress').value===2)
+  await b.reload()
+  assert.equal(await b.locator('#road progress').evaluate(e=>e.value),2)
+  await b.click('[data-lesson="1"]')
+  assert.equal(await b.isChecked('#passed'),true)
+})
+
+test('advancing from a scrolled lesson always exposes the next heading',async t=>{
+  const page=await openLab(t,'#lo-trinh/0')
+  for(const width of [320,390,790,816,1366]){
+    await page.setViewportSize({width,height:640})
+    await page.click('[data-lesson="2"]')
+    for(let k=0;k<4;k++){
+      await page.click('[data-next]')
+      const box=await page.locator('#courseTitle').boundingBox()
+      assert.ok(box.y>=0&&box.y+box.height<640,JSON.stringify({width,k,box}))
+    }
+    assert.match(await page.textContent('#courseTitle'),/consoleread/)
+  }
+})

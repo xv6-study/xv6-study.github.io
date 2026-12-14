@@ -1,0 +1,102 @@
+/* Architecture and source views */
+#blocks .studyhead{flex-wrap:wrap}
+#blocks .viewtabs{max-width:100%}
+@media(max-width:1250px){
+ #blocks .viewtabs button{padding-inline:8px;gap:6px}
+}
+@media(max-width:1100px){
+ #blocks .viewtabs .icon{display:none}
+}
+@media(max-width:830px){
+ #blocks .viewtabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%}
+ #blocks .viewtabs button:nth-child(n){grid-column:auto;white-space:normal;height:auto;min-height:38px;padding-inline:3px}
+}
+@media(max-width:510px){
+ #blocks .viewtabs{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+.kChoose,.kChoose>label:first-child,.kHeader,.kBoundary,.kLine,.kTag{display:flex;align-items:center;gap:8px}
+.kChoose{justify-content:space-between;flex-wrap:wrap;margin-bottom:var(--space)}
+.kChoose>label:first-child{font-size:14px;font-weight:610;color:var(--ac)}
+.kChoose .select{width:min(100%,285px);min-width:0}
+.kChoose select{height:38px;text-overflow:ellipsis}
+.kKernel,.kHardware,.cFile{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:var(--panelpad);min-width:0}
+.kKernel{border-color:color-mix(in srgb,var(--ac) 40%,var(--line))}
+.kHardware{border-color:color-mix(in srgb,var(--cyan) 40%,var(--line))}
+.kHeader{justify-content:space-between;flex-wrap:wrap;gap:4px 8px;margin-bottom:var(--space);color:var(--ac);font-size:15px;font-weight:650}
+.cFile .kHeader{font-family:var(--mono)}
+.kHardware .kHeader{color:var(--cyan)}
+.kHeader span,.kTag,.kSpace{color:var(--dim);font:12px/1.4 var(--mono)}
+.kTop,.kBranches,.cThree,.cMethods,.kMain,.kSources,.kSinks,.kIrqs,.cEntry,.cCaller,.kEvent,.kCases{display:grid;gap:var(--tight);grid-template-columns:repeat(3,minmax(0,1fr))}
+.kMain{grid-template-columns:minmax(0,3fr) minmax(0,1.18fr);margin-top:var(--space)}
+.kMain>div{min-width:0;border-top:1px solid var(--line)}
+.kCases{grid-template-columns:minmax(0,1fr);gap:0}
+.kTag{justify-content:center;min-height:33px;text-align:center;overflow-wrap:anywhere}
+.kBlock{border-color:rgba(var(--rgb),.4);background:linear-gradient(rgba(var(--rgb),.07),rgba(var(--rgb),.03)),var(--panel);padding-inline:5px}
+.kBlock strong{color:var(--tone)}
+.kBlock small{font-size:12px;line-height:1.35}
+.kBranch,.kEvent{min-width:0}
+.kAside,.kReentry{margin-top:var(--space);text-align:center;color:var(--dim);font-size:13px;overflow-wrap:anywhere}
+.kAside{border:1px dashed var(--line);padding:10px 2px;border-radius:8px}
+.kAside small{display:block;font:12px/1.55 var(--mono);margin-top:5px}
+.kLine{min-height:30px;justify-content:center;color:var(--dim);font:12px/1.3 var(--mono);padding-block:4px;overflow-wrap:anywhere;gap:5px}
+.kLine i{display:block;flex:none;clip-path:var(--arrow-down);width:10px;height:19px;background:var(--wire)}
+.kLine.irq,.kLine.trap,.kLine.csr{color:var(--ac)}
+.kLine.mmio{color:var(--cyan)}
+.kLine.irq i,.kLine.trap i,.kLine.mmio i,.kLine.csr i{background:currentColor}
+.kBoundary{justify-content:center;flex-wrap:wrap;text-align:center;gap:4px 18px;font-size:12px;font-weight:550;color:var(--dim);padding:10px 0}
+.kBoundary:before,.kBoundary:after{content:"";flex:1;border-top:1px dashed var(--wire)}
+.kSources,.kIrqs{grid-template-columns:repeat(2,minmax(0,1fr));width:calc((100% - var(--tight))*2/3)}
+.kSinks{grid-template-columns:minmax(0,2fr) minmax(0,1fr);row-gap:0}
+.kTrace{max-width:550px;margin:0 auto}
+.kEvent{grid-template-columns:minmax(0,1fr) minmax(64px,18%);align-items:center;row-gap:0}
+.kEvent .kLine{grid-column:1/2;grid-row:1;min-height:35px}
+.kEvent .kBlock{grid-column:1/2;grid-row:2}
+.kSpace{grid-column:2/3;grid-row:2;justify-self:start;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:4px 5px}
+.kBack{margin:16px auto 0;color:var(--ac);padding:8px}
+.kBack:hover{text-decoration:underline}
+.cEntry{grid-template-columns:minmax(0,3fr) minmax(0,1fr)}
+.cCaller{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto 1fr;gap:0}
+.cFile .unit strong{font:600 13px/1.45 var(--mono);color:var(--tone)}
+.cFile>.cluster+.cluster{margin-top:var(--space)}
+.cFile .kLine{font-family:inherit}
+@container blue (max-width:720px){
+ .kMain{grid-template-columns:minmax(0,1fr)}
+ .kCases{grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--tight)}
+ .kCases .kBranch{min-width:0}
+ .cEntry{grid-template-columns:minmax(0,1fr)}
+ .cCaller+.cCaller{padding-top:var(--space);margin-top:3px;border-top:1px dashed var(--line)}
+ .cFile .unit strong{font-size:12.5px}
+}
+@container blue (max-width:510px){
+ .kChoose .select{width:100%}
+ .kBoundary{flex-direction:column;gap:2px}
+ .kBoundary:after,.kBoundary:before{display:none}
+ .kTop,.kBranches,.cThree{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .kTop .unit:last-child,.kBranches .kBranch:last-child,.cThree .unit:last-child:nth-child(odd){grid-column:1/-1}
+ .kBranches .kBranch:last-child{border-top:1px dashed var(--line);margin-top:5px}
+ .kBranches .kBranch:last-child .kLine i{display:none}
+ .kAside{display:none}
+ .cMethods{grid-template-columns:minmax(0,1fr)}
+ .cMethods .unit{min-height:50px}
+ .cMethods .unit>span{display:grid;width:100%;grid-template-columns:1fr 1.15fr;align-items:center;gap:7px}
+ .cMethods .unit small{margin-top:0;text-align:left}
+ .kSpace{font-size:11px}
+ .kLine{font-size:11.5px}
+ .kEvent .kLine{font-size:12px}
+}
+@container blue (max-width:360px){
+ .kHeader{font-size:14px}
+ .kSources .unit small{font-size:11px}
+ .kSources .unit,.kSinks .unit{padding-inline:2px}
+ .cMethods .unit>span{display:block}
+ .cMethods .unit small{text-align:center;margin-top:3px}
+}
+
+.cLegend{margin:var(--space) 0;padding:7px 8px;text-align:center;color:var(--dim);background:var(--surface);border-radius:8px;font-size:13px}
+.cFile .unit:has(.cAccess){border-color:var(--tone);border-style:dashed}
+.cFile .unit .cAccess{display:inline-block;vertical-align:middle;padding:2px 6px;margin-top:4px;background:rgba(var(--rgb),.15);border-radius:4px;color:var(--tone);font:600 12px/1.3 var(--mono)}
+@container blue (min-width:721px){
+ .kCases .kBranch+.kBranch{border-top:1px dashed var(--line);margin-top:var(--space)}
+ .kCases .kLine:first-child i{display:none}
+ .kCases .kLine:first-child{color:var(--ac)}
+}

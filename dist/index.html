@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="vi" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TTY Lab · Đường đi của một phím bấm</title>
+<meta name="theme-color" content="#f5f7fc">
+<script src="theme.js"></script>
+<meta name="description" content="Theo dõi một byte từ QEMU qua UART, PLIC, CPU, UART Driver và TTY đến read() trên xv6-riscv. Hệ điều hành HUST.">
+<link rel="icon" href="mark.svg"><link rel="preload" href="inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="study.css">
+<link rel="stylesheet" href="registers.css">
+<link rel="stylesheet" href="term-diagrams.css">
+<link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="echo.css">
+<link rel="stylesheet" href="kernel.css">
+<link rel="stylesheet" href="course.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<header><div class="wrap top">
+  <div class="brand"><img src="mark.svg" alt="" width="35" height="35">TTY Lab<span class="course">HUST</span></div>
+  <nav aria-label="Điều hướng">
+    <button data-page="sim" aria-current="page"><i data-icon="pulse"></i>Mô phỏng</button>
+    <button data-page="blocks"><i data-icon="tree"></i>Sơ đồ khối</button>
+    <button data-page="road"><i data-icon="route"></i>Lộ trình</button>
+    <button data-page="terms"><i data-icon="book"></i>Thuật ngữ</button>
+  </nav>
+  <div class="header-actions">
+    <button id="theme" type="button" aria-label="Giao diện tối" aria-pressed="false"><i data-icon="moon"></i><i data-icon="sun"></i></button>
+    <a id="repo" aria-label="GitHub hedieuhanh-hust" href="https://github.com/kudohieu1209/hedieuhanh-hust" target="_blank" rel="noreferrer"><i data-icon="github"></i><span>hedieuhanh-hust</span></a>
+  </div>
+</div></header>
+<main class="wrap">
+  <section id="sim">
+    <a id="returnLesson" hidden></a>
+    <div class="heading">
+      <h1>Đường đi của một phím bấm</h1>
+      <button id="tryDemo" title="Xem đầu ra của ttydemo với dữ liệu mẫu">Thử abc + Enter</button>
+      <label class="mode"><span>Chế độ nhập</span><span class="select"><select id="mode" aria-label="Chế độ nhập" title="Đổi chế độ sẽ bắt đầu lượt mô phỏng mới">
+        <option value="cooked">Cooked (cả dòng)</option>
+        <option value="raw">Raw (từng ký tự)</option>
+        <option value="noecho">No-Echo (ẩn ký tự)</option>
+      </select><i data-icon="down"></i></span></label>
+    </div>
+    <div class="workspace">
+      <section class="box simulator" aria-label="Sơ đồ tương tác">
+        <div class="keybar">
+          <span class="keys-label"><i data-icon="keyboard"></i><span>Phím mẫu</span></span>
+          <div class="keys" id="keys">
+            <button data-byte="97">A</button><button data-byte="98">B</button><button data-byte="99">C</button>
+            <button data-byte="32">Space</button>
+            <button data-byte="127" aria-label="Backspace" title="Backspace"><i data-icon="erase"></i><span>Backspace</span></button>
+            <button data-byte="13" aria-label="Enter"><i data-icon="enter"></i>Enter</button>
+            <button id="more" aria-label="Phím khác" aria-expanded="false" title="Phím khác"><i data-icon="more"></i></button>
+          </div>
+          <div class="popover" id="morePanel" hidden>
+            <b>Phím điều khiển</b>
+            <button data-byte="21">Ctrl + U <span>Xóa dòng</span></button>
+            <button data-byte="23">Ctrl + W <span>Xóa từ</span></button>
+            <button data-byte="4">Ctrl + D <span>EOF</span></button>
+            <p>Các thao tác này áp dụng cho chế độ nhập dòng. Ở Raw, chương trình nhận trực tiếp mã byte.</p>
+            <p>Gõ phím ASCII trên bàn phím để thử ký tự khác. Dùng các nút ở đây để thử tổ hợp Ctrl.</p>
+          </div>
+          <button class="bare" id="expand" title="Phóng to sơ đồ" aria-label="Phóng to sơ đồ"><i data-icon="expand"></i></button>
+        </div>
+        <div class="map">
+          <div class="routeBar">
+            <div role="group" aria-label="Luồng hiển thị">
+              <button id="inputRoute" aria-controls="nodes" aria-pressed="true">Input</button>
+              <button id="outputRoute" aria-controls="outputPath" aria-pressed="false">Output</button>
+            </div>
+            <div class="notice" id="notice" role="status" hidden></div>
+            <div class="legend"><span class="hw">Virtual Hardware</span><span class="os">Kernel Space</span><span class="us">User Space</span></div>
+          </div>
+          <div class="routeStage">
+          <div class="nodes" id="nodes"></div>
+          <div class="outputPath" id="outputPath" hidden>
+            <section class="lane appLane" aria-labelledby="appTitle">
+              <div class="laneHead"><strong id="appTitle">Application Output</strong><span id="appFlag"></span></div>
+              <button data-out="9"><i data-icon="code"></i><b>ttydemo</b><small id="demoState"></small></button>
+              <button data-out="10"><i data-icon="pulse"></i><b>write()</b><small>fd 1</small></button>
+              <button data-out="11"><i data-icon="terminal"></i><b>consolewrite()</b><small>tty0</small></button>
+              <button data-out="12"><i data-icon="chip"></i><b>uartwrite()</b><small id="sendCount"></small></button>
+            </section>
+            <section class="lane echoLane" aria-labelledby="echoTitle">
+              <div class="laneHead"><strong id="echoTitle">Kernel Echo</strong><span id="echoFlag"></span></div>
+              <button id="consNode"><i data-icon="terminal"></i><b>consputc()</b><small>Phản hồi từ TTY</small></button>
+              <button id="syncNode"><i data-icon="chip"></i><b>uartputc_sync()</b><small>Chờ TX sẵn sàng</small></button>
+            </section>
+            <div class="sharedTX">
+                <button id="txNode" aria-label="UART TX và thanh ghi THR">
+                  <span id="txChip" aria-hidden="true"></span>
+                  <span class="txData"><strong>UART TX</strong><span id="txValue"></span><span id="txFunc"></span></span>
+                </button>
+            </div>
+          </div>
+          </div>
+          <div class="displayUnit">
+              <button id="displayNode" aria-label="Màn hình Terminal">
+                <span class="monitorBar"><i data-icon="terminal"></i> Terminal <span>tty0</span><span class="origin echoColor">Kernel</span><span class="origin appColor">Application</span></span>
+                <span class="screen" id="screen"></span>
+              </button>
+              <button id="openTTY" title="Phóng to màn hình" aria-label="Phóng to màn hình"><i data-icon="expand"></i></button>
+          </div>
+          <div id="flowNote"></div>
+        </div>
+        <div class="controls">
+          <button class="primary" id="play"></button>
+          <div class="manual">
+            <button id="prev" aria-label="Bước trước" title="Bước trước (←)"><i data-icon="prev"></i></button>
+            <button id="next" aria-label="Bước tiếp" title="Bước tiếp (→)"><i data-icon="next"></i><span>Bước tiếp</span></button>
+          </div>
+          <button id="reset" aria-label="Đặt lại" title="Đặt lại toàn bộ mô phỏng"><i data-icon="reset"></i></button>
+          <div class="speed"><span>Tốc độ</span><label class="select"><select aria-label="Tốc độ tự chạy" id="speed">
+            <option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option><option value="4">4×</option></select><i data-icon="down"></i></label>
+          </div>
+        </div>
+      </section>
+      <section class="box inspector" aria-label="Thông tin bước">
+        <div class="tabbar"><button id="explain" aria-pressed="true"><i data-icon="detail"></i>Chi tiết bước</button><a id="regLink" href="#thanh-ghi" title="Xem Registers ở bước này"><i data-icon="chip"></i>Registers</a><button id="source" aria-pressed="false"><i data-icon="code"></i>Mã nguồn</button></div>
+        <div class="ins-inner">
+          <div class="progress"><span id="counter"></span><div id="ticks"></div></div>
+          <div id="detail"></div><div id="codeview" hidden></div>
+        </div>
+      </section>
+      <section class="box statebox" aria-label="Trạng thái TTY">
+        <section class="memory">
+          <div class="section-label"><i data-icon="memory"></i><h2>Input Buffer</h2><span id="capacity"></span><button class="bare" id="openBuffer" aria-label="Xem 128 ô của Input Buffer" title="Xem 128 ô của Input Buffer"><i data-icon="expand"></i></button></div>
+          <div class="cells" id="cells"></div>
+          <div class="pointers" id="pointers"></div>
+        </section>
+        <section class="terminal">
+          <div class="section-label"><i data-icon="code"></i><h2>Ứng dụng</h2><span class="tty">read()</span><button class="bare" id="openHistory" title="Lịch sử đọc" aria-label="Xem lịch sử đọc"><i data-icon="expand"></i></button></div>
+          <div id="appData"></div>
+          <div id="readout"></div>
+        </section>
+      </section>
+    </div>
+    <div class="foot"><span><i data-icon="chip"></i>xv6-riscv <b>·</b> QEMU virt <b>·</b> Hệ điều hành HUST</span><button id="scope"><i data-icon="detail"></i>Phạm vi mô phỏng</button></div>
+  </section>
+  <section hidden id="blocks"></section>
+  <section hidden id="road"></section>
+  <section hidden id="terms" class="learn">
+    <div class="heading"></div>
+    <div class="gloss">
+      <details id="registerPanel" class="box">
+        <summary></summary>
+        <div id="registerIntro"></div>
+        <section id="registers" lang="vi" aria-label="Tra cứu Registers"></section>
+      </details>
+      <div id="otherTerms"></div>
+      <p hidden id="empty"></p>
+    </div>
+  </section>
+</main>
+<dialog id="modal"><div class="dialog-heading"><h2 id="modtitle"></h2><button class="bare" aria-label="Đóng" id="close"><i data-icon="x"></i></button></div><div id="modcontent"></div></dialog>
+<div class="sr" aria-live="polite" id="announce"></div>
+<noscript>Cần bật JavaScript để sử dụng mô phỏng.</noscript>
+</body></html>
