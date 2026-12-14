@@ -324,12 +324,18 @@ p.finished{color:var(--green);margin-top:15px}
 .sourceNote>summary{color:var(--ink);padding-inline:0;font-size:16px}
 .sourceNote p{margin-top:4px}
 .explanation .source-head a{display:flex;flex:none;width:40px;height:40px}
+.fileLoad,.onlyRange{font-size:14px;color:var(--dim)}
+.fileLoad{margin-top:8px}
+.fileLoad button{display:inline-flex;color:var(--ac);padding:5px 10px}
+.explanation pre.fullSource{max-height:min(62dvh,780px)}
+pre.fullSource span{padding-left:50px}
+pre.fullSource em{width:48px}
 #unitdialog{overscroll-behavior:contain}
 #unitdialog .dialog-heading{padding-block:6px}
 #unitdialog .dialog-heading h2{font-size:17px}
 #compactinfo{padding:4px 14px 14px}
 #compactinfo pre{max-height:min(48dvh,440px);font-size:13px}
-#compactinfo .sourceNote[open]~pre{max-height:none;overflow-y:hidden}
+#compactinfo .sourceNote[open]~pre:not(.fullSource){max-height:none;overflow-y:hidden}
 #compactinfo .sourceNote[open]~.source-head{position:sticky;top:53px;background:var(--panel);z-index:1;padding-block:5px}
 @media(prefers-reduced-motion:no-preference){
  .sourceDir[open]>.fileList,.sourceNote[open]>p,#unitdialog[open]{animation:studyIn .18s ease-out}

@@ -7,7 +7,7 @@ import {chromium, devices} from 'playwright-core'
 
 // A real secure context is required to exercise the service worker.
 const mime = {
-  html:'text/html', js:'text/javascript', css:'text/css', webmanifest:'application/manifest+json',
+  html:'text/html', json:'application/json', js:'text/javascript', css:'text/css', webmanifest:'application/manifest+json',
   woff2:'font/woff2', png:'image/png', svg:'image/svg+xml'
 }
 let release
@@ -111,6 +111,10 @@ test('standalone can reopen a lesson offline, keep progress and navigate all tab
   assert.ok(await offline.isChecked('#passed'))
   await offline.click('nav [data-page="blocks"]')
   await offline.waitForSelector('#mapcontent .unit')
+  await offline.goto(url+'#so-do/ma-nguon/file/user/usertests.c')
+  await offline.waitForSelector('#unitdialog[open] #compactinfo pre.fullSource')
+  assert.equal(await offline.locator('#compactinfo pre.fullSource > span').count(),3538)
+  await offline.click('#unitdialog .bare')
   await offline.click('nav [data-page="terms"]')
   await offline.click('#registerPanel > summary')
   await offline.waitForSelector('#registerIntro .term-diagram')

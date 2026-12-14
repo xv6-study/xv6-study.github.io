@@ -1,3 +1,4 @@
+import {showFullFile} from './file-viewer.js'
 import {fileRefs} from './source-tree.js'
 import {previews} from './file-previews.js'
 import {enter,reveal} from './ui-motion.js'
@@ -79,7 +80,7 @@ function explain(card,id,highlight,index=0,path){
   return `<option value="${i}">${label||(path?'':p.split('/').pop()+' · ')}L${a}${a!==b?'–'+b:''}</option>`
  }).join('')
  const [file,start,end]=refs[0]
- const range=path&&refs.length===1?`<span class="onlyRange">${previews[file]?'Xem trước · ':''}L${start}–${end}</span>`:
+ const range=path&&previews[file]!=null?`<span class="onlyRange">Xem trước · L${start}–${end}</span>`:
   `<label class="select"><select aria-label="Dòng mã đối chiếu">${options}</select>${icon('down')}</label>`
  card.innerHTML=`${compact||path?'':'<div class="meta">'+icon('detail',16)+viewLabel(selectedView)+'</div><h2>'+title+'</h2>'}
  ${intro}<div class="refPath"></div>
@@ -94,6 +95,7 @@ function explain(card,id,highlight,index=0,path){
   select.onchange=e=>reference(card,id,+e.target.value,highlight,refs)
  }
  reference(card,id,index,highlight,refs)
+ if(path)showFullFile(card,path,refs,highlight)
 }
 // Direct accesses to the displayed fields, grouped by function. The input
 // group includes all three indices, not only the bytes in buf.
