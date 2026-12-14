@@ -368,7 +368,7 @@ pre span{min-height:1.6em}
 .keybar{--toolbar-tool-size:44px;grid-template-columns:minmax(0,1fr) auto;gap:6px 6px;padding:8px var(--pad)}
 .keybar .controls{grid-row:1;grid-column:1;grid-template-columns:repeat(3,minmax(0,1fr)) var(--toolbar-tool-size);gap:5px;min-width:0}
 .keybar .manual{display:contents}
-.keybar .controls button{width:100%;min-width:0;height:40px}
+.keybar .controls :is(#prev,#play,#next){width:100%;min-width:0;height:40px}
 .keybar .speed select,.keybar #sound,.keybar #expand{width:var(--toolbar-tool-size);min-width:0;height:var(--toolbar-tool-size);margin-left:0;flex:none}
 .keybar .speed select{font-size:13px}
 .keybar .speed{justify-self:stretch;min-width:0}
