@@ -746,3 +746,99 @@ test('mobile output animation uses visible buttons and respects reduced motion',
   assert.deepEqual(tracks,Array(6).fill(!reduce))
  }
 })
+
+test('Echo connects TTY to the kernel lane and animates the return before Input Buffer',async t=>{
+ const page=await openLab(t)
+ await page.evaluate(()=>document.fonts.ready)
+ for(const width of [320,390,768,1440]){
+  await page.setViewportSize({width,height:800})
+  const result=await page.evaluate(()=>{
+   const get=s=>document.querySelector(s)
+   const rect=s=>get(s).getBoundingClientRect()
+   const link=get('#echoLink')
+   const track=s=>get(s).getAnimations()[0]?.effect
+   get('#reset').click()
+   get('#nodes [data-index="6"]').click()
+   const stem=rect('#echoLink'),tty=rect('#nodes [data-index="6"]'),lane=rect('.echoLane')
+   const motion=()=>track('#echoLink .packet').getKeyframes().map(f=>f.top).filter(Boolean)
+   const down=motion()
+   const forward=link.className
+   get('#next').click()
+   const tx=!!track('.txLink .packet')
+   get('#next').click()
+   get('#next').click()
+   const back=track('#echoLink .packet').getComputedTiming()
+   const buffer=track('#nodes .node:has([data-index="6"]) .wire .packet').getComputedTiming()
+   return {
+    aligned:Math.abs(stem.left+stem.width/2-tty.left-tty.width/2)<1&&stem.top>=tty.bottom&&
+     stem.bottom<=lane.top&&stem.left>lane.left&&stem.right<lane.right&&stem.height>=20,
+    forward,tx,reverse:link.className,returned:down.length===2&&down.reverse().join()===motion().join(),
+    ordered:back.endTime<=buffer.delay
+   }
+  })
+  assert.deepEqual(result,{aligned:true,forward:'sending',tx:true,reverse:'returning',returned:true,ordered:true},String(width))
+ }
+ await page.emulateMedia({reducedMotion:'reduce'})
+ await page.click('#reset')
+ await page.click('#nodes [data-index="6"]')
+ assert.equal(await page.textContent('#echoLabel'),'ECHO on')
+ assert.equal(await page.locator('#echoLink .packet').evaluate(el=>el.getAnimations().length),0)
+ await page.click('#reset')
+ await page.click('[data-byte="127"]')
+ await page.click('#nodes [data-index="6"]')
+ assert.equal(await page.textContent('#echoLabel'),'Bỏ qua')
+ for(const mode of ['raw','noecho']){
+  await page.locator('#mode input[value="'+mode+'"]').check({force:true})
+  await page.click('#nodes [data-index="6"]')
+  assert.equal(await page.textContent('#echoLabel'),'ECHO off')
+  assert.equal(await page.locator('#echoLink .packet').evaluate(el=>el.getAnimations().length),0)
+  await page.click('#next')
+  assert.equal(await page.getAttribute('#outputPath','data-stage'),'7')
+ }
+})
+
+test('icon controls stay centered with symmetric reset and speed targets',async t=>{
+ const page=await openLab(t)
+ for(const width of [320,360,390,430,768,1024,1440]){
+  await page.setViewportSize({width,height:800})
+  const issues=await page.evaluate(()=>{
+   const rect=s=>document.querySelector(s).getBoundingClientRect()
+   const center=s=>rect(s).left+rect(s).width/2
+   const mid=center('.controls'),issues=[]
+   if(Math.abs(center('#play')-mid)>1)issues.push('play')
+   for(const [left,right] of [['#prev','#next'],['#reset','#speed']]){
+    if(Math.abs(center(left)+center(right)-2*mid)>1)issues.push(left)
+   }
+   if(rect('#reset').right>rect('#prev').left||rect('#next').right>rect('#speed').left)issues.push('overlap')
+   if(document.querySelector('.manual').textContent.trim()||document.querySelector('.speed .icon,.speed span'))issues.push('label')
+   return issues
+  })
+  assert.deepEqual(issues,[],String(width))
+ }
+ await page.selectOption('#speed','1.5')
+ assert.equal(await page.inputValue('#speed'),'1.5')
+ await page.click('#play')
+ assert.equal(await page.getAttribute('#play','aria-label'),'Tạm dừng')
+ await page.click('#play')
+ assert.equal(await page.getAttribute('#play','aria-label'),'Tự chạy')
+})
+
+test('control key popup follows the active theme even while open',async t=>{
+ const page=await openLab(t)
+ await page.setViewportSize({width:320,height:568})
+ await page.emulateMedia({reducedMotion:'reduce'})
+ await page.click('#more')
+ for(const theme of ['light','dark','light']){
+  const result=await page.evaluate(theme=>{
+   window.dispatchEvent(new StorageEvent('storage',{key:'hust.tty.theme',newValue:theme}))
+   const panel=document.querySelector('#morePanel')
+   const color=(el,property)=>getComputedStyle(el)[property]
+   return {
+    theme:document.documentElement.dataset.theme,open:!panel.hidden,
+    matches:color(panel,'backgroundColor')===color(document.querySelector('.simulator'),'backgroundColor'),
+    visible:panel.getBoundingClientRect().bottom<=document.querySelector('nav').getBoundingClientRect().top
+   }
+  },theme)
+  assert.deepEqual(result,{theme,open:true,matches:true,visible:true})
+ }
+})

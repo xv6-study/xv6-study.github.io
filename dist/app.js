@@ -58,13 +58,22 @@ function followStep(){
   const group=active.closest('#nodes,#outputPath')||active
   const area=group.getBoundingClientRect()
   let target=area.height<=bottom-top?area:box
-  if(step>=8||phase!=='tty'){
+  if(step>=8||phase==='display'){
     const start=step===8?box.top:$('outputPath').getBoundingClientRect().top
     const end=$('displayNode').getBoundingClientRect().bottom
     if(end-start<=bottom-top){
       const note=$('flowNote').getBoundingClientRect()
       target={top:start,bottom:note.bottom-start<=bottom-top?note.bottom:end}
     }
+  }
+  // Follow the call and return together. On short screens start with the
+  // branch, then bring the Terminal into view when the character appears.
+  if((step===6||(step===7&&current.tx.length))&&phase!=='display'){
+    const start=document.querySelector('#nodes [data-index="6"]').getBoundingClientRect().top
+    const ends=[$('flowNote'),$('displayNode'),$('txNode')]
+    if(phase!=='tx')ends.push(document.querySelector('.echoLane'),$('echoLink'))
+    const last=ends.map(el=>el.getBoundingClientRect().bottom).find(y=>y-start<=bottom-top)
+    if(last)target={top:start,bottom:last}
   }
   const dy=target.top<top?target.top-top:target.bottom>bottom?target.bottom-bottom:0
   if(dy)(wide?board:window).scrollBy({top:dy,behavior:reduced()||$('speed').value>=4?'instant':'smooth'})
@@ -83,7 +92,10 @@ function echoView(){
   path.classList.toggle('appSending',step>=12)
   path.classList.toggle('echoActive',step===6&&!!tx.length)
   path.classList.toggle('appActive',step>=9&&!!program.text)
-  $('echoFlag').textContent=!m.echo?'ECHO off':!tx.length?'Không gửi':sent?'Đã gửi':'ECHO on'
+  const returning=step===7&&tx.length>0
+  $('echoLink').className=!tx.length?'bypass':returning?'returning':step===6?'sending':''
+  $('echoLabel').textContent=!m.echo?'ECHO off':!tx.length?'Bỏ qua':returning?'Về TTY':'ECHO on'
+  $('echoFlag').textContent=!tx.length?'Không gửi':sent?'Đã gửi':active===6?'Đang gửi':'Chờ TTY'
   $('appFlag').textContent=!results.length?'Chờ read()':!program.text?'Không in':step===14?'Đã in':step>=10?'Đang ghi':results.reduce((total,part)=>total+part.length,0)+' byte'
   $('demoState').textContent=end===8?'Chờ':step<9?'User space':program.text?'printf()':'Thoát'
   $('sendCount').textContent=step>=10?program.text.length+' byte':'UART'
@@ -116,10 +128,12 @@ function echoView(){
   ][step-1]
   if(step===6&&tx.length)note=active==='tx'?
     (op.erase?'Mỗi ký tự xóa dùng 3 byte · 08 20 08.':'Driver ghi '+hex(op.c)+' vào THR. UART phát byte tới Terminal.'):
-    active==='display'?'Terminal đã cập nhật. read() vẫn đang chờ.':'TTY gọi consputc() để gửi echo qua UART TX.'
+    active==='display'?'Terminal nhận Echo. CPU trở về consoleintr() sau khi gửi.':'ECHO bật. TTY gọi consputc() để gửi ký tự tới Terminal.'
   if(step===6&&m.echo&&!tx.length)note='Không có ký tự để xóa. UART không gửi echo.'
   if(step===6&&active==='display'&&op.erase)note='Đã xóa '+op.erase+' ký tự trên Terminal. read() vẫn chờ.'
   if(step===7)note=op.commit?'Dữ liệu đã chốt. Tiến trình đọc được đánh thức.':'Đang sửa dòng trong Input Buffer. read() vẫn chờ.'
+  if(step===7&&tx.length)note=op.erase?'Trở về TTY. Input Buffer đã bỏ '+op.erase+' ký tự.':
+    'TTY ghi '+hex(op.c)+' vào Input Buffer.'+(op.commit?' TTY chốt dòng.':' read() vẫn chờ.')
   if(step===8&&!results.length)note=
     (shown&&op.add?'Ký tự đã hiện. ':'')+'read() vẫn chờ. Chọn Enter rồi Tự chạy để chốt dòng.'
   if(step===8&&results.length)note='read() trả về '+results.map(a=>a.length).join(' rồi ')+' byte. Bước tiếp theo là ttydemo.'
@@ -258,7 +272,10 @@ function render(){
   }
 }
 function showPlay(){
-  html('play',playing?icon('pause',16)+'Tạm dừng':finished?icon('reset',17)+'Xem lại':icon('play',16)+'Tự chạy')
+  const [glyph,label]=playing?['pause','Tạm dừng']:finished?['reset','Xem lại']:['play','Tự chạy']
+  $('play').title=label
+  $('play').setAttribute('aria-label',label)
+  html('play',icon(glyph,21))
 }
 function pause(){
   playback.pause();playing=false;showPlay()
@@ -358,6 +375,7 @@ function reset(){
 function more(show){
   $('morePanel').hidden=!show
   $('more').setAttribute('aria-expanded',show)
+  if(show)$('morePanel').scrollIntoView({block:'nearest',behavior:reduced()?'instant':'smooth'})
 }
 function dialog(title,body){
   pause();html('modtitle',title);html('modcontent',body);$('modal').showModal()
@@ -387,6 +405,8 @@ function navigate(next){
 function init(){
   all('i[data-icon]').forEach(item=>item.outerHTML=icon(item.dataset.icon))
   html('nodes',definitions+drawings.map((d,i)=>`<div class="node ${['host','hw','hw','hw','os','os','os','us'][i]}"><button data-index="${i+1}" title="Bước ${i+1} · ${names[i]}">${d}<span class="name">${names[i]}</span><span class="value"></span></button>${i<7?'<span class="wire" aria-hidden="true"><span class="packet"></span></span>':''}</div>`).join(''))
+  document.querySelector('#nodes [data-index="6"]').parentElement.insertAdjacentHTML('beforeend',
+    '<span id="echoLink" aria-hidden="true"><span id="echoLabel"></span><span class="packet"></span></span>')
   html('txChip',drawings[1])
   html('ticks',[...names,...outputNames].map((name,i)=>`<button data-index="${i+1}" aria-label="Bước ${i+1} · ${name}" title="${name}"></button>`).join(''))
   all('[data-index]').forEach(b=>b.onclick=()=>jump(+b.dataset.index))

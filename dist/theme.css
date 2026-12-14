@@ -35,7 +35,7 @@
  #repo:hover,select:hover,.controls button:hover:not(:disabled),.keys button:hover,
  .reggroupbar button:hover,.bare:hover{background:var(--hover);border-color:#aab6d2;color:var(--ink)}
  .select .icon,.keys-label,.bare,.foot,.foot button,.legend,.pointers,#capacity,#readout,
- .fact,.code-caption,.history,.popover p{color:var(--dim)}
+ .fact,.code-caption,.history{color:var(--dim)}
  .popover button,.tty{background:var(--hover)}
  .tty,.data-title,#modcontent h3{color:var(--text)}
  .keys button{color:var(--text);background:linear-gradient(white,#f0f3fb);border-color:var(--border);box-shadow:0 2px 0 #d4dcec}

@@ -215,10 +215,7 @@ body.zoom #appUpdate{display:none}
  .keys button,#expand{min-width:clamp(29px,8.6vw,38px)}
  .keybar{padding-inline:4px;gap:4px}
  .keys{gap:4px}
- .controls #play{white-space:nowrap;gap:4px;padding-inline:4px}
 }
 @media(max-width:365px){
  .keys{gap:3px}
- .controls #play{font-size:12px}
- .controls #play .icon{width:14px}
 }

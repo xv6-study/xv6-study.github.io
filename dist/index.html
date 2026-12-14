@@ -63,7 +63,7 @@
             <button data-byte="32">Space</button>
             <button data-byte="127" aria-label="Backspace" title="Backspace"><i data-icon="erase"></i><span>Backspace</span></button>
             <button data-byte="13" aria-label="Enter"><i data-icon="enter"></i>Enter</button>
-            <button id="more" aria-label="Phím khác" aria-expanded="false" title="Phím khác"><i data-icon="more"></i></button>
+            <button id="more" aria-controls="morePanel" aria-label="Phím khác" aria-expanded="false" title="Phím khác"><i data-icon="more"></i></button>
           </div>
           <div class="popover" id="morePanel" hidden>
             <b>Phím điều khiển</b>
@@ -83,17 +83,18 @@
           <div class="routeStage">
           <div class="nodes" id="nodes"></div>
           <div class="outputPath" id="outputPath" aria-label="Output">
+            <section class="lane echoLane" aria-labelledby="echoTitle">
+              <div class="laneHead"><strong id="echoTitle">Kernel Echo</strong><span id="echoFlag"></span></div>
+              <button id="consNode"><i data-icon="terminal"></i><b>consputc()</b><small>Phản hồi từ TTY</small></button>
+              <button id="syncNode"><i data-icon="chip"></i><b>uartputc_sync()</b><small>Chờ TX sẵn sàng</small></button>
+              <span class="txLink" aria-hidden="true"><span class="packet"></span></span>
+            </section>
             <section class="lane appLane" aria-labelledby="appTitle">
               <div class="laneHead"><strong id="appTitle">Application Output</strong><span id="appFlag"></span></div>
               <button data-out="9"><i data-icon="code"></i><b>ttydemo</b><small id="demoState"></small></button>
               <button data-out="10"><i data-icon="pulse"></i><b>write()</b><small>fd 1</small></button>
               <button data-out="11"><i data-icon="terminal"></i><b>consolewrite()</b><small>tty0</small></button>
               <button data-out="12"><i data-icon="chip"></i><b>uartwrite()</b><small id="sendCount"></small></button>
-            </section>
-            <section class="lane echoLane" aria-labelledby="echoTitle">
-              <div class="laneHead"><strong id="echoTitle">Kernel Echo</strong><span id="echoFlag"></span></div>
-              <button id="consNode"><i data-icon="terminal"></i><b>consputc()</b><small>Phản hồi từ TTY</small></button>
-              <button id="syncNode"><i data-icon="chip"></i><b>uartputc_sync()</b><small>Chờ TX sẵn sàng</small></button>
             </section>
             <div class="sharedTX">
                 <button id="txNode" aria-label="UART TX và thanh ghi THR">
@@ -113,14 +114,14 @@
           <div id="flowNote"></div>
         </div>
         <div class="controls">
-          <button class="primary" id="play"></button>
+          <button id="reset" aria-label="Đặt lại" title="Đặt lại toàn bộ mô phỏng"><i data-icon="reset"></i></button>
           <div class="manual">
             <button id="prev" aria-label="Bước trước" title="Bước trước (←)"><i data-icon="prev"></i></button>
-            <button id="next" aria-label="Bước tiếp" title="Bước tiếp (→)"><i data-icon="next"></i><span>Bước tiếp</span></button>
+            <button class="primary" id="play" aria-label="Tự chạy"></button>
+            <button id="next" aria-label="Bước tiếp" title="Bước tiếp (→)"><i data-icon="next"></i></button>
           </div>
-          <button id="reset" aria-label="Đặt lại" title="Đặt lại toàn bộ mô phỏng"><i data-icon="reset"></i></button>
-          <div class="speed"><span>Tốc độ</span><label class="select"><select aria-label="Tốc độ tự chạy" id="speed">
-            <option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option><option value="4">4×</option></select><i data-icon="down"></i></label>
+          <div class="speed"><select aria-label="Tốc độ tự chạy" title="Tốc độ tự chạy" id="speed">
+            <option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option><option value="4">4×</option></select>
           </div>
         </div>
       </section>
