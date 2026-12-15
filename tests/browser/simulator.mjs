@@ -964,10 +964,29 @@ test('diagram picker shares the title row and preserves selection across layouts
  assert.equal(await page.inputValue('#diagramView'),'tty')
 })
 
+test('TTY function groups use three coloured columns and stack on phones',async t=>{
+ const page=await openLab(t,'#so-do/tty-functions')
+ const overview=page.locator('.ttyFunctionOverview'), groups=overview.locator('.functionBranches > section')
+ assert.deepEqual(await groups.locator('.fnGroup strong').allTextContents(),['Quản lý dữ liệu','Quản lý terminal','Phối hợp với tiến trình'])
+ assert.deepEqual(await groups.locator('.fnCaption').allTextContents(),[
+  'Input/Output','Line Discipline','Terminal Configuration','Multi-TTY','Job Control & Signals','Synchronization'
+ ])
+ for(const width of [390,1021,1440]){
+  await page.setViewportSize({width,height:900})
+  const [first,second,third]=await Promise.all((await groups.all()).map(group=>group.boundingBox()))
+  const root=await overview.locator('.fnRoot').boundingBox()
+  const tree=await overview.locator('.functionBranches').boundingBox()
+  assert.ok(Math.abs(root.width-tree.width)<1)
+  if(width===390)assert.ok(first.y<second.y&&second.y<third.y)
+  else assert.ok(first.x<second.x&&second.x<third.x&&Math.abs(first.y-third.y)<1)
+  assert.ok(await overview.evaluate(el=>el.scrollWidth<=el.clientWidth))
+ }
+})
+
 test('TTY function diagram keeps input and output together without losing code links',async t=>{
  const page=await openLab(t,'#so-do/tty-functions')
  const unit=page.locator('#blocks [data-unit="ttyIO"]')
- assert.equal(await unit.locator('strong').textContent(),'Quản lý đầu vào và đầu ra')
+ assert.equal(await unit.locator('strong').textContent(),'Quản lý vào/ra')
  assert.equal(await page.locator('#blocks [data-unit="ttyInput"], #blocks [data-unit="ttyOutput"]').count(),0)
  await unit.click()
  assert.equal(await page.locator('#unitinfo h2').textContent(),'Quản lý đầu vào và đầu ra')

@@ -233,19 +233,32 @@ p.finished{color:var(--green);margin-top:15px}
 
 /* TTY responsibilities form a hierarchy. The connectors carry no direction. */
 .studyhead{flex-wrap:wrap}
-.functionFork{
- height:34px;position:relative;margin:0 calc((100% - 2 * var(--space))/6);
- background:linear-gradient(var(--wire),var(--wire)) center/2px 100% no-repeat
+.ttyFunctionOverview{
+ border:1px solid var(--line);border-radius:var(--radius-block);
+ background:var(--panel);padding:var(--space)
 }
-.functionFork:after{content:'';position:absolute;inset:50% 0 0;border:2px solid var(--wire);border-bottom:0;border-radius:8px 8px 0 0}
+.ttyFunctionOverview .fnRoot{padding:12px 8px;background:rgba(var(--rgb),.13);border-color:transparent}
+.fnRoot small code{color:var(--dim);overflow-wrap:anywhere}
+.functionFork{
+ height:30px;position:relative;margin:0 calc((100% - 2 * var(--space))/6);
+ background:linear-gradient(var(--wire),var(--wire)) center/1.5px 100% no-repeat
+}
+.functionFork:after{content:'';position:absolute;inset:50% 0 0;border:1.5px solid var(--wire);border-bottom:0}
 .functionBranches{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space)}
-.functionBranches .cluster{display:flex;flex-direction:column;gap:var(--tight);padding:var(--tight)}
-.fnGroup{flex:none;min-height:84px;text-wrap:balance}
-.fnGroup:not(:hover,[aria-pressed=true]){background:rgba(var(--rgb),.07);border-color:transparent}
+.functionBranches .cluster{
+ display:flex;flex-direction:column;gap:var(--tight);padding:var(--tight);
+ border:0;background:rgba(var(--rgb),.10)
+}
+.fnGroup{flex:none;min-height:42px;padding:4px;text-wrap:balance}
+.ttyFunctionOverview .fnGroup:not(:hover,[aria-pressed=true]){background:transparent;border-color:transparent}
 .fnGroup strong{font-size:15px;color:var(--tone)}
 .fnChildren{display:grid;flex:1;grid-auto-rows:1fr;gap:var(--tight)}
-.fnItem{min-height:92px;padding-block:12px;text-wrap:balance}
-.fnItem code{display:block;margin-top:8px;font:12px var(--mono);color:var(--tone)}
+.fnItem{min-height:92px;padding:10px 7px;text-wrap:balance}
+.fnItem strong{font-size:14px;font-weight:650}
+.fnCaption{display:block;color:var(--dim);margin-top:4px}
+.fnCode{display:flex;flex-wrap:wrap;justify-content:center;gap:3px 8px;margin-top:5px}
+.fnCode code{font:12px var(--mono);color:var(--tone);overflow-wrap:anywhere}
+.fnItem[data-unit="ttyIO"] .fnCode{display:grid;gap:2px}
 @media(max-width:1020px){
  .viewtabs{width:100%}
  .viewtabs button{flex:auto}
@@ -256,32 +269,12 @@ p.finished{color:var(--green);margin-top:15px}
  .viewtabs button{grid-column:span 2;white-space:normal;height:auto;min-height:34px}
  .viewtabs button:nth-child(n+4){grid-column:span 3}
 }
-@container blue (max-width:770px){
- .fnGroup .icon{display:none}
- .fnGroup strong{font-size:14px}
- .fnGroup{min-height:96px}
-}
-@container blue (max-width:640px){
- [data-map="tty-functions"] .apex{margin-left:0}
- .functionFork{display:none}
- .functionBranches{display:block}
- .functionBranches .cluster{position:relative;margin:var(--space) 0 0 22px}
- .functionBranches .cluster:before,.functionBranches .cluster:not(:last-child):after{
-  content:'';position:absolute;left:-14px;top:calc(-1px - var(--space));bottom:50%;width:13px;
-  border-left:2px solid var(--wire);border-bottom:2px solid var(--wire);border-bottom-left-radius:7px
- }
- .functionBranches .cluster:not(:last-child):after{top:calc(50% - 9px);bottom:-2px;border-radius:0;border-bottom:0}
- .fnGroup{min-height:42px}
- .fnGroup small{display:none}
- .fnChildren{grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
- .fnItem{padding:9px 4px}
-}
-@container blue (max-width:515px){
- .fnChildren{grid-auto-flow:row;grid-auto-rows:auto}
- .fnItem{min-height:55px;padding:7px}
- .fnItem>span{display:grid;grid-template-columns:1fr 1.15fr;gap:7px;align-items:center;width:100%}
- .fnItem small{margin:0}
- .fnItem code{margin-top:3px;font-size:11px}
+@container blue (max-width:540px){
+ .functionFork{height:15px;margin:0}
+ .functionFork:after{display:none}
+ .functionBranches{grid-template-columns:minmax(0,1fr)}
+ .fnGroup{min-height:34px}
+ .fnItem{min-height:62px;padding:7px}
 }
 
 /* Folders and functional groups share the same tree. Files are plain leaves. */

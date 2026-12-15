@@ -32,19 +32,28 @@ const sharedKernel=()=>`<div class="architectureShared">${b('shared',t('Shared c
   <span><code>lock/</code> · ${t('Synchronization locks','Khóa đồng bộ')}</span>
   <span><code>lib/</code> · ${t('Kernel helpers','Hàm tiện ích kernel')}</span>
  </span>`)}</div>`
+const functionCaptions={
+ ttyIO:'Input/Output',lineRules:'Line Discipline',ttyConfig:'Terminal Configuration',
+ multiTTY:'Multi-TTY',ttyJobs:'Job Control &amp; Signals',ttySync:'Synchronization'
+}
 const functionTree=()=>`
- <div class="apex violet">${b('ttyPurpose','TTY Layer','kernel/tty/console.c','','terminal')}</div>
- <div class="functionFork" aria-hidden="true"></div>
- <div class="functionBranches">${branches.map(([id,color,glyph,items])=>{
-  const [title,,,summary]=ttyFunctions[id][lang]
-  return `<section class="cluster ${color}" aria-label="${title}">
-   ${b(id,title,summary,'fnGroup',glyph)}
-   <div class="fnChildren">${items.map(key=>{
-    const info=ttyFunctions[key]
-    return b(key,info[lang][0],info[lang][3]+'<code>'+info.code+'</code>','fnItem')
-   }).join('')}</div>
-  </section>`
- }).join('')}</div>`
+ <div class="ttyFunctionOverview">
+  ${b('ttyPurpose','TTY Layer','<code>kernel/tty/console.c</code>','fnRoot violet')}
+  <div class="functionFork" aria-hidden="true"></div>
+  <div class="functionBranches">${branches.map(([id,color,,items])=>{
+   const [title]=ttyFunctions[id][lang]
+   return `<section class="cluster ${color}" aria-label="${title}">
+    ${b(id,title,'','fnGroup')}
+    <div class="fnChildren">${items.map(key=>{
+     const info=ttyFunctions[key]
+     const label=t(info.en[0],key==='ttyIO'?'Quản lý vào/ra':info.vi[0])
+     const caption=en?'':'<span class="fnCaption">'+functionCaptions[key]+'</span>'
+     const code=info.code.split(' · ').map(part=>'<code>'+part+'</code>').join('')
+     return b(key,label,caption+'<span class="fnCode">'+code+'</span>','fnItem')
+    }).join('')}</div>
+   </section>`
+  }).join('')}</div>
+ </div>`
 return {
  'tty-functions':functionTree(),
  'ma-nguon':root('repo','hedieuhanh-hust/')+repository[lang]+
