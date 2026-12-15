@@ -381,7 +381,7 @@ pre.fullSource em{width:48px}
 }
 .architectureBootCap{
  border-top:var(--boot-line);border-radius:var(--radius-block) var(--radius-block) 0 0;
- padding:var(--tight) var(--boot-inset) 0
+ padding:var(--tight) var(--boot-inset)
 }
 .architectureBootTitle{margin:0 0 var(--tight);color:var(--tone);font-size:14px;font-weight:620}
 .architectureBoot{margin-bottom:var(--space)}

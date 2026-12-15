@@ -1034,6 +1034,7 @@ test('Architecture separates firmware and xv6 startup and labels each privilege 
   assert.ok(Math.abs(bottom(cap)-join.y)<1 && Math.abs(bottom(join)-border.y)<1)
   const sZone=await supervisor.boundingBox(), mZone=await machine.boundingBox()
   assert.ok(heading.x>=cap.x && bottom(heading)<=sZone.y)
+  assert.ok(bottom(cap)-bottom(sZone)>=4, "S-mode card must clear the Kernel Space border")
   assert.ok(badge.y>=mZone.y && bottom(badge)<bottom(mZone))
   assert.ok(Math.abs(sZone.x-mZone.x)<1 && Math.abs(right(sZone)-right(mZone))<1)
   for(const part of await frame.locator('.architectureBootStage, .architectureBootArrow').all()){
