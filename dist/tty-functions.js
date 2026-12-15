@@ -1,6 +1,6 @@
 // Teaching categories. These are responsibilities, not the order of execution.
 export const branches=[
- ['dataManagement','sky','flow',['ttyInput','ttyOutput','lineRules']],
+ ['dataManagement','sky','flow',['ttyIO','lineRules']],
  ['terminalManagement','green','terminal',['ttyConfig','multiTTY']],
  ['coordination','gold','process',['ttyJobs','ttySync']]
 ]
@@ -8,8 +8,8 @@ export const branches=[
 // The first three fields supply the inspector. The last one labels the node.
 export const functions={
  ttyPurpose:{
-  vi:['TTY Layer','TTY quản lý dữ liệu, cấu hình terminal và việc phối hợp với tiến trình. Trong đồ án này, console.c cài đặt phần lớn các chức năng đó.','Ba nhánh là cách nhóm bảy chức năng để học. Một hàm có thể làm nhiều việc. Ví dụ, consoleintr() vừa sửa dòng, vừa chốt dữ liệu và đánh thức bên đọc.'],
-  en:['TTY Layer','The TTY layer manages data, terminal settings and access by processes. In this project, console.c implements most of these responsibilities.','The three branches group seven responsibilities for study. A function can serve several of them. For example, consoleintr() edits a line, commits input and wakes readers.'],
+  vi:['TTY Layer','TTY quản lý dữ liệu, cấu hình terminal và việc phối hợp với tiến trình. Trong đồ án này, console.c cài đặt phần lớn các chức năng đó.','Ba nhánh gom các trách nhiệm của TTY để dễ học. Một hàm có thể làm nhiều việc. Ví dụ, consoleintr() vừa sửa dòng, vừa chốt dữ liệu và đánh thức bên đọc.'],
+  en:['TTY Layer','The TTY layer manages data, terminal settings and access by processes. In this project, console.c implements most of these responsibilities.','The three branches group TTY responsibilities for study. A function can serve several of them. For example, consoleintr() edits a line, commits input and wakes readers.'],
   refs:'console.c:377-393 console.c:38-63 console.c:284-296 console.c:353-374',peer:'struct'
  },
  dataManagement:{
@@ -17,15 +17,12 @@ export const functions={
   en:['Data Management','The TTY accepts bytes from the UART driver, processes characters and makes committed input available to readers. Applications send output through consolewrite().','In Cooked mode, echo can display a as soon as you type it while read() still waits for the end of the line.','Receive, process and send bytes'],
   refs:'console.c:353-371 console.c:169-196 console.c:87-106 uart.c:148-154',peer:'devsw'
  },
- ttyInput:{
-  vi:['Quản lý đầu vào','uartintr() chuyển từng byte cho consoleintr(). TTY lưu dữ liệu trong buf[128] của terminal đang hiển thị. consoleread() lấy byte đã chốt và chép sang vùng nhớ của bên gọi.','Gõ a trong Cooked từ đệm rỗng làm e = 1 và r = w = 0. Byte đã nằm trong RAM nhưng ứng dụng chưa đọc được.','Lưu và đọc byte'],
-  en:['Input Management','uartintr() passes each byte to consoleintr(). The TTY stores input in the active terminal’s buf[128]. consoleread() copies committed bytes into the caller’s memory.','Type a into an empty Cooked buffer. Now e = 1 and r = w = 0. The byte is in RAM but the application cannot read it yet.','Buffer and read input'],
-  code:'consoleread()',refs:'console.c:353-371 console.c:38-46 console.c:169-196 uart.c:148-154',peer:'input',step:7
- },
- ttyOutput:{
-  vi:['Quản lý đầu ra','consolewrite() chọn terminal theo minor. Nếu terminal đang hiển thị, dữ liệu được gửi qua uartwrite(). Nếu terminal đang ẩn, obuf[2048] giữ dữ liệu cho tới khi chuyển lại.','Khi bạn đang ở tty0, một chương trình trên tty1 vẫn có thể ghi. switchtty() phát phần đầu ra còn lưu khi bạn quay về tty1.','Hiển thị hoặc giữ đầu ra'],
-  en:['Output Management','consolewrite() selects a terminal by minor number. It sends visible output through uartwrite() and queues output for a hidden terminal in obuf[2048].','While you use tty0, a program on tty1 can still write. switchtty() flushes the buffered output when you return to tty1.','Display or queue output'],
-  code:'consolewrite()',refs:'console.c:87-106 console.c:254-276 uart.c:80-96',peer:'writer'
+ ttyIO:{
+  vi:['Quản lý đầu vào và đầu ra','Đầu vào: consoleintr() nhận byte từ UART; consoleread() chép dữ liệu đã chốt từ buf[] cho bên đọc. Đầu ra: consolewrite() gửi dữ liệu của terminal đang hiển thị qua uartwrite(), hoặc giữ trong obuf[] nếu terminal đang ẩn.','Ví dụ, trong Cooked, gõ a chưa làm read() trả dữ liệu. Ở chiều ngược lại, ứng dụng trên tty1 vẫn có thể ghi khi bạn ở tty0; phần đã giữ được xuất khi bạn chuyển về tty1.','Nhận, lưu và xuất byte'],
+  en:['Input and Output Management','Input: consoleintr() receives bytes from UART; consoleread() copies committed input from buf[] to the reader. Output: consolewrite() sends output for the visible terminal through uartwrite(), or queues it in obuf[] for a hidden terminal.','In Cooked mode, typing a alone does not make read() return. In the other direction, an application on tty1 can write while you use tty0; the saved output is flushed when you switch back.','Receive, buffer and send bytes'],
+  code:'consoleread() · consolewrite()',
+  refs:'console.c:169-196 console.c:87-106 console.c:353-371 console.c:38-46 console.c:254-276 uart.c:148-154 uart.c:80-96',
+  peers:[['input','Đầu vào trong console.c'],['writer','Đầu ra trong console.c']],step:7
  },
  lineRules:{
   vi:['Quy tắc nhập dòng','consoleintr() áp dụng quy tắc nhập theo lflag. ICANON cho phép sửa dòng, ECHO phản hồi ký tự. Ở chế độ dòng, xuống dòng, Ctrl+D hoặc đệm đầy sẽ chốt dữ liệu.','Trong Cooked, Backspace xóa ký tự chưa chốt. Trong Raw, ứng dụng nhận byte DEL và tự quyết định cách xử lý.','Sửa dòng, echo và chốt dữ liệu'],

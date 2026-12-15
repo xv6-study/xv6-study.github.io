@@ -69,8 +69,9 @@ function explain(card,id,highlight,index=0,path){
  const refs=path?fileRefs(path):blocks[id].refs
  const compact=card.id==='compactinfo'
  const also=typeof related==='number'?simulation(related):related&&related!==selectedView?blockLink(related,viewLabel(related)):''
- const peer=ttyFunctions[id]?.peer
- const crossLink=peer?blockLink('tty/'+peer,'Xem trong console.c'):
+ const {peer,peers}=ttyFunctions[id]||{}
+ const crossLink=peers?peers.map(([target,label])=>blockLink('tty/'+target,label)).join(''):
+  peer?blockLink('tty/'+peer,'Xem trong console.c'):
   id==='kTTY'?blockLink('tty-functions',viewLabel('tty-functions'))+blockLink('tty','console.c'):
   selectedView==='tty'?blockLink('tty-functions',viewLabel('tty-functions'))+blockLink('kernel/kTTY',viewLabel('kernel')):
   selectedView==='kien-truc'&&['drivers','syscall','memory','process','files','tty'].includes(id)?blockLink('kernel',viewLabel('kernel')):''
@@ -150,6 +151,8 @@ function showUnit(id,highlight,inspect,button){
  }
 }
 function map(view,target,highlight,inspectTarget=true){
+ // Old links to the separate input/output cards still open their shared card.
+ if(view==='tty-functions'&&(target==='ttyInput'||target==='ttyOutput'))target='ttyIO'
  selectedView=view
  $('diagramView').value=view
  $('mapname').textContent=names[view]

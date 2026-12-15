@@ -964,6 +964,25 @@ test('diagram picker shares the title row and preserves selection across layouts
  assert.equal(await page.inputValue('#diagramView'),'tty')
 })
 
+test('TTY function diagram keeps input and output together without losing code links',async t=>{
+ const page=await openLab(t,'#so-do/tty-functions')
+ const unit=page.locator('#blocks [data-unit="ttyIO"]')
+ assert.equal(await unit.locator('strong').textContent(),'Quản lý đầu vào và đầu ra')
+ assert.equal(await page.locator('#blocks [data-unit="ttyInput"], #blocks [data-unit="ttyOutput"]').count(),0)
+ await unit.click()
+ assert.equal(await page.locator('#unitinfo h2').textContent(),'Quản lý đầu vào và đầu ra')
+ const detail=page.locator('#unitinfo')
+ assert.match(await detail.locator('pre').textContent(),/either_copyout/)
+ await detail.locator('select').selectOption('1')
+ assert.match(await detail.locator('pre').textContent(),/uartwrite/)
+ for(const target of ['input','writer'])assert.equal(await detail.locator(`a[href="#so-do/tty/${target}"]`).count(),1)
+ await page.goto('http://tty.test/#so-do/tty-functions/ttyOutput')
+ await unit.and(page.locator('[aria-pressed="true"]')).waitFor()
+ await page.setViewportSize({width:390,height:844})
+ await unit.click()
+ assert.equal(await page.locator('#unitdialog[open] .sourceNote summary').textContent(),'Quản lý đầu vào và đầu ra')
+})
+
 test('Architecture groups TTY and its drivers without moving hardware PLIC',async t=>{
  const page=await openLab(t,'#so-do/kien-truc')
  const group=page.locator('#blocks .architectureIO')

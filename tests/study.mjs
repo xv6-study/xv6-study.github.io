@@ -93,16 +93,17 @@ assert.equal(termsEn.length,14)
 console.log('OK: both languages, 14 English glossary entries and diagram arrows.')
 
 import {branches,functions as ttyFunctions} from '../dist/tty-functions.js'
-assert.deepEqual(branches.map(b=>b[3].length),[3,2,2])
+assert.deepEqual(branches.map(b=>b[3].length),[2,2,2])
 const tree=units(en['tty-functions'])
+assert.equal(branches[0][3].join(','),'ttyIO,lineRules')
 assert.deepEqual(tree,['ttyPurpose',...branches.flatMap(([group,,,children])=>[group,...children])])
-assert.equal(tree.length,11)
+assert.equal(tree.length,10)
 for(const id of tree){
  const item=ttyFunctions[id]
- assert(units(en.tty).includes(item.peer),id)
+ for(const [peer] of item.peers??[[item.peer]])assert(units(en.tty).includes(peer),id)
  for(const lang of ['en','vi'])assert(diagrams(lang)['tty-functions'].includes(item[lang][0]))
 }
-console.log('OK: three functional groups, seven functions and all console.c links.')
+console.log('OK: three functional groups, six responsibility cards and all console.c links.')
 
 import {termDiagrams,diagramFigure} from '../dist/term-diagrams.js'
 const examples=termDiagrams('vi')
