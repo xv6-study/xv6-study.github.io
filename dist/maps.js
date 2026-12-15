@@ -83,11 +83,10 @@ return {
     <section class="architectureBootFrame gold">
     <div class="architectureBootZone architectureBootMachine gold" role="group" aria-label="M-mode">
      <span class="architectureMode">M-mode</span>
-     ${group('Firmware','','gold architectureBootStage',
-       b('firmware','QEMU Boot ROM','-bios none'),'pulse')}
+     ${b('firmware','Firmware (QEMU Boot ROM)','<code>-bios none</code>','architectureBootStage gold')}
      <span class="architectureBootArrow" aria-hidden="true">${arrow('right')}</span>
-     ${group(t('Kernel startup code','Mã khởi động kernel'),'','violet architectureBootStage',
-       b('boot','xv6',namesOf('kernel/boot/entry.S','kernel/boot/start.c')),'code')}
+     ${b('boot',t('Kernel startup code','Mã khởi động kernel'),
+       namesOf('kernel/boot/entry.S','kernel/boot/start.c'),'architectureBootStage violet')}
     </div>
     </section>
    </div>

@@ -412,12 +412,9 @@ pre.fullSource em{width:48px}
 .architectureBootSupervisor>.architectureMode{grid-column:1;place-self:start}
 .architectureBootMachine{grid-template-areas:"mode mode mode" "rom handoff startup";row-gap:var(--tight)}
 .architectureBootMachine>.architectureMode{grid-area:mode;justify-self:start}
-.architectureBootStage{padding:var(--tight);display:flex;flex-direction:column}
+.architectureBootStage{padding:var(--tight)}
 .architectureBootStage.gold{grid-area:rom}
 .architectureBootStage.violet{grid-area:startup}
-.architectureBootStage .gtitle{align-items:flex-start;flex-wrap:nowrap;gap:5px;margin:0 0 var(--tight)}
-.architectureBootStage .gtitle h3{font-size:13px;line-height:1.25;min-width:0}
-.architectureBootStage .gtitle>span,.architectureBootStage .gtitle .icon{display:none}
 .architectureBootArrow{grid-area:handoff;place-self:center}
 .architectureBootArrow .arrow.right{width:24px}
 @container blue (max-width:620px){

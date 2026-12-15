@@ -107,8 +107,8 @@ for(const lang of ['en','vi']){
  assert.equal(boot.match(/>M-mode</g)?.length,1)
  assert.deepEqual(listed(frame),['firmware','boot'])
  assert(!frame.includes('mret'))
- const stages=[...frame.matchAll(/architectureBootStage"><div class="gtitle">.*?<h3>(.*?)<\/h3>.*?<\/section>/gs)]
- assert.deepEqual(stages.map(([,name])=>name),['Firmware',lang==='en'?'Kernel startup code':'Mã khởi động kernel'])
+ const stages=[...frame.matchAll(/<button class="unit architectureBootStage [^"]+"[^>]*><span><strong>(.*?)<\/strong>.*?<\/button>/gs)]
+ assert.deepEqual(stages.map(([,name])=>name),['Firmware (QEMU Boot ROM)',lang==='en'?'Kernel startup code':'Mã khởi động kernel'])
  assert(!/entry\.S|start\.c/.test(stages[0][0]))
  assert(/entry\.S.*start\.c/s.test(stages[1][0]))
  assert.match(boot,/architectureMret[^>]*>.*?class="arrow up".*?<code>mret<\/code>/s)
