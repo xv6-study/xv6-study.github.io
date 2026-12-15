@@ -955,8 +955,8 @@ test('diagram picker shares the title row and preserves selection across layouts
   const picker=await page.locator(width<=1020?'#diagramView':'.viewtabs').boundingBox()
   assert.ok(picker.x>=h.x+h.width&&picker.x+picker.width<=width)
   assert.ok(Math.abs(h.y+h.height/2-picker.y-picker.height/2)<1)
-  if(width===320)await page.selectOption('#diagramView','kernel')
-  await page.waitForSelector('[data-view=kernel][aria-pressed=true]',{state:'attached'})
+  if(width===320)await page.selectOption('#diagramView','kien-truc')
+  await page.waitForSelector('[data-view=kien-truc][aria-pressed=true]',{state:'attached'})
  }
  await page.click('[data-view=tty]')
  await page.waitForURL('**/#so-do/tty')
@@ -996,6 +996,61 @@ test('TTY function groups use three coloured columns and stack on phones',async 
   }else assert.ok(first.x<second.x&&second.x<third.x&&Math.abs(first.y-third.y)<1)
   assert.ok(await overview.evaluate(el=>el.scrollWidth<=el.clientWidth))
  }
+})
+
+test('Kernel deep views remain reachable without a separate top-level tab',async t=>{
+ const page=await openLab(t,'#so-do/kien-truc/syscall')
+ assert.equal(await page.locator('.viewtabs [data-view="kernel"]').count(),0)
+ assert.equal(await page.locator('#diagramView option[value="kernel"]:not([hidden])').count(),0)
+ await page.locator('#unitinfo').getByRole('link',{name:'Xem luồng chi tiết Kernel'}).click()
+ await page.waitForURL('**/#so-do/kernel/kTrap')
+ await page.locator('#mapcontent[data-map=kernel] [data-unit=kTrap][aria-pressed=true]').waitFor()
+ assert.equal(await page.locator('#mapcontent').getAttribute('data-map'),'kernel')
+ assert.equal(await page.locator('#mapcontent [data-unit=kTrap]').getAttribute('aria-pressed'),'true')
+ await page.setViewportSize({width:390,height:844})
+ await page.goto('http://tty.test/#so-do/kernel/kUART')
+ await page.locator('#unitdialog[open]').waitFor()
+ assert.equal(await page.locator('#compactinfo .refPath').textContent(),'kernel/drivers/uart.c')
+})
+
+test('All Architecture and TTY Functions blocks have seven ordered learning sections',async t=>{
+ const page=await openLab(t,'#so-do/kien-truc')
+ const expected=['Khái niệm','Mục đích','Ví dụ trực quan','Nguyên lý hoạt động','Thuật ngữ và cấu trúc dữ liệu','Mã nguồn','Mối liên hệ']
+ const selector='#mapcontent [data-unit]'
+ const detail=page.locator('#unitbody')
+ for(const view of ['kien-truc','tty-functions']){
+  await page.goto('http://tty.test/#so-do/'+view)
+  await page.locator('#mapcontent[data-map="'+view+'"]').waitFor()
+  const ids=await page.locator(selector).evaluateAll(nodes=>nodes.map(el=>el.dataset.unit))
+  assert.ok(ids.length>=10,view)
+  for(const id of ids){
+   await page.locator(`#mapcontent [data-unit="${id}"]`).evaluate(el=>el.click())
+   assert.deepEqual(await detail.locator('.lessonSection h3').allTextContents(),expected,id)
+   assert.ok(await detail.locator('.lessonTerms dt').count()>=1,id)
+   assert.match(await detail.locator('.githubline').getAttribute('href'),/#L\d+-L\d+$/,id)
+   assert.ok(await detail.locator('.lessonRelations a[href^="#so-do/"]').count()>=1,id)
+  }
+ }
+ await page.goto('http://tty.test/#so-do/kien-truc/process')
+ const select=detail.locator('select')
+ await select.selectOption({label:'sh.c · L287–299'})
+ await detail.locator('pre').getByText(/give the terminal to job/).waitFor()
+ assert.match(await detail.locator('pre').textContent(),/tcsetpgrp/)
+ await page.goto('http://tty.test/#so-do/tty-functions/lineRules')
+ assert.match(await detail.locator('[data-lesson-section="example"]').textContent(),/ttydemo cooked.*abd/)
+ assert.match(await detail.locator('[data-lesson-section="source"] pre').textContent(),/echoerase/)
+ await detail.locator('.lessonRelations a[href="#so-do/tty-functions/ttyIO"]').click()
+ await detail.getByRole('heading',{name:'Quản lý đầu vào và đầu ra',exact:true}).waitFor()
+ assert.equal(await detail.locator('h2').textContent(),'Quản lý đầu vào và đầu ra')
+ await page.setViewportSize({width:390,height:844})
+ await page.locator('#mapcontent [data-unit="lineRules"]').click()
+ const dialog=page.locator('#unitdialog[open]')
+ assert.deepEqual(await dialog.locator('.lessonSection h3').allTextContents(),expected)
+ assert.equal(await dialog.evaluate(el=>el.scrollWidth<=el.clientWidth+1),true)
+ await dialog.locator('.dialog-heading button').click()
+ await page.goto('http://tty.test/#so-do/ma-nguon/tty')
+ await page.locator('#unitdialog[open] .refPath').waitFor()
+ assert.equal(await page.locator('#unitdialog[open] .lessonSection').count(),0)
 })
 
 test('TTY function diagram keeps input and output together without losing code links',async t=>{
@@ -1133,6 +1188,16 @@ test('Architecture separates firmware and xv6 startup and labels each privilege 
   assert.equal(await mret.evaluate(el=>new DOMMatrix(getComputedStyle(el).transform).d),-1)
   const shared=await page.locator('#blocks .architectureShared').boundingBox()
   assert.ok(bottom(shared)<=cap.y && shared.width>cap.width)
+  assert.ok(await page.locator('#blocks .architectureSharedNotes').evaluate(el=>{
+   const outer=el.getBoundingClientRect(), rows=new Map()
+   for(const item of el.children){
+    const rect=item.getBoundingClientRect(), y=Math.round(rect.top)
+    const [left,right]=rows.get(y)??[Infinity,-Infinity]
+    rows.set(y,[Math.min(left,rect.left),Math.max(right,rect.right)])
+   }
+   return Array.from(rows.values(),([left,right])=>Math.abs((right+left)/2-(outer.left+outer.right)/2)).every(delta=>delta<2)
+  }))
+
   for(const role of await page.locator('#blocks .sessionRole').all()){
    assert.ok(await role.evaluate(el=>{
     const box=el.getBoundingClientRect(), parts=Array.from(el.children,c=>c.getBoundingClientRect())

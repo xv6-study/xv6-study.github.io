@@ -94,7 +94,11 @@
   display:flex;flex-direction:column;height:100%;overflow:auto;scrollbar-width:thin
  }
  #blocks:has([data-view="kien-truc"][aria-pressed=true]) #unitbody>*{flex-shrink:0}
- #blocks:has([data-view="kien-truc"][aria-pressed=true]) #unitbody>pre{
+ #blocks:has([data-view="kien-truc"][aria-pressed=true]) #unitbody>.lessonSource{
+  display:flex;flex-direction:column;flex:1 0 auto
+ }
+ #blocks:has([data-view="kien-truc"][aria-pressed=true]) #unitbody>pre,
+ #blocks:has([data-view="kien-truc"][aria-pressed=true]) .lessonSource>pre{
   flex:1 0 96px;max-height:none
  }
 }
@@ -103,6 +107,16 @@
 .explanation p,.checkpoint p{font-size:16px;line-height:1.6;color:#c3cce1;overflow-wrap:anywhere}
 .explanation .subnote{border-left:2px solid #7b67c0;padding:0 0 0 13px;color:#b5bfd5;font-size:15px;margin:14px 0 20px}
 .explanation pre{position:relative;max-height:clamp(190px,27vh,315px);font-size:13.5px;margin-top:12px;min-height:60px}
+.lessonSection{min-width:0;margin:0 0 12px;padding:10px 0 0;border-top:1px solid var(--line)}
+.lessonSection h3{font-size:14px;line-height:1.35;margin:0 0 4px;font-weight:650;color:var(--ac)}
+.explanation .lessonSection p,.lessonTerms{font-size:14px;line-height:1.5;margin:0}
+.lessonSection code{font-size:.93em;overflow-wrap:anywhere}
+.lessonTerms>div+div{margin-top:7px}
+.lessonTerms dt{font-weight:620;color:var(--ink)}
+.lessonTerms dd{margin:0;color:var(--dim);overflow-wrap:anywhere}
+.lessonExampleFlow{display:grid;gap:5px;padding-left:1.35em;margin:8px 0 0;font-size:13px;line-height:1.4}
+.lessonRelations .quick{margin-top:7px}
+.lessonRelations:last-child{margin-bottom:0}
 .ttyInputFlow{margin:12px 0;padding:10px;border:1px solid var(--line);border-radius:var(--radius-block)}
 .ttyInputFlow figcaption{font-size:14px;font-weight:630;margin:0 0 7px}
 .ttyInputFlow ol{display:grid;gap:9px;list-style:none;padding:0;margin:0}
@@ -118,7 +132,7 @@
 }
 .ttyInputFlow button code{color:var(--ac);white-space:nowrap}
 .ttyInputFlow button[aria-pressed=true]{border-color:var(--ac)}
-.ttyInputFlow p{font-size:12px;line-height:1.4;margin:7px 0 0}
+.explanation .ttyInputFlow p{font-size:12px;line-height:1.4;margin:7px 0 0}
 .explanation select{font-size:13px}
 .quick,.readings{flex-wrap:wrap;gap:8px;margin-top:18px}
 .quick a,.readings a,.download,.advance{min-height:36px;padding:8px 12px;font-size:14px;font-weight:510;color:#d2c6ff;border-radius:var(--radius-pill);background:#24213b;border:1px solid #393051;overflow-wrap:anywhere;text-align:center}
@@ -392,7 +406,7 @@ pre.fullSource em{width:48px}
 
 .architectureShared{display:grid;grid-template-columns:minmax(0,1fr);margin-top:var(--tight)}
 
-.architectureSharedNotes{display:flex;flex-wrap:wrap;gap:4px 12px}
+.architectureSharedNotes{display:flex;flex-wrap:wrap;justify-content:center;text-align:center;gap:4px 12px}
 .architectureSharedNotes code{color:var(--tone)}
 /* Three adjoining pieces share one rectangular boot outline across
    the privilege boundary. The runtime lane stays separate. */

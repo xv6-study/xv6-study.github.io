@@ -1,9 +1,11 @@
-import {showFullFile} from './file-viewer.js'
+import {showFullFile,fullSource} from './file-viewer.js'
 import {fileRefs,originLegend} from './source-tree.js'
 import {previews} from './file-previews.js'
 import {enter,reveal} from './ui-motion.js'
 import {paths} from './kernel-map.js'
 import {functions as ttyFunctions} from './tty-functions.js'
+import {blockLessons} from './block-lessons.js'
+import {repoPath} from './paths.js'
 import {registerLab,registerTargets,registerIndex} from './registers.js'
 import {icon} from './icons.js'
 import {esc} from './steps.js'
@@ -17,6 +19,11 @@ import {guides} from './course-data.js'
 
 const $=id=>document.getElementById(id)
 const tabs=Object.keys(views)
+const visibleTabs=tabs.filter(view=>view!=='kernel')
+const kernelDetails={
+ drivers:'kUART',syscall:'kTrap',memory:'kMem',process:'kProc',files:'kFile',tty:'kTTY',
+ plic:'kPlic',uart:'kUART',disk:'kDisk',cpu:'hCPU'
+}
 const routes={sim:'mo-phong',blocks:'so-do',road:'lo-trinh',terms:'thuat-ngu'}
 const short=revision.slice(0,7)
 const blockLink=(ref,label)=>`<a href="#so-do/${ref}">${icon('tree',16)}${label||blocks[ref.split('/')[1]].title}</a>`
@@ -29,8 +36,8 @@ function setup(){
  renderGlossary($('terms'),registerIndex)
  $('blocks').innerHTML=`
  <div class="heading studyhead"><h1>Sơ đồ khối</h1>
- <div class="viewPicker"><select id="diagramView" aria-label="Chọn sơ đồ khối">${tabs.map(v=>`<option value="${v}">${viewLabel(v)}</option>`).join('')}</select>${icon('down',16)}</div>
- <div class="viewtabs">${tabs.map(v=>`<button data-view="${v}">${icon(views[v][1],17)}${viewLabel(v)}</button>`).join('')}</div></div>
+ <div class="viewPicker"><select id="diagramView" aria-label="Chọn sơ đồ khối">${visibleTabs.map(v=>`<option value="${v}">${viewLabel(v)}</option>`).join('')}<option value="kernel" hidden disabled>Luồng chi tiết Kernel</option></select>${icon('down',16)}</div>
+ <div class="viewtabs">${visibleTabs.map(v=>`<button data-view="${v}">${icon(views[v][1],17)}${viewLabel(v)}</button>`).join('')}</div></div>
  <div class="studygrid">
   <section class="box blueprints">
    <div class="bluehead">${icon('tree',19)}<h2 id="mapname"></h2><div id="mapLegend"></div></div>
@@ -48,14 +55,40 @@ export function excerpt([p,a,b]){
  const lines=(sources[p]??previews[p])?.split('\n')||[]
  return Array.from({length:b-a+1},(_,i)=>extra[p]?.[a+i]??lines[a+i-1])
 }
-function reference(card,id,index,highlight,refs=blocks[id].refs){
+const excerptSelection=new WeakMap()
+function reference(card,id,index,highlight,refs=blocks[id].refs,allowFullLookup=false){
  const ref=refs[index], [p,a,b]=ref
  const src=card.querySelector('pre')
  card.querySelector('.githubline').href=base+p+'#L'+a+'-L'+b
- src.innerHTML=excerpt(ref).map((line,i)=>`<span><em>${a+i}</em>${highlight(line)}</span>`).join('')
- src.scrollTop=src.scrollLeft=0
  const path=card.querySelector('.refPath')
  if(path)path.textContent=p
+ const ticket={}
+ excerptSelection.set(src,ticket)
+ src.removeAttribute('aria-busy')
+ const render=lines=>{
+  src.innerHTML=lines.map((line,i)=>`<span><em>${a+i}</em>${highlight(line)}</span>`).join('')
+  src.scrollTop=src.scrollLeft=0
+ }
+ const preview=excerpt(ref)
+ if(!allowFullLookup||preview.every(line=>typeof line==='string'&&line!=='')){
+  render(preview)
+  return
+ }
+ // Longer teaching excerpts may require the pinned source pack.
+ src.setAttribute('aria-busy','true')
+ if(preview.some(line=>typeof line==='string'&&line.trim()))render(preview.map(line=>line??''))
+ else src.textContent='Đang tải đoạn mã…'
+ fullSource(p).then(text=>{
+  if(src.isConnected&&excerptSelection.get(src)===ticket){
+   render(text.split('\n').slice(a-1,b))
+   src.removeAttribute('aria-busy')
+  }
+ }).catch(()=>{
+  if(src.isConnected&&excerptSelection.get(src)===ticket){
+   src.textContent='Chưa tải đủ đoạn mã. Bạn có thể mở trên GitHub hoặc chọn lại đoạn.'
+   src.removeAttribute('aria-busy')
+  }
+ })
 }
 const ttyLabels=['Cấu trúc struct tty','Xử lý phím điều khiển','Flags và ioctl','Khởi tạo Console']
 function referenceLabel(id,i){
@@ -82,10 +115,35 @@ function ttyInputDiagram(refs){
   <p><code>struct tty</code> là dữ liệu, không phải hàm. Chương trình gọi <code>read()</code> riêng; chỉ đọc được phần đã chốt.</p>
  </figure>`
 }
+const lessonText=value=>value.split('`').map((part,i)=>i%2?'<code>'+esc(part)+'</code>':esc(part)).join('')
+const lessonSection=(id,title,html,cls='')=>
+ `<section class="lessonSection ${cls}" data-lesson-section="${id}"><h3>${title}</h3>${html}</section>`
+const lessonParagraph=value=>'<p>'+lessonText(value)+'</p>'
+function lessonOverview(lesson,diagram){
+ const steps=lesson.illustration?`<ol class="lessonExampleFlow" aria-label="Diễn tiến ví dụ">
+  ${lesson.illustration.map(step=>'<li>'+lessonText(step)+'</li>').join('')}
+ </ol>`:''
+ const terms=`<dl class="lessonTerms">${lesson.terms.map(([name,definition])=>
+  '<div><dt>'+lessonText(name)+'</dt><dd>'+lessonText(definition)+'</dd></div>').join('')}</dl>`
+ return lessonSection('concept','Khái niệm',lessonParagraph(lesson.concept))+
+  lessonSection('purpose','Mục đích',lessonParagraph(lesson.purpose))+
+  lessonSection('example','Ví dụ trực quan',lessonParagraph(lesson.example))+
+  lessonSection('operation','Nguyên lý hoạt động',lessonParagraph(lesson.operation)+steps+diagram)+
+  lessonSection('terms','Thuật ngữ và cấu trúc dữ liệu',terms)
+}
+function lessonReferences(lesson,fallback){
+ if(!lesson?.refs)return fallback
+ return lesson.refs.split(' ').map(item=>{
+  const [path,range]=item.split(':'), [a,b=a]=range.split('-').map(Number)
+  return [repoPath(path),a,b]
+ })
+}
 function explain(card,id,highlight,index=0,path){
  const {related,title:baseTitle,description,example}=blocks[id]||{}
  const title=selectedView==='kien-truc'&&id==='init'?sessionTitle.vi:baseTitle
- const refs=path?fileRefs(path):blocks[id].refs
+ const lesson=!path&&['kien-truc','tty-functions'].includes(selectedView)?blockLessons[id]:null
+ const refs=path?fileRefs(path):lessonReferences(lesson,blocks[id].refs)
+ const diagram=id==='ttyIO'?ttyInputDiagram(refs):''
  const compact=card.id==='compactinfo'
  const also=typeof related==='number'?simulation(related):related&&related!==selectedView?blockLink(related,viewLabel(related)):''
  const {peer,peers}=ttyFunctions[id]||{}
@@ -93,29 +151,40 @@ function explain(card,id,highlight,index=0,path){
   peer?blockLink('tty/'+peer,'Xem trong console.c'):
   id==='kTTY'?blockLink('tty-functions',viewLabel('tty-functions'))+blockLink('tty','console.c'):
   selectedView==='tty'?blockLink('tty-functions',viewLabel('tty-functions'))+blockLink('kernel/kTTY',viewLabel('kernel')):
-  selectedView==='kien-truc'&&['drivers','syscall','memory','process','files','tty'].includes(id)?blockLink('kernel',viewLabel('kernel')):''
- const note=title?`<p>${description}</p><p class="subnote">${example}</p>`:''
+  selectedView==='kien-truc'&&kernelDetails[id]?blockLink('kernel/'+kernelDetails[id],'Xem luồng chi tiết Kernel'):''
+ const note=lesson?lessonOverview(lesson,diagram):title?`<p>${description}</p><p class="subnote">${example}</p>`:''
  const intro=note&&(compact||path)?`<details class="sourceNote" ${!path?'open':''}><summary>${title}${icon('down',16)}</summary>${note}</details>`:note
  const options=refs.map(([p,a,b],i)=>{
-  const label=referenceLabel(id,path&&blocks[id]?blocks[id].refs.indexOf(refs[i]):i)
+  const original=lesson?.refs?blocks[id].refs.findIndex(([file,from,to])=>file===p&&from===a&&to===b):path&&blocks[id]?blocks[id].refs.indexOf(refs[i]):i
+  const label=original<0?'':referenceLabel(id,original)
   return `<option value="${i}">${label||(path?'':p.split('/').pop()+' · ')}L${a}${a!==b?'–'+b:''}</option>`
  }).join('')
  const [file,start,end]=refs[0]
  const range=path&&previews[file]!=null?`<span class="onlyRange">Xem trước · L${start}–${end}</span>`:
   `<label class="select"><select aria-label="Dòng mã đối chiếu">${options}</select>${icon('down')}</label>`
- card.innerHTML=`${compact||path?'':'<div class="meta">'+icon('detail',16)+viewLabel(selectedView)+'</div><h2>'+title+'</h2>'}
- ${intro}${id==='ttyIO'?ttyInputDiagram(refs):''}<div class="refPath"></div>
- <div class="source-head">${range}
+ const header=compact||path?'':'<div class="meta">'+icon('detail',16)+viewLabel(selectedView)+'</div><h2>'+title+'</h2>'
+ const codePanel=`<div class="refPath"></div><div class="source-head">${range}
  <a class="githubline" target="_blank" rel="noreferrer" aria-label="Mở đoạn mã trên GitHub" title="Mở trên GitHub">${icon('github',21)}</a></div>
- <pre tabindex="0"></pre>${also||crossLink?'<div class="quick">'+crossLink+also+'</div>':''}`
+ <pre tabindex="0"></pre>`
  const step=({uart:2,plic:3,cpu:4,driver:5,echo:6,syscall:1,reader:8,interrupt:4})[id]
- if(step)card.insertAdjacentHTML('beforeend','<div class="quick"><a href="#thanh-ghi/'+registerTargets[step-1]+'">'+icon('chip',16)+'Xem Registers'+'</a></div>')
+ const regLink=step?'<a href="#thanh-ghi/'+registerTargets[step-1]+'">'+icon('chip',16)+'Xem Registers</a>':''
+ const quick=html=>html?'<div class="quick">'+html+'</div>':''
+ const otherLinks=crossLink+also
+ if(lesson){
+  const links=lesson.relations.filter(([route])=>!otherLinks.includes('href="#so-do/'+route+'"'))
+   .map(([route,label])=>blockLink(route,esc(label))).join('')
+  card.innerHTML=header+intro+
+   lessonSection('source','Mã nguồn',lessonParagraph(lesson.source)+codePanel,'lessonSource')+
+   lessonSection('relations','Mối liên hệ',quick(links+otherLinks+regLink),'lessonRelations')
+ }else{
+  card.innerHTML=header+intro+diagram+codePanel+quick(otherLinks)+quick(regLink)
+ }
  const select=card.querySelector('select')
  if(select){
   const stages=[...card.querySelectorAll('[data-tty-input-ref]')]
   const markStage=i=>stages.forEach(button=>button.setAttribute('aria-pressed',Number(button.dataset.ttyInputRef)===i))
   const choose=i=>{
-   reference(card,id,i,highlight,refs)
+   reference(card,id,i,highlight,refs,!!lesson?.refs)
    markStage(i)
   }
   select.selectedIndex=index
@@ -130,7 +199,7 @@ function explain(card,id,highlight,index=0,path){
    if(box.top<0||box.top>innerHeight-60)code.scrollIntoView({block:'nearest'})
   })
  }
- reference(card,id,index,highlight,refs)
+ reference(card,id,index,highlight,refs,!!lesson?.refs)
  if(path)showFullFile(card,path,refs,highlight)
 }
 // Direct accesses to the displayed fields, grouped by function. The input
