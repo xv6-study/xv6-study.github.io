@@ -14,9 +14,7 @@ for(const lang of ['en','vi']){
  const hardware=architecture.match(/<section class="cluster sky">.*?Hardware.*?<\/section>/s)?.[0]
  assert(hardware)
  const roles=[...hardware.matchAll(/class="hardwareGroup"[^>]*>\s*<h4>([^<]+)<\/h4><div>(.*?)<\/div>/gs)]
- assert.deepEqual(roles.map(([,title])=>title),lang==='en'
-  ? ['Processing and memory','I/O devices','Interrupt control']
-  : ['Xử lý và bộ nhớ','Thiết bị I/O','Điều khiển ngắt'])
+ assert.deepEqual(roles.map(([,title])=>title),['Processing and Memory','I/O Devices','Interrupt Control'])
  assert.deepEqual(roles.map(([,,units])=>listed(units)),[['cpu','ram'],['uart','disk'],['plic']])
  assert.deepEqual(listed(hardware),['cpu','ram','uart','disk','plic'])
  assert(!hardware.includes('class="arrow '))
@@ -103,7 +101,7 @@ for(const lang of ['en','vi']){
  const boot=ar.match(/<div class="architectureBoot"[^>]*>.*?<\/section>\s*<\/div>\s*<\/div>/s)?.[0]
  assert(boot)
  assert.deepEqual(listed(boot),['firmware','boot'])
- assert.match(boot,/architectureBootShelf.*?>M-mode<\/span>.*?architectureMret/s)
+ assert.match(boot,/architectureMret.*?architectureBootRail.*?>M-mode<\/span>/s)
  const frame=boot.slice(boot.indexOf('<section class="architectureBootFrame gold">'))
  assert(frame.includes(`<h3>${lang==='en'?'Boot only':'Chỉ lúc khởi động'}</h3>`))
  assert.equal(boot.match(/M-mode/g)?.length,1)

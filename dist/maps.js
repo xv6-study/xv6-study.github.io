@@ -74,26 +74,28 @@ return {
    <div class="direct sky">${arrow()}<div><strong>MMIO</strong><small>${t('Runtime','Khi vận hành')}</small><strong>IRQ</strong></div>${arrow('up')}</div>
    <div class="architectureBoot" role="group" aria-label="${t('Boot sequence','Luồng khởi động')}">
     <div class="architectureBootExit gold">
-     <div class="architectureBootShelf"><span class="architectureMode">M-mode</span></div>
      <span class="architectureMret violet" role="img" aria-label="start() → mret → main()">${arrow('up')}<code>mret</code></span>
     </div>
     <section class="architectureBootFrame gold">
+     <div class="architectureBootRail">
+      <span class="architectureMode">M-mode</span>
+      <h3>${t('Boot only','Chỉ lúc khởi động')}</h3>
+     </div>
      ${group('Firmware','','gold architectureBootStage',
        b('firmware','QEMU Boot ROM','-bios none'),'pulse')}
      <span class="architectureBootArrow" aria-hidden="true">${arrow('right')}</span>
      ${group(t('Kernel startup code','Mã khởi động kernel'),'','violet architectureBootStage',
        b('boot','xv6',namesOf('kernel/boot/entry.S','kernel/boot/start.c')),'code')}
-     <h3>${t('Boot only','Chỉ lúc khởi động')}</h3>
     </section>
    </div>
   </div>`+
   group('Hardware',t('Emulated by QEMU virt','Máy ảo QEMU virt'),'sky',
    '<div class="architectureHardware">'+
-    hardwareGroup(t('Processing and memory','Xử lý và bộ nhớ'),
+    hardwareGroup('Processing and Memory',
       b('cpu','CPU','RISC-V'),b('ram','RAM','128 MiB'))+
-    hardwareGroup(t('I/O devices','Thiết bị I/O'),
+    hardwareGroup('I/O Devices',
       b('uart','UART0','IRQ 10'),b('disk','VirtIO',t('Disk · IRQ 1','Đĩa · IRQ 1')))+
-    hardwareGroup(t('Interrupt control','Điều khiển ngắt'),
+    hardwareGroup('Interrupt Control',
       b('plic','PLIC',t('Interrupt controller','Interrupt Controller')))+
    '</div>','chip'),
  kernel:kernelDiagram(lang,b,icon,focus),

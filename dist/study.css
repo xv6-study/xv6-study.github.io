@@ -355,54 +355,62 @@ pre.fullSource em{width:48px}
 
 .architectureSharedNotes{display:flex;flex-wrap:wrap;gap:4px 12px}
 .architectureSharedNotes code{color:var(--tone)}
-/* One boot outline crosses the privilege boundary. The two grids share tracks
-   so the main() cap, mret shaft and startup block align without measuring DOM. */
+/* Three adjoining pieces share one rectangular boot outline across
+   the privilege boundary. The runtime lane stays separate. */
 .architectureKernelBase,.bootrow{
  --boot-columns:minmax(0,1fr) 24px minmax(0,1.25fr);
- --boot-arm:var(--boot-columns)
+ --boot-arm:var(--boot-columns);--boot-rail:29px
 }
 .architectureKernelBase{
  --edge:calc(-1px - var(--panelpad));
  margin:var(--tight) var(--edge) var(--edge)
 }
 .architectureBootCapGrid,.architectureBoot{min-width:0;margin-right:var(--tight)}
-.architectureBootCapGrid,.architectureBootExit{display:grid;grid-template-columns:var(--boot-arm)}
 .architectureBootCapGrid{grid-column:2}
-.architectureBootCap,.architectureBootExit,.architectureBootFrame{--boot-line:1px solid rgba(var(--rgb),.75)}
+.architectureBootCap,.architectureBootExit,.architectureBootFrame{
+ --boot-line:1px solid rgba(var(--rgb),.75);
+ border-inline:var(--boot-line);background:rgba(var(--rgb),.04)
+}
+.architectureBootCap,.architectureBootExit{display:grid;grid-template-columns:var(--boot-rail) var(--boot-arm)}
 .architectureBootCap{
- grid-column:-2/-1;position:relative;padding:var(--tight);
- border:var(--boot-line);border-bottom:none;border-radius:var(--radius-block) var(--radius-block) 0 0
+ border-top:var(--boot-line);border-radius:var(--radius-block) var(--radius-block) 0 0;
+ padding-block:var(--tight)
 }
 .architectureBoot{margin-bottom:var(--space)}
-.architectureBootExit{position:relative}
-.architectureBootShelf{
- grid-column:1/-2;margin:var(--space) var(--space) 0 0;
- border-left:var(--boot-line);border-top:var(--boot-line);border-top-left-radius:var(--radius-block)
+.architectureBootExit{--boot-divider:1px dashed rgba(var(--rgb),.56)}
+.architectureBootExit::before{
+ content:"";grid-area:1/1/2/-2;align-self:center;border-top:var(--boot-divider)
 }
 .architectureMode{
  display:inline-block;white-space:nowrap;font-size:12px;font-weight:550;line-height:1.5;
  color:var(--tone);background:rgba(var(--rgb),.13);border-radius:var(--radius-pill);padding:1px 7px
 }
-.architectureBootShelf .architectureMode{margin:var(--tight);position:relative;z-index:1}
 .architectureMret{
- grid-column:-2/-1;position:relative;display:grid;grid-template-columns:1fr 12px 1fr;align-items:center;
- border-right:var(--boot-line);padding:3px 0 3px 1px
+ grid-area:1/-2/2/-1;display:grid;grid-template-columns:minmax(0,1fr) 12px minmax(0,1fr);align-items:center;
+ padding-block:3px
 }
-/* Round the inside of the L, joining the top of the M-mode shelf to the cap. */
-.architectureMret::before{
- content:"";position:absolute;top:0;right:calc(100% - 1px);width:var(--space);height:var(--space);
- border-right:var(--boot-line);border-bottom:var(--boot-line);border-bottom-right-radius:var(--space)
-}
-.architectureMret .up{grid-column:2;color:var(--tone)}
-.architectureMret code{color:var(--tone);margin-left:6px;font-size:13px}
-.architectureBootTarget{border-color:var(--tone)}
+.architectureMret::before,.architectureMret::after{content:"";grid-row:1;border-top:var(--boot-divider)}
+.architectureMret::before{grid-column:1;margin-right:5px}
+.architectureMret::after{grid-column:3;margin-left:43px}
+.architectureMret .up{grid-area:1/2;color:var(--tone)}
+.architectureMret code{grid-area:1/3;color:var(--tone);margin-left:6px;font-size:13px}
+.architectureBootTarget{grid-column:-2/-1;width:auto;min-width:0;margin-inline:var(--tight);border-color:var(--tone)}
 .architectureBootTarget code{white-space:nowrap}
 .architectureBootFrame{
- display:grid;grid-template-columns:var(--boot-columns);grid-template-areas:"rom handoff startup" "caption caption caption";
- border:var(--boot-line);border-top:none;border-radius:0 0 var(--radius-block) var(--radius-block);
- background:rgba(var(--rgb),.04)
+ display:grid;grid-template-columns:var(--boot-rail) var(--boot-columns);
+ grid-template-areas:"rail rom handoff startup" "rail . . .";grid-template-rows:auto 1fr;
+ border-bottom:var(--boot-line);border-radius:0 0 var(--radius-block) var(--radius-block);
+ padding-bottom:var(--tight)
 }
-.architectureBootFrame>h3{grid-area:caption;color:var(--tone);margin:var(--tight);font-size:14px;font-weight:620}
+.architectureBootRail{
+ grid-area:rail;display:flex;flex-direction:column;align-items:center;
+ justify-content:space-between;gap:8px;padding-block:2px 4px
+}
+.architectureBootRail>.architectureMode,.architectureBootRail>h3{
+ writing-mode:vertical-rl;transform:rotate(180deg)
+}
+.architectureBootRail>.architectureMode{padding:7px 1px}
+.architectureBootRail>h3{color:var(--tone);margin:0;font-size:12px;font-weight:620;white-space:nowrap}
 .architectureBootStage{margin-inline:var(--tight);padding:var(--tight);display:flex;flex-direction:column}
 .architectureBootStage.gold{grid-area:rom}
 .architectureBootStage.violet{grid-area:startup}
@@ -412,10 +420,10 @@ pre.fullSource em{width:48px}
 .architectureBootArrow{grid-area:handoff;place-self:center}
 .architectureBootArrow .arrow.right{width:24px}
 @container blue (max-width:620px){
- .architectureKernelBase,.bootrow{--boot-columns:minmax(0,1fr);--boot-arm:14% minmax(0,1fr)}
- .architectureBootFrame{grid-template-areas:"startup" "handoff" "rom" "caption";row-gap:4px}
- .architectureBootArrow .arrow.right{transform:rotate(-90deg);width:20px}
+ .architectureKernelBase,.bootrow{--boot-columns:minmax(0,1fr);--boot-arm:var(--boot-columns);--boot-rail:25px}
+ .architectureBootFrame{grid-template-areas:"rail startup" "rail handoff" "rail rom";grid-template-rows:auto auto auto;row-gap:4px}
  .architectureBootArrow{padding-block:4px}
+ .architectureBootArrow .arrow.right{transform:rotate(-90deg);width:20px}
 }
 .architectureShared .unit{border-style:dashed}
 .unitrow:has(>.architectureSession){grid-template-columns:minmax(0,1.5fr) repeat(2,minmax(0,1fr))}

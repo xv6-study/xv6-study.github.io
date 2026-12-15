@@ -21,7 +21,7 @@ test('Hardware groups fit narrow diagrams and preserve all five device details',
  await hardware.waitFor()
  await page.evaluate(()=>document.fonts.ready)
  const groups=hardware.locator('[role=group]')
- assert.deepEqual(await groups.locator('h4').allTextContents(),['Xử lý và bộ nhớ','Thiết bị I/O','Điều khiển ngắt'])
+ assert.deepEqual(await groups.locator('h4').allTextContents(),['Processing and Memory','I/O Devices','Interrupt Control'])
  assert.deepEqual(await hardware.locator('strong').allTextContents(),['CPU','RAM','UART0','VirtIO','PLIC'])
  assert.deepEqual(await hardware.locator('small').allTextContents(),['RISC-V','128 MiB','IRQ 10','Đĩa · IRQ 1','Interrupt Controller'])
  for(const width of [320,390,768,1021,1440]){

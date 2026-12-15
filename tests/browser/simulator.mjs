@@ -1005,36 +1005,44 @@ test('Architecture separates firmware and xv6 startup and labels each privilege 
  const frame=page.locator('#blocks .architectureBootFrame')
  const arm=page.locator('#blocks .architectureBootCap')
  const exit=page.locator('#blocks .architectureBootExit')
- assert.equal(await frame.locator(':scope > h3').textContent(),'Chỉ lúc khởi động')
- assert.equal(await exit.locator('.architectureMode').textContent(),'M-mode')
+ assert.equal(await frame.locator('.architectureBootRail > h3').textContent(),'Chỉ lúc khởi động')
+ assert.equal(await frame.locator('.architectureBootRail > .architectureMode').textContent(),'M-mode')
  assert.equal(await arm.locator('[data-unit="core"] .architectureMode').textContent(),'S-mode')
  assert.equal(await frame.locator('.architectureBootStage').count(),2)
  assert.equal(await frame.locator('.direct, .architectureMret, [data-unit="core"]').count(),0)
  assert.deepEqual(await stages.locator('[data-unit]').evaluateAll(nodes=>nodes.map(node=>node.dataset.unit)),['firmware','boot'])
  assert.match(await stages.nth(1).locator('.architectureFileNames').textContent(),/entry\.S.*start\.c/)
  const mret=page.locator('#blocks .architectureMret .arrow.up')
- for(const width of [320,390,768,1440]){
+ assert.equal(await exit.evaluate(el=>getComputedStyle(el,'::before').borderTopStyle),'dashed')
+ assert.deepEqual(await mret.evaluate(el=>['::before','::after'].map(p=>getComputedStyle(el.parentElement,p).borderTopStyle)),['dashed','dashed'])
+ for(const width of [320,390,768,1021,1440]){
   await page.setViewportSize({width,height:900})
   const border=await frame.boundingBox(), cap=await arm.boundingBox(), join=await exit.boundingBox()
-  const badge=await exit.locator('.architectureMode').boundingBox()
-  const heading=await frame.locator(':scope > h3').boundingBox()
+  const badge=await frame.locator('.architectureBootRail > .architectureMode').boundingBox()
+  const heading=await frame.locator('.architectureBootRail > h3').boundingBox()
   const runtime=await page.locator('#blocks .bootrow .direct').boundingBox()
   const right=r=>r.x+r.width, bottom=r=>r.y+r.height
   assert.ok(right(runtime)<=border.x && right(border)<=width)
   // Both halves of the boot outline meet at the kernel boundary.
-  assert.ok(cap.x>border.x && Math.abs(right(cap)-right(join))<1 && Math.abs(right(join)-right(border))<1)
+  for(const part of [cap,join]){
+   assert.ok(Math.abs(part.x-border.x)<1 && Math.abs(right(part)-right(border))<1)
+  }
   assert.ok(Math.abs(bottom(cap)-join.y)<1 && Math.abs(bottom(join)-border.y)<1)
-  assert.ok(Math.abs(badge.x-heading.x)<1 && badge.y>=join.y && bottom(badge)<=border.y)
+  assert.ok(Math.abs(badge.x+badge.width/2-heading.x-heading.width/2)<1)
+  assert.ok(badge.y>=border.y && bottom(badge)<heading.y)
+  for(const label of await frame.locator('.architectureBootRail > *').all()){
+   assert.equal(await label.evaluate(el=>getComputedStyle(el).writingMode),'vertical-rl')
+  }
   assert.ok(heading.x>=border.x && bottom(heading)<=bottom(border))
   for(const part of await frame.locator('.architectureBootStage, .architectureBootArrow').all()){
    const box=await part.boundingBox()
    assert.ok(box.x>=border.x && box.x+box.width<=border.x+border.width)
-   assert.ok(box.y>=border.y && bottom(box)<=heading.y)
+   assert.ok(box.y>=border.y && bottom(box)<=bottom(border) && box.x>=Math.max(right(badge),right(heading)))
   }
   const target=await core.boundingBox(), arrow=await mret.boundingBox(), startup=await stages.nth(1).boundingBox()
   const x=arrow.x+arrow.width/2
   assert.ok(target.y+target.height<=arrow.y && arrow.y+arrow.height<=border.y)
-  assert.ok(right(badge)<arrow.x && Math.abs(x-target.x-target.width/2)<1)
+  assert.ok(right(badge)<arrow.x && Math.abs(x-target.x-target.width/2)<1, JSON.stringify({width, target, arrow, badge, join, cap}))
   assert.ok(target.x>=cap.x && right(target)<=right(cap) && target.y>=cap.y && bottom(target)<=bottom(cap))
   assert.ok(x>target.x && x<target.x+target.width && x>startup.x && x<startup.x+startup.width)
   assert.equal(await mret.evaluate(el=>new DOMMatrix(getComputedStyle(el).transform).d),-1)
