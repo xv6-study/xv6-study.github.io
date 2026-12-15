@@ -993,9 +993,13 @@ test('Architecture separates firmware and xv6 startup and labels each privilege 
  const page=await openLab(t,'#so-do/kien-truc')
  const stages=page.locator('#blocks .architectureBootStage')
  await stages.first().waitFor()
- assert.deepEqual(await stages.locator('.gtitle>span').allTextContents(),['M-mode','M-mode','S-mode'])
- assert.deepEqual(await stages.locator('[data-unit]').evaluateAll(nodes=>nodes.map(node=>node.dataset.unit)),['firmware','boot','core'])
- assert.equal(await stages.nth(1).locator('.architectureFileNames').textContent().then(x=>x.includes('entry.S')&&x.includes('start.c')),true)
+ const core=page.locator('#blocks [data-unit="core"]')
+ assert.equal(await core.evaluate(el=>el.closest('.cluster').querySelector('.gtitle h3').textContent),'Kernel Space')
+ assert.equal(await core.evaluate(el=>el.closest('.cluster').querySelector('.gtitle>span').textContent),'S-mode')
+ assert.deepEqual(await stages.locator('.gtitle>span').allTextContents(),['M-mode','M-mode'])
+ assert.deepEqual(await stages.locator('[data-unit]').evaluateAll(nodes=>nodes.map(node=>node.dataset.unit)),['firmware','boot'])
+ assert.match(await stages.nth(1).locator('.architectureFileNames').textContent(),/entry\.S.*start\.c/)
+ const mret=page.locator('#blocks .architectureMret .arrow.up')
  for(const width of [320,390,768,1440]){
   await page.setViewportSize({width,height:900})
   for(const stage of await stages.all()){
@@ -1003,8 +1007,22 @@ test('Architecture separates firmware and xv6 startup and labels each privilege 
    const badge=await stage.locator('.gtitle>span').boundingBox()
    assert.ok(badge && frame.x>=0 && frame.x+frame.width<=width && badge.x+badge.width<=frame.x+frame.width)
   }
+  const target=await core.boundingBox(), arrow=await mret.boundingBox(), startup=await stages.nth(1).boundingBox()
+  const x=arrow.x+arrow.width/2
+  assert.ok(target.y+target.height<=arrow.y && arrow.y+arrow.height<=startup.y)
+  assert.ok(x>target.x && x<target.x+target.width && x>startup.x && x<startup.x+startup.width)
+  assert.equal(await mret.evaluate(el=>new DOMMatrix(getComputedStyle(el).transform).d),-1)
+  const shared=await page.locator('#blocks .architectureShared').boundingBox()
+  assert.ok(shared.y+shared.height<=target.y && shared.width>target.width)
+  for(const role of await page.locator('#blocks .sessionRole').all()){
+   assert.ok(await role.evaluate(el=>{
+    const box=el.getBoundingClientRect(), parts=Array.from(el.children,c=>c.getBoundingClientRect())
+    const center=(Math.min(...parts.map(r=>r.left))+Math.max(...parts.map(r=>r.right)))/2
+    return Math.abs(center-box.x-box.width/2)<1 && el.scrollWidth<=el.clientWidth+1
+   }))
+  }
  }
- await stages.nth(2).locator('[data-unit="core"]').click()
+ await core.click()
  await page.waitForSelector('#unitinfo h2')
  assert.equal(await page.textContent('#unitinfo h2'),'Khởi tạo và tài nguyên')
  assert.match(await page.textContent('#unitinfo'),/main\(\)/)

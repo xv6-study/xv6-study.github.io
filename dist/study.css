@@ -8,7 +8,7 @@
 #terms .heading{flex-wrap:wrap}
 @media(min-width:1021px) and (max-width:1110px){#repo span{display:none}}
 .studyhead{margin:24px 0 20px}
-.viewtabs,.bluehead,.gtitle,.buildrow,.bootpath,.quick,.readings,.donebar,.donebar label,.meta,.completion,.stepcircle{display:flex;align-items:center}
+.viewtabs,.bluehead,.gtitle,.buildrow,.quick,.readings,.donebar,.donebar label,.meta,.completion,.stepcircle{display:flex;align-items:center}
 .viewtabs button{color:var(--dim);font-weight:580;font-size:14px;height:35px;padding:0 16px}
 .stepsmenu button:hover{background:#202436;color:#fff}
 .studygrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(360px,32%);gap:var(--gap);align-items:start}
@@ -29,7 +29,7 @@
 .apex .unit{background:#201c39;border-color:#7662b9}
 .apex.green .unit{background:#16322e;border-color:#3aab91}
 .apex strong{font-size:15px;font-family:var(--mono)}
-.split,.edges,.unitrow,.bootrow{display:grid;gap:var(--space);grid-template-columns:repeat(2,minmax(0,1fr))}
+.split,.edges,.unitrow{display:grid;gap:var(--space);grid-template-columns:repeat(2,minmax(0,1fr))}
 /* The caption occupies its own track next to the trunk, above the two branches. */
 .fork{position:relative;display:grid;grid-template-columns:1fr 1fr;min-height:30px;padding-bottom:12px;align-items:center}
 .fork:before,.fork:after{content:'';position:absolute;border-left:1.5px solid var(--wire)}
@@ -53,7 +53,7 @@
 @media(max-width:420px){.architectureIO .unitrow{grid-template-columns:minmax(0,1fr)}}
 .col3{grid-template-columns:repeat(3,minmax(0,1fr))}.col4{grid-template-columns:repeat(4,minmax(0,1fr))}.col5{grid-template-columns:repeat(5,minmax(0,1fr))}
 .host{margin-top:var(--space)}
-.buildrow,.bootpath{justify-content:center;gap:16px}
+.buildrow{justify-content:center;gap:16px}
 .buildrow{margin-top:15px;color:#8491ad}
 .buildrow code{color:#c4d2e8}
 /* Arrows are single shapes. Neither text nor background masks cut the shaft. */
@@ -65,9 +65,7 @@
 .double span:first-child{text-align:right}
 .double .down{color:#b7a1ff}.double .up{color:#68e4bc}
 .junction span{padding:4px 0;text-wrap:balance}
-.bootrow{grid-template-columns:24% minmax(0,1fr);align-items:stretch}
-.bootrow>.cluster{margin:var(--space) 0;border-style:dashed}
-.bootpath{gap:10px}.bootpath .arrow.right{width:24px;color:var(--tone)}
+.bootrow,.architectureKernelBase{display:grid;grid-template-columns:24% minmax(0,1fr);gap:var(--space)}
 .direct{display:flex;align-items:center;justify-content:center;gap:8px;padding:3px 0}
 .direct i{color:var(--tone)}
 .direct strong,.direct small{display:block;text-align:center;line-height:1.65}
@@ -160,7 +158,6 @@ p.finished{color:var(--green);margin-top:15px}
  #mapcontent{padding:14px;--panelpad:10px;--space:9px;--tight:6px}
  .unit{padding-inline:6px}.unit small{font-size:12px}
  .gtitle{gap:6px}
- .bootpath .arrow.right{width:17px}.bootpath{gap:6px}
 }
 @container blue (max-width:560px){
  #mapcontent{padding:10px;--panelpad:8px;--space:7px;--tight:5px}
@@ -170,9 +167,8 @@ p.finished{color:var(--green);margin-top:15px}
  .col4{grid-template-columns:repeat(2,minmax(0,1fr))}
  .col5{grid-template-columns:repeat(6,1fr)}.col5 button{grid-column:span 2}.col5 button:nth-child(n+4){grid-column:span 3}
  .gtitle h3{font-size:14px}.gtitle>span{font-size:12px}
- .bootrow{grid-template-columns:max(86px,22%) minmax(0,1fr)}
- .bootpath{flex-direction:column;gap:3px}
- .bootpath .arrow.right,.buildrow .arrow.right{width:12px;height:20px;clip-path:var(--arrow-down)}
+ .bootrow,.architectureKernelBase{grid-template-columns:max(86px,22%) minmax(0,1fr)}
+ .buildrow .arrow.right{width:12px;height:20px;clip-path:var(--arrow-down)}
  .unit .icon{display:none}
  .gtitle{flex-wrap:wrap}
  .direct strong{font-size:13px}
@@ -191,10 +187,8 @@ p.finished{color:var(--green);margin-top:15px}
  .col3 .unit:last-child strong,.col3 .unit:last-child small{display:inline}
  .col3 .unit:last-child small{margin-left:6px}
  #mapcontent{padding:8px;--panelpad:6px}
- .bootrow .gtitle>span{display:none}
  .gtitle{margin:2px 0 7px}.gtitle h3{font-size:13px}
- .bootrow .gtitle .icon{display:none}
- .direct strong{font-size:12px}.direct small{display:none}
+ .direct strong{font-size:12px}
 }
 @media(max-width:380px){.viewtabs button{font-size:12px;padding:0 2px}.viewtabs{gap:0}nav button{font-size:12px}.stepsmenu button{font-size:12.5px;padding:5px 3px}}
 @media(max-width:410px){
@@ -347,30 +341,38 @@ pre.fullSource em{width:48px}
 .onlyRange{font:13px var(--mono);color:var(--dim);margin-right:auto}
 
 .architectureShared{display:grid;grid-template-columns:minmax(0,1fr);margin-top:var(--tight)}
+.architectureKernelBase{margin-top:var(--tight)}
 .architectureSharedNotes{display:flex;flex-wrap:wrap;gap:4px 12px}
 .architectureSharedNotes code{color:var(--tone)}
-.architectureBoot .architectureBootPath{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1.15fr) auto minmax(0,1fr);align-items:stretch;gap:5px}
-.architectureBootPath .unit{min-width:0}
-.architectureBoot .architectureBootStage{padding:var(--tight);display:flex;flex-direction:column}
-.architectureBootStage .gtitle{display:flex;align-items:flex-start;flex-wrap:nowrap;gap:5px;margin:0 0 var(--tight)}
+/* The last boot stage rises to main() inside Kernel Space. Keep the hardware lane separate. */
+.architectureBoot{display:grid;grid-template-areas:"label . mret" "rom handoff startup";grid-template-columns:minmax(0,1fr) auto minmax(0,1.25fr);gap:4px 6px;margin-bottom:var(--space)}
+.architectureBootOnly{grid-area:label;place-self:center;font-size:12px;color:var(--dim);text-align:center}
+.architectureBootStage{padding:var(--tight);display:flex;flex-direction:column}
+.architectureBootStage.gold{grid-area:rom}
+.architectureBootStage.violet{grid-area:startup}
+.architectureBootStage .gtitle{align-items:flex-start;flex-wrap:nowrap;gap:5px;margin:0 0 var(--tight)}
 .architectureBootStage .gtitle h3{font-size:13px;line-height:1.25;min-width:0}
-.architectureBootStage .gtitle>span{display:block;font-size:12px;white-space:nowrap}
+.architectureBootStage .gtitle>span{font-size:12px;white-space:nowrap}
 .architectureBootStage .gtitle .icon{display:none}
-.architectureBootArrow{display:flex;flex-direction:column;justify-content:center;align-items:center;color:var(--tone);gap:2px}
-.architectureBootArrow code{font-size:11px}
-.architectureBootPath .architectureBootTarget{border-color:var(--tone)}
-@container blue (max-width:690px){
- .architectureBoot .architectureBootPath{grid-template-columns:minmax(0,1fr)}
- .architectureBootArrow{flex-direction:row;gap:5px}
- .architectureBootPath .architectureBootArrow .arrow.right{transform:rotate(90deg);width:18px;height:12px;clip-path:var(--arrow-right)}
+.architectureBootArrow{grid-area:handoff;place-self:center}
+.architectureBootArrow .arrow.right{width:24px}
+.architectureMret{grid-area:mret;display:grid;grid-template-columns:1fr 12px 1fr;align-items:center;min-height:34px;padding-top:3px}
+.architectureMret .up{grid-column:2;color:var(--tone)}
+.architectureMret code{color:var(--tone);margin-left:6px;font-size:13px}
+.architectureBootTarget{grid-column:2;border-color:var(--tone)}
+.architectureBootTarget code{white-space:nowrap}
+@container blue (max-width:620px){
+ .architectureBoot{grid-template-areas:"mret" "startup" "handoff" "rom";grid-template-columns:minmax(0,1fr)}
+ .architectureBootArrow .arrow.right{transform:rotate(-90deg);width:20px}
+ .architectureBootArrow{padding-block:4px}
+ .architectureBootOnly{grid-area:mret;justify-self:start;width:45%;text-wrap:balance}
 }
-
 .architectureShared .unit{border-style:dashed}
 .unitrow:has(>.architectureSession){grid-template-columns:minmax(0,1.5fr) repeat(2,minmax(0,1fr))}
 .architectureSession small{margin-top:6px}
-.sessionRole{display:grid;grid-template-columns:4.4em auto minmax(0,1fr);align-items:baseline;gap:5px;text-align:left;line-height:1.45}
+.sessionRole{display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:0 5px;text-align:center;line-height:1.45}
 .sessionRole+.sessionRole{margin-top:4px}
-.sessionRole .architectureFileNames{text-align:right}
+.sessionRole .architectureFileNames{flex:none}
 .sessionCommands{white-space:nowrap}
 @container blue (max-width:720px){
  .unitrow:has(>.architectureSession){grid-template-columns:repeat(2,minmax(0,1fr))}

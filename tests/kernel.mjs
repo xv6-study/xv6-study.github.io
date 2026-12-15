@@ -90,19 +90,21 @@ for(const lang of ['en','vi']){
  assert(common && ['arch/','lock/','lib/'].every(dir=>common.includes(dir)))
  assert.deepEqual(listed(common),['shared'])
  assert.match(common,/<button class="unit [^"]*" data-unit="shared"/)
- const boot=ar.slice(ar.indexOf('class="cluster gold architectureBoot"'),ar.indexOf('class="cluster sky"><div class="gtitle"',ar.indexOf('class="cluster gold architectureBoot"')))
- assert(boot.includes('<code>mret</code>'))
- assert.deepEqual(listed(boot),['firmware','boot','core'])
+ const kernel=ar.slice(ar.indexOf('<h3>Kernel Space'),ar.indexOf('<div class="bootrow">'))
+ assert.match(kernel,/<h3>Kernel Space<\/h3><span>S-mode<\/span>.*?architectureShared.*?data-unit="core".*?main\(\).*?main\.c/s)
+ assert(kernel.includes(lang==='en'?'Kernel initialization':'Khởi tạo kernel'))
+ const boot=ar.slice(ar.indexOf('<div class="architectureBoot"'),ar.indexOf('<section class="cluster sky"><div class="gtitle"'))
+ assert.deepEqual(listed(boot),['firmware','boot'])
  const stages=[...boot.matchAll(/architectureBootStage"><div class="gtitle">.*?<h3>(.*?)<\/h3><span>(.*?)<\/span>.*?<\/section>/gs)]
  assert.deepEqual(stages.map(([,name,mode])=>[name,mode]),[
   ['Firmware','M-mode'],
-  [lang==='en'?'xv6 startup':'Khởi động xv6','M-mode'],
-  [lang==='en'?'Kernel runtime':'Kernel vận hành','S-mode']
+  [lang==='en'?'Kernel startup code':'Mã khởi động kernel','M-mode']
  ])
  assert(!/entry\.S|start\.c/.test(stages[0][0]))
  assert(/entry\.S.*start\.c/s.test(stages[1][0]))
- assert(boot.indexOf(stages[1][0])<boot.indexOf('<code>mret</code>')&&boot.indexOf('<code>mret</code>')<boot.indexOf(stages[2][0]))
- assert.match(ar,/class="direct sky".*?MMIO.*?IRQ.*?class="cluster gold architectureBoot"/s)
+ assert.match(boot,/architectureMret[^>]*>.*?class="arrow up".*?<code>mret<\/code>/s)
+ assert.match(ar,/class="direct sky".*?MMIO.*?IRQ.*?class="architectureBoot"/s)
+ assert(boot.includes(lang==='en'?'Boot only':'Chỉ lúc khởi động'))
 }
 
 for(const lang of ['en','vi']){

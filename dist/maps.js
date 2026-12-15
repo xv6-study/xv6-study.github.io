@@ -49,31 +49,34 @@ return {
  'kien-truc':group('User Space','U-mode','green',
    row(b('init',sessionTitle[lang],
          `<span class="sessionRole">${namesOf('user/init.c')}<span aria-hidden="true">→</span><span>${t('Starts the shell','Khởi chạy shell')}</span></span>
-          <span class="sessionRole">${namesOf('user/sh.c')}<span aria-hidden="true">→</span><span>${t('Reads commands','Nhận lệnh')} · Job Control <span class="sessionCommands">(<code>jobs</code>, <code>fg</code>, <code>bg</code>)</span></span></span>`,
+          <span class="sessionRole">${namesOf('user/sh.c')}<span aria-hidden="true">→</span><span>${t('Reads commands','Nhận lệnh')} · Job Control</span> <span class="sessionCommands">(<code>jobs</code>, <code>fg</code>, <code>bg</code>)</span></span>`,
          'architectureSession'),
        b('apps',t('Applications','Ứng dụng'),namesOf('user/cat.c','user/echo.c','user/grep.c','user/ttydemo.c','user/spin.c')),
        b('stub',t('Library and syscall stubs','Thư viện và System Call Stubs'),namesOf('user/ulib.c','user/usys.S')))+
    row(b('userFsTools',t('File System utilities','Tiện ích File System'),namesOf('user/ls.c','user/mkdir.c','user/rm.c','user/ln.c')),
        b('userTests',t('Test programs','Chương trình kiểm thử'),namesOf('user/usertests.c','user/forktest.c'))),'process')+
    `<div class="junction double"><span>${t('ecall to kernel','ecall vào kernel')}</span>${arrow()}${arrow('up')}<span>${t('sret to user','sret về user')}</span></div>`+
-  group('Kernel Space',t('S-mode at runtime','S-mode khi vận hành'),'violet',
+  group('Kernel Space','S-mode','violet',
    row(b('syscall',t('Traps and system calls','Trap và System Call'),namesOf('kernel/trap/trap.c','kernel/trap/syscall.c')),b('process','Processes',namesOf('kernel/proc/proc.c','kernel/proc/sysproc.c')),b('memory','Memory',namesOf('kernel/mm/vm.c','kernel/mm/kalloc.c')))+
    '<div class="architectureSubsystems">'+
     b('files','File System',namesOf('kernel/fs/fs.c','kernel/fs/file.c'))+
     group('I/O Management','','sky architectureIO',
      row(b('tty','TTY Layer',namesOf('kernel/tty/console.c','kernel/tty/termios.h')),b('drivers','Device Drivers',namesOf('kernel/drivers/uart.c','kernel/drivers/plic.c','kernel/drivers/virtio_disk.c'))))+
-   '</div>'+sharedKernel(),'chip')+
-  `<div class="bootrow"><div class="direct sky">${arrow()}<div><strong>MMIO</strong><small>${t('Runtime','Khi vận hành')}</small><strong>IRQ</strong></div>${arrow('up')}</div>${group(t('Boot sequence','Luồng khởi động'),t('Boot only','Chỉ lúc khởi động'),'gold architectureBoot',
-    '<div class="bootpath architectureBootPath">'+
-    group('Firmware','M-mode','gold architectureBootStage',
-      b('firmware','QEMU Boot ROM','-bios none'),'pulse')+
-    '<span class="architectureBootArrow" aria-hidden="true">'+arrow('right')+'</span>'+
-    group(t('xv6 startup','Khởi động xv6'),'M-mode','violet architectureBootStage',
-      b('boot',t('Kernel bootstrap','Mã khởi động'),namesOf('kernel/boot/entry.S','kernel/boot/start.c')),'code')+
-    '<span class="architectureBootArrow"><code>mret</code>'+arrow('right')+'</span>'+
-    group(t('Kernel runtime','Kernel vận hành'),'S-mode','violet architectureBootStage',
-      b('core','main()',namesOf('kernel/boot/main.c'),'architectureBootTarget'),'chip')+
-    '</div>','pulse')}</div>`+
+   '</div>'+sharedKernel()+'<div class="architectureKernelBase">'+
+   b('core',t('Kernel initialization','Khởi tạo kernel'),'<code>main()</code> · '+namesOf('kernel/boot/main.c'),'architectureBootTarget')+
+   '</div>','chip')+
+  `<div class="bootrow">
+   <div class="direct sky">${arrow()}<div><strong>MMIO</strong><small>${t('Runtime','Khi vận hành')}</small><strong>IRQ</strong></div>${arrow('up')}</div>
+   <div class="architectureBoot" role="group" aria-label="${t('Boot sequence','Luồng khởi động')}">
+    <small class="architectureBootOnly">${t('Boot only','Chỉ lúc khởi động')}</small>
+    ${group('Firmware','M-mode','gold architectureBootStage',
+      b('firmware','QEMU Boot ROM','-bios none'),'pulse')}
+    <span class="architectureBootArrow" aria-hidden="true">${arrow('right')}</span>
+    ${group(t('Kernel startup code','Mã khởi động kernel'),'M-mode','violet architectureBootStage',
+      b('boot','xv6',namesOf('kernel/boot/entry.S','kernel/boot/start.c')),'code')}
+    <span class="architectureMret violet" role="img" aria-label="start() → mret → main()">${arrow('up')}<code>mret</code></span>
+   </div>
+  </div>`+
   group('Hardware',t('Emulated by QEMU virt','Máy ảo QEMU virt'),'sky',
    row(b('cpu','CPU','RISC-V'),b('ram','RAM','128 MiB'),b('uart','UART0','IRQ 10'),b('plic','PLIC',t('Interrupt controller','Interrupt Controller')),b('disk','VirtIO',t('Disk · IRQ 1','Đĩa · IRQ 1'))),'chip'),
  kernel:kernelDiagram(lang,b,icon,focus),
