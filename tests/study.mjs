@@ -101,7 +101,8 @@ assert.equal(tree.length,10)
 for(const id of tree){
  const item=ttyFunctions[id]
  for(const [peer] of item.peers??[[item.peer]])assert(units(en.tty).includes(peer),id)
- for(const lang of ['en','vi'])assert(diagrams(lang)['tty-functions'].includes(lang==='vi'&&id==='ttyIO'?'Quản lý vào/ra':item[lang][0]))
+ const title={ttyIO:'Input/Output',multiTTY:'Multi-TTY',ttyJobs:'Job Control &amp; Signals'}[id]??item.en[0]
+ for(const lang of ['en','vi'])assert(diagrams(lang)['tty-functions'].includes('<strong>'+title+'</strong>'))
 }
 console.log('OK: three functional groups, six responsibility cards and all console.c links.')
 

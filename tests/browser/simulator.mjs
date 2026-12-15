@@ -967,8 +967,8 @@ test('diagram picker shares the title row and preserves selection across layouts
 test('TTY function groups use three coloured columns and stack on phones',async t=>{
  const page=await openLab(t,'#so-do/tty-functions')
  const overview=page.locator('.ttyFunctionOverview'), groups=overview.locator('.functionBranches > section')
- assert.deepEqual(await groups.locator('.fnGroup strong').allTextContents(),['Quản lý dữ liệu','Quản lý terminal','Phối hợp với tiến trình'])
- assert.deepEqual(await groups.locator('.fnCaption').allTextContents(),[
+ assert.deepEqual(await groups.locator('.fnGroup strong').allTextContents(),['Data Management','Terminal Management','Process Coordination'])
+ assert.deepEqual(await groups.locator('.fnItem strong').allTextContents(),[
   'Input/Output','Line Discipline','Terminal Configuration','Multi-TTY','Job Control & Signals','Synchronization'
  ])
  for(const width of [320,390,1021,1440]){
@@ -1001,7 +1001,7 @@ test('TTY function groups use three coloured columns and stack on phones',async 
 test('TTY function diagram keeps input and output together without losing code links',async t=>{
  const page=await openLab(t,'#so-do/tty-functions')
  const unit=page.locator('#blocks [data-unit="ttyIO"]')
- assert.equal(await unit.locator('strong').textContent(),'Quản lý vào/ra')
+ assert.equal(await unit.locator('strong').textContent(),'Input/Output')
  assert.equal(await page.locator('#blocks [data-unit="ttyInput"], #blocks [data-unit="ttyOutput"]').count(),0)
  await unit.click()
  assert.equal(await page.locator('#unitinfo h2').textContent(),'Quản lý đầu vào và đầu ra')

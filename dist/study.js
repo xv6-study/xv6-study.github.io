@@ -43,7 +43,7 @@ function setup(){
  $('unitdialog').querySelector('button').onclick=()=>$('unitdialog').close()
  $('unitdialog').onclick=e=>{if(e.target===$('unitdialog'))$('unitdialog').close()}
 }
-const names={'ma-nguon':'Cấu trúc mã nguồn','kien-truc':'Kiến trúc dự án',kernel:'Kernel và phần cứng',tty:'Bên trong console.c','tty-functions':'Các nhóm chức năng TTY','user-space':'User Space của đồ án'}
+const names={'ma-nguon':'Cấu trúc mã nguồn','kien-truc':'Kiến trúc dự án',kernel:'Kernel và phần cứng',tty:'Bên trong console.c','tty-functions':'TTY Functions','user-space':'User Space của đồ án'}
 export function excerpt([p,a,b]){
  const lines=(sources[p]??previews[p])?.split('\n')||[]
  return Array.from({length:b-a+1},(_,i)=>extra[p]?.[a+i]??lines[a+i-1])
