@@ -5,11 +5,12 @@ import {icon} from './icons.js'
 import {english} from './english.js'
 import {blocks} from './blocks-data.js'
 export const views={'ma-nguon':['Mã nguồn','folder','tty'],'kien-truc':['Kiến trúc','layers','firmware'],kernel:['Kiến trúc Kernel','chip','kFile'],tty:['console.c','code','devsw'],'tty-functions':['Chức năng TTY','tree','ttyPurpose'],'user-space':['User Space','process','edit']}
+export const sessionTitle={vi:'Khởi tạo và điều khiển phiên',en:'Session startup and control'}
 const repository={vi:sourceTree(),en:sourceTree(true)}
 export function diagrams(lang,focus){
 const en=lang==='en'
 const t=(english,vietnamese)=>en?english:vietnamese
-const button=(id,label,sub='',cls='',glyph='')=>`<button class="unit ${cls}" data-unit="${id}" title="${en?english[id][0]:blocks[id].title}">${glyph?icon(glyph,19):''}<span><strong>${label}</strong>${sub?'<small>'+sub+'</small>':''}</span></button>`
+const button=(id,label,sub='',cls='',glyph='')=>`<button class="unit ${cls}" data-unit="${id}" title="${id==='init'?label:en?english[id][0]:blocks[id].title}">${glyph?icon(glyph,19):''}<span><strong>${label}</strong>${sub?'<small>'+sub+'</small>':''}</span></button>`
 const row=(...items)=>`<div class="unitrow col${items.length}">${items.join('')}</div>`
 const group=(title,meta,color,contents,glyph='layers')=>`<section class="cluster ${color}"><div class="gtitle">${icon(glyph,17)}<h3>${title}</h3><span>${meta}</span></div>${contents}</section>`
 const arrow=(dir='down')=>`<i aria-hidden="true" class="arrow ${dir}"></i>`
@@ -46,7 +47,7 @@ return {
  'ma-nguon':root('repo','hedieuhanh-hust/')+repository[lang]+
   `<div class="buildrow sky"><span><code>kernel/kernel</code> + <code>fs.img</code></span>${arrow('right')}${b('qemu','QEMU virt','','','chip')}</div>`,
  'kien-truc':`<div class="architectureOriginLegend">${originLegend(en)}</div>`+group('User Space','U-mode','green',
-   row(b('init',t('init and shell','init và shell'),namesOf('user/init.c','user/sh.c')+'<span class="architectureJobControl">Job Control: <code>jobs</code> · <code>fg</code> · <code>bg</code></span>'),
+   row(b('init',sessionTitle[lang],namesOf('user/init.c','user/sh.c')+'<span class="architectureJobControl">Job Control: <code>jobs</code> · <code>fg</code> · <code>bg</code></span>'),
        b('apps',t('Applications','Ứng dụng'),namesOf('user/cat.c','user/echo.c','user/grep.c','user/ttydemo.c','user/spin.c')),
        b('stub',t('Library and syscall stubs','Thư viện và System Call Stubs'),namesOf('user/ulib.c','user/usys.S')))+
    row(b('userFsTools',t('File System utilities','Tiện ích File System'),namesOf('user/ls.c','user/mkdir.c','user/rm.c','user/ln.c')),

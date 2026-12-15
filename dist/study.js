@@ -11,7 +11,7 @@ import {base,renderGlossary} from './learn.js'
 import {revision,sources} from './sources.js'
 import {extra} from './blocks-source.js'
 import {blocks} from './blocks-data.js'
-import {views,diagrams} from './maps.js'
+import {views,diagrams,sessionTitle} from './maps.js'
 import {initCourse} from './course.js'
 import {guides} from './course-data.js'
 
@@ -64,7 +64,8 @@ function referenceLabel(id,i){
  return label?label+' · ':''
 }
 function explain(card,id,highlight,index=0,path){
- const {related,title,description,example}=blocks[id]||{}
+ const {related,title:baseTitle,description,example}=blocks[id]||{}
+ const title=selectedView==='kien-truc'&&id==='init'?sessionTitle.vi:baseTitle
  const refs=path?fileRefs(path):blocks[id].refs
  const compact=card.id==='compactinfo'
  const also=typeof related==='number'?simulation(related):related&&related!==selectedView?blockLink(related,viewLabel(related)):''

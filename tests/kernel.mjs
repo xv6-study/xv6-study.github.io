@@ -107,6 +107,10 @@ for(const lang of ['en','vi']){
  const user=ar.match(/<section class="cluster green">.*?<\/section>/s)?.[0]
  assert(user)
  assert.deepEqual(listed(user),['init','apps','stub','userFsTools','userTests'])
+ const session=lang==='en'?'Session startup and control':'Khởi tạo và điều khiển phiên'
+ assert(user.includes(`data-unit="init" title="${session}"><span><strong>${session}</strong>`))
+ assert.match(user,/init\.c.*?sh\.c.*?Job Control:/s)
+ assert(diagrams(lang)['user-space'].includes('data-unit="init" title="/init"'))
  assert.match(user,/Job Control: <code>jobs<\/code> · <code>fg<\/code> · <code>bg<\/code>/)
  assert.match(user,/data-unit="userFsTools".*?ls\.c.*?mkdir\.c.*?rm\.c.*?ln\.c/s)
  assert.match(user,/data-unit="userTests".*?usertests\.c.*?forktest\.c/s)
