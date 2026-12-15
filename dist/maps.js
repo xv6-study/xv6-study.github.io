@@ -18,6 +18,9 @@ const junction=label=>`<div class="junction">${arrow()}<span>${label}</span></di
 const fork=label=>`<div class="fork"><span>${label}</span></div>`
 const root=(id,title,color='violet',glyph='github')=>`<div class="apex ${color}">${button(id,title,'','',glyph)}</div>`
 const b=button
+const hardwareGroup=(title,...units)=>`<div class="hardwareGroup" role="group" aria-label="${title}">
+ <h4>${title}</h4><div>${units.join('')}</div>
+</div>`
 const namesOf=(...paths)=>`<span class="architectureFileNames">${paths.map(path=>{
  const name=path.split('/').at(-1)
  const status=pathOrigin(path)
@@ -62,25 +65,37 @@ return {
     b('files','File System',namesOf('kernel/fs/fs.c','kernel/fs/file.c'))+
     group('I/O Management','','sky architectureIO',
      row(b('tty','TTY Layer',namesOf('kernel/tty/console.c','kernel/tty/termios.h')),b('drivers','Device Drivers',namesOf('kernel/drivers/uart.c','kernel/drivers/plic.c','kernel/drivers/virtio_disk.c'))))+
-   '</div>'+sharedKernel()+'<div class="architectureKernelBase">'+
-   b('core',t('Kernel initialization','Khởi tạo kernel'),'<code>main()</code> · '+namesOf('kernel/boot/main.c'),'architectureBootTarget')+
-   '</div>','chip')+
+   '</div>'+sharedKernel()+
+   '<div class="architectureKernelBase"><div class="architectureBootCapGrid"><div class="architectureBootCap gold">'+
+    b('core',t('Kernel initialization','Khởi tạo kernel')+' <span class="architectureMode">S-mode</span>',
+      '<code>main()</code> · '+namesOf('kernel/boot/main.c'),'architectureBootTarget violet')+
+   '</div></div></div>','chip')+
   `<div class="bootrow">
    <div class="direct sky">${arrow()}<div><strong>MMIO</strong><small>${t('Runtime','Khi vận hành')}</small><strong>IRQ</strong></div>${arrow('up')}</div>
    <div class="architectureBoot" role="group" aria-label="${t('Boot sequence','Luồng khởi động')}">
-    <div class="architectureBootExit">
+    <div class="architectureBootExit gold">
+     <div class="architectureBootShelf"><span class="architectureMode">M-mode</span></div>
      <span class="architectureMret violet" role="img" aria-label="start() → mret → main()">${arrow('up')}<code>mret</code></span>
     </div>
-    ${group(t('Boot only','Chỉ lúc khởi động'),'M-mode','gold architectureBootFrame',
-      group('Firmware','','gold architectureBootStage',
-        b('firmware','QEMU Boot ROM','-bios none'),'pulse')+
-      '<span class="architectureBootArrow" aria-hidden="true">'+arrow('right')+'</span>'+
-      group(t('Kernel startup code','Mã khởi động kernel'),'','violet architectureBootStage',
-        b('boot','xv6',namesOf('kernel/boot/entry.S','kernel/boot/start.c')),'code'),'pulse')}
+    <section class="architectureBootFrame gold">
+     ${group('Firmware','','gold architectureBootStage',
+       b('firmware','QEMU Boot ROM','-bios none'),'pulse')}
+     <span class="architectureBootArrow" aria-hidden="true">${arrow('right')}</span>
+     ${group(t('Kernel startup code','Mã khởi động kernel'),'','violet architectureBootStage',
+       b('boot','xv6',namesOf('kernel/boot/entry.S','kernel/boot/start.c')),'code')}
+     <h3>${t('Boot only','Chỉ lúc khởi động')}</h3>
+    </section>
    </div>
   </div>`+
   group('Hardware',t('Emulated by QEMU virt','Máy ảo QEMU virt'),'sky',
-   row(b('cpu','CPU','RISC-V'),b('ram','RAM','128 MiB'),b('uart','UART0','IRQ 10'),b('plic','PLIC',t('Interrupt controller','Interrupt Controller')),b('disk','VirtIO',t('Disk · IRQ 1','Đĩa · IRQ 1'))),'chip'),
+   '<div class="architectureHardware">'+
+    hardwareGroup(t('Processing and memory','Xử lý và bộ nhớ'),
+      b('cpu','CPU','RISC-V'),b('ram','RAM','128 MiB'))+
+    hardwareGroup(t('I/O devices','Thiết bị I/O'),
+      b('uart','UART0','IRQ 10'),b('disk','VirtIO',t('Disk · IRQ 1','Đĩa · IRQ 1')))+
+    hardwareGroup(t('Interrupt control','Điều khiển ngắt'),
+      b('plic','PLIC',t('Interrupt controller','Interrupt Controller')))+
+   '</div>','chip'),
  kernel:kernelDiagram(lang,b,icon,focus),
  'tty':`<div class="cFile"><div class="kHeader">kernel/tty/console.c<span>${t('Implementation','Triển khai')}</span></div>
   <div class="cEntry">

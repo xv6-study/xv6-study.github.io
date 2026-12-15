@@ -13,7 +13,13 @@ for(const lang of ['en','vi']){
  assert.match(architecture,/<section class="cluster violet">.*?Kernel Space.*?data-unit="syscall".*?data-unit="files".*?architectureIO/s)
  const hardware=architecture.match(/<section class="cluster sky">.*?Hardware.*?<\/section>/s)?.[0]
  assert(hardware)
- assert.deepEqual(listed(hardware),['cpu','ram','uart','plic','disk'])
+ const roles=[...hardware.matchAll(/class="hardwareGroup"[^>]*>\s*<h4>([^<]+)<\/h4><div>(.*?)<\/div>/gs)]
+ assert.deepEqual(roles.map(([,title])=>title),lang==='en'
+  ? ['Processing and memory','I/O devices','Interrupt control']
+  : ['Xử lý và bộ nhớ','Thiết bị I/O','Điều khiển ngắt'])
+ assert.deepEqual(roles.map(([,,units])=>listed(units)),[['cpu','ram'],['uart','disk'],['plic']])
+ assert.deepEqual(listed(hardware),['cpu','ram','uart','disk','plic'])
+ assert(!hardware.includes('class="arrow '))
  assert.deepEqual(listed(kernel).sort(),Object.keys(kernelUnits).sort())
  for(const tag of ['FD_DEVICE','FD_INODE','FD_PIPE','IRQ 10','IRQ 1','STIP','SEIP','S-mode','MMIO'])assert(kernel.includes(tag))
  assert.match(tty,/consoleinit\(\).*devsw\[CONSOLE\].*consoleread\(\).*consolewrite\(\).*consoleioctl\(\).*uartintr\(\).*consoleintr\(\)/s)
@@ -93,10 +99,13 @@ for(const lang of ['en','vi']){
  const kernel=ar.slice(ar.indexOf('<h3>Kernel Space'),ar.indexOf('<div class="bootrow">'))
  assert.match(kernel,/<h3>Kernel Space<\/h3><span>S-mode<\/span>.*?architectureShared.*?data-unit="core".*?main\(\).*?main\.c/s)
  assert(kernel.includes(lang==='en'?'Kernel initialization':'Khởi tạo kernel'))
- const boot=ar.slice(ar.indexOf('<div class="architectureBoot"'),ar.indexOf('<section class="cluster sky"><div class="gtitle"'))
+ assert.match(kernel,/architectureBootCap gold.*?data-unit="core".*?<span class="architectureMode">S-mode<\/span>/s)
+ const boot=ar.match(/<div class="architectureBoot"[^>]*>.*?<\/section>\s*<\/div>\s*<\/div>/s)?.[0]
+ assert(boot)
  assert.deepEqual(listed(boot),['firmware','boot'])
- const frame=boot.slice(boot.indexOf('<section class="cluster gold architectureBootFrame">'))
- assert(frame.includes(`<h3>${lang==='en'?'Boot only':'Chỉ lúc khởi động'}</h3><span>M-mode</span>`))
+ assert.match(boot,/architectureBootShelf.*?>M-mode<\/span>.*?architectureMret/s)
+ const frame=boot.slice(boot.indexOf('<section class="architectureBootFrame gold">'))
+ assert(frame.includes(`<h3>${lang==='en'?'Boot only':'Chỉ lúc khởi động'}</h3>`))
  assert.equal(boot.match(/M-mode/g)?.length,1)
  assert.deepEqual(listed(frame),['firmware','boot'])
  assert(!frame.includes('mret'))

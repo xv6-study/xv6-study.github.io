@@ -993,12 +993,21 @@ test('Architecture separates firmware and xv6 startup and labels each privilege 
  const page=await openLab(t,'#so-do/kien-truc')
  const stages=page.locator('#blocks .architectureBootStage')
  await stages.first().waitFor()
+ // The entrance animation translates the diagram; measure only after it settles.
+ await page.locator('#blocks').evaluate(async el=>{
+  await document.fonts.ready
+  const finite=el.getAnimations({subtree:true}).filter(a=>a.effect.getComputedTiming().endTime<Infinity)
+  await Promise.allSettled(finite.map(a=>a.finished))
+ })
  const core=page.locator('#blocks [data-unit="core"]')
  assert.equal(await core.evaluate(el=>el.closest('.cluster').querySelector('.gtitle h3').textContent),'Kernel Space')
  assert.equal(await core.evaluate(el=>el.closest('.cluster').querySelector('.gtitle>span').textContent),'S-mode')
  const frame=page.locator('#blocks .architectureBootFrame')
- assert.equal(await frame.locator(':scope > .gtitle h3').textContent(),'Chỉ lúc khởi động')
- assert.equal(await frame.locator(':scope > .gtitle>span').textContent(),'M-mode')
+ const arm=page.locator('#blocks .architectureBootCap')
+ const exit=page.locator('#blocks .architectureBootExit')
+ assert.equal(await frame.locator(':scope > h3').textContent(),'Chỉ lúc khởi động')
+ assert.equal(await exit.locator('.architectureMode').textContent(),'M-mode')
+ assert.equal(await arm.locator('[data-unit="core"] .architectureMode').textContent(),'S-mode')
  assert.equal(await frame.locator('.architectureBootStage').count(),2)
  assert.equal(await frame.locator('.direct, .architectureMret, [data-unit="core"]').count(),0)
  assert.deepEqual(await stages.locator('[data-unit]').evaluateAll(nodes=>nodes.map(node=>node.dataset.unit)),['firmware','boot'])
@@ -1006,25 +1015,31 @@ test('Architecture separates firmware and xv6 startup and labels each privilege 
  const mret=page.locator('#blocks .architectureMret .arrow.up')
  for(const width of [320,390,768,1440]){
   await page.setViewportSize({width,height:900})
-  const border=await frame.boundingBox()
-  const badge=await frame.locator(':scope > .gtitle>span').boundingBox()
-  const heading=await frame.locator(':scope > .gtitle h3').boundingBox()
-  assert.ok(border.x>=0 && border.x+border.width<=width)
-  assert.ok(heading.x+heading.width<=badge.x && badge.x+badge.width<=border.x+border.width)
-  assert.ok(Math.abs(heading.y+heading.height/2-badge.y-badge.height/2)<1)
+  const border=await frame.boundingBox(), cap=await arm.boundingBox(), join=await exit.boundingBox()
+  const badge=await exit.locator('.architectureMode').boundingBox()
+  const heading=await frame.locator(':scope > h3').boundingBox()
+  const runtime=await page.locator('#blocks .bootrow .direct').boundingBox()
+  const right=r=>r.x+r.width, bottom=r=>r.y+r.height
+  assert.ok(right(runtime)<=border.x && right(border)<=width)
+  // Both halves of the boot outline meet at the kernel boundary.
+  assert.ok(cap.x>border.x && Math.abs(right(cap)-right(join))<1 && Math.abs(right(join)-right(border))<1)
+  assert.ok(Math.abs(bottom(cap)-join.y)<1 && Math.abs(bottom(join)-border.y)<1)
+  assert.ok(Math.abs(badge.x-heading.x)<1 && badge.y>=join.y && bottom(badge)<=border.y)
+  assert.ok(heading.x>=border.x && bottom(heading)<=bottom(border))
   for(const part of await frame.locator('.architectureBootStage, .architectureBootArrow').all()){
    const box=await part.boundingBox()
    assert.ok(box.x>=border.x && box.x+box.width<=border.x+border.width)
-   assert.ok(box.y>=badge.y+badge.height && box.y+box.height<=border.y+border.height)
+   assert.ok(box.y>=border.y && bottom(box)<=heading.y)
   }
   const target=await core.boundingBox(), arrow=await mret.boundingBox(), startup=await stages.nth(1).boundingBox()
   const x=arrow.x+arrow.width/2
   assert.ok(target.y+target.height<=arrow.y && arrow.y+arrow.height<=border.y)
-  assert.ok(Math.abs(x-startup.x-startup.width/2)<1)
+  assert.ok(right(badge)<arrow.x && Math.abs(x-target.x-target.width/2)<1)
+  assert.ok(target.x>=cap.x && right(target)<=right(cap) && target.y>=cap.y && bottom(target)<=bottom(cap))
   assert.ok(x>target.x && x<target.x+target.width && x>startup.x && x<startup.x+startup.width)
   assert.equal(await mret.evaluate(el=>new DOMMatrix(getComputedStyle(el).transform).d),-1)
   const shared=await page.locator('#blocks .architectureShared').boundingBox()
-  assert.ok(shared.y+shared.height<=target.y && shared.width>target.width)
+  assert.ok(bottom(shared)<=cap.y && shared.width>cap.width)
   for(const role of await page.locator('#blocks .sessionRole').all()){
    assert.ok(await role.evaluate(el=>{
     const box=el.getBoundingClientRect(), parts=Array.from(el.children,c=>c.getBoundingClientRect())
