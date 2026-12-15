@@ -68,13 +68,15 @@ return {
   `<div class="bootrow">
    <div class="direct sky">${arrow()}<div><strong>MMIO</strong><small>${t('Runtime','Khi vận hành')}</small><strong>IRQ</strong></div>${arrow('up')}</div>
    <div class="architectureBoot" role="group" aria-label="${t('Boot sequence','Luồng khởi động')}">
-    <small class="architectureBootOnly">${t('Boot only','Chỉ lúc khởi động')}</small>
-    ${group('Firmware','M-mode','gold architectureBootStage',
-      b('firmware','QEMU Boot ROM','-bios none'),'pulse')}
-    <span class="architectureBootArrow" aria-hidden="true">${arrow('right')}</span>
-    ${group(t('Kernel startup code','Mã khởi động kernel'),'M-mode','violet architectureBootStage',
-      b('boot','xv6',namesOf('kernel/boot/entry.S','kernel/boot/start.c')),'code')}
-    <span class="architectureMret violet" role="img" aria-label="start() → mret → main()">${arrow('up')}<code>mret</code></span>
+    <div class="architectureBootExit">
+     <span class="architectureMret violet" role="img" aria-label="start() → mret → main()">${arrow('up')}<code>mret</code></span>
+    </div>
+    ${group(t('Boot only','Chỉ lúc khởi động'),'M-mode','gold architectureBootFrame',
+      group('Firmware','','gold architectureBootStage',
+        b('firmware','QEMU Boot ROM','-bios none'),'pulse')+
+      '<span class="architectureBootArrow" aria-hidden="true">'+arrow('right')+'</span>'+
+      group(t('Kernel startup code','Mã khởi động kernel'),'','violet architectureBootStage',
+        b('boot','xv6',namesOf('kernel/boot/entry.S','kernel/boot/start.c')),'code'),'pulse')}
    </div>
   </div>`+
   group('Hardware',t('Emulated by QEMU virt','Máy ảo QEMU virt'),'sky',

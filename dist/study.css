@@ -356,15 +356,19 @@ pre.fullSource em{width:48px}
 .architectureSharedNotes{display:flex;flex-wrap:wrap;gap:4px 12px}
 .architectureSharedNotes code{color:var(--tone)}
 /* The last boot stage rises to main() inside Kernel Space. Keep the hardware lane separate. */
-.architectureBoot{display:grid;grid-template-areas:"label . mret" "rom handoff startup";grid-template-columns:minmax(0,1fr) auto minmax(0,1.25fr);gap:4px 6px;margin-bottom:var(--space)}
-.architectureBootOnly{grid-area:label;place-self:center;font-size:12px;color:var(--dim);text-align:center}
+.architectureBoot{--boot-columns:minmax(0,1fr) 24px minmax(0,1.25fr);min-width:0;margin-bottom:var(--space)}
+.architectureBootExit,.architectureBootFrame{display:grid;grid-template-columns:var(--boot-columns);column-gap:6px}
+.architectureBootExit{grid-template-areas:". . mret";padding:0 calc(var(--panelpad) + 1px) 3px}
+.architectureBootFrame{grid-template-areas:"heading heading heading" "rom handoff startup"}
+.architectureBootFrame>.gtitle{grid-area:heading;flex-wrap:nowrap}
+.architectureBootFrame>.gtitle h3{text-wrap:balance}
+.architectureBootFrame>.gtitle>span{color:var(--tone);background:rgba(var(--rgb),.1);border-radius:var(--radius-pill);padding:1px 8px;white-space:nowrap}
 .architectureBootStage{padding:var(--tight);display:flex;flex-direction:column}
 .architectureBootStage.gold{grid-area:rom}
 .architectureBootStage.violet{grid-area:startup}
 .architectureBootStage .gtitle{align-items:flex-start;flex-wrap:nowrap;gap:5px;margin:0 0 var(--tight)}
 .architectureBootStage .gtitle h3{font-size:13px;line-height:1.25;min-width:0}
-.architectureBootStage .gtitle>span{font-size:12px;white-space:nowrap}
-.architectureBootStage .gtitle .icon{display:none}
+.architectureBootStage .gtitle>span,.architectureBootStage .gtitle .icon{display:none}
 .architectureBootArrow{grid-area:handoff;place-self:center}
 .architectureBootArrow .arrow.right{width:24px}
 .architectureMret{grid-area:mret;display:grid;grid-template-columns:1fr 12px 1fr;align-items:center;min-height:34px;padding-top:3px}
@@ -373,10 +377,15 @@ pre.fullSource em{width:48px}
 .architectureBootTarget{grid-column:2;border-color:var(--tone)}
 .architectureBootTarget code{white-space:nowrap}
 @container blue (max-width:620px){
- .architectureBoot{grid-template-areas:"mret" "startup" "handoff" "rom";grid-template-columns:minmax(0,1fr)}
+ .architectureBoot{--boot-columns:minmax(0,1fr)}
+ .architectureBootExit{grid-template-areas:"mret"}
+ .architectureBootFrame{grid-template-areas:"heading" "startup" "handoff" "rom";row-gap:4px}
  .architectureBootArrow .arrow.right{transform:rotate(-90deg);width:20px}
  .architectureBootArrow{padding-block:4px}
- .architectureBootOnly{grid-area:mret;justify-self:start;width:45%;text-wrap:balance}
+}
+@container blue (max-width:340px){
+ .architectureBootFrame>.gtitle .icon{display:none}
+ .architectureBootFrame>.gtitle>span{padding-inline:5px}
 }
 .architectureShared .unit{border-style:dashed}
 .unitrow:has(>.architectureSession){grid-template-columns:minmax(0,1.5fr) repeat(2,minmax(0,1fr))}
