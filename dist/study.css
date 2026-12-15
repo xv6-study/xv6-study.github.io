@@ -270,10 +270,33 @@ p.finished{color:var(--green);margin-top:15px}
  .viewtabs button:nth-child(n+4){grid-column:span 3}
 }
 @container blue (max-width:540px){
- .functionFork{height:15px;margin:0}
- .functionFork:after{display:none}
- .functionBranches{grid-template-columns:minmax(0,1fr)}
- .fnGroup{min-height:34px}
+ /* Stack the same three siblings on one rail; stop it at the final heading. */
+ .ttyFunctionOverview{--rail-inset:6px;--branch:15px;--wire-line:2px solid var(--wire)}
+ .functionFork{height:22px;margin:0;background:none}
+ .functionFork:before{
+  content:'';position:absolute;top:0;right:calc(50% - 1px);width:10px;height:10px;
+  border-right:var(--wire-line);border-bottom:var(--wire-line);border-bottom-right-radius:7px
+ }
+ .functionFork:after{
+  inset:10px calc(50% + 10px) 0 var(--rail-inset);border:0;
+  border-top:var(--wire-line);border-left:var(--wire-line);border-top-left-radius:7px
+ }
+ .functionBranches{grid-template-columns:minmax(0,1fr);padding-left:calc(var(--rail-inset) + var(--branch))}
+ .functionBranches>.cluster{position:relative}
+ .functionBranches>.cluster:not(:last-child):before{
+  content:'';position:absolute;left:calc(-1 * var(--branch));top:0;bottom:calc(-1 * var(--space));
+  border-left:var(--wire-line);pointer-events:none
+ }
+ .fnGroup{min-height:34px;position:relative}
+ .fnGroup:before{
+  content:'';position:absolute;pointer-events:none;
+  right:calc(100% + var(--tight) + 1px);width:var(--branch);bottom:calc(50% - 1px);
+  border-bottom:var(--wire-line)
+ }
+ .functionBranches>.cluster:last-child>.fnGroup:before{
+  box-sizing:border-box;top:calc(-1 * var(--tight) - 1px);
+  border-left:var(--wire-line);border-bottom-left-radius:7px
+ }
  .fnItem{min-height:62px;padding:7px}
 }
 

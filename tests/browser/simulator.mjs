@@ -971,14 +971,29 @@ test('TTY function groups use three coloured columns and stack on phones',async 
  assert.deepEqual(await groups.locator('.fnCaption').allTextContents(),[
   'Input/Output','Line Discipline','Terminal Configuration','Multi-TTY','Job Control & Signals','Synchronization'
  ])
- for(const width of [390,1021,1440]){
+ for(const width of [320,390,1021,1440]){
   await page.setViewportSize({width,height:900})
   const [first,second,third]=await Promise.all((await groups.all()).map(group=>group.boundingBox()))
   const root=await overview.locator('.fnRoot').boundingBox()
   const tree=await overview.locator('.functionBranches').boundingBox()
   assert.ok(Math.abs(root.width-tree.width)<1)
-  if(width===390)assert.ok(first.y<second.y&&second.y<third.y)
-  else assert.ok(first.x<second.x&&second.x<third.x&&Math.abs(first.y-third.y)<1)
+  if(width<=390){
+   assert.ok(first.y<second.y&&second.y<third.y)
+   // Each heading must reach the same vertical rail, including the bottom two.
+   assert.ok(await overview.evaluate(el=>{
+    const fork=el.querySelector('.functionFork')
+    const elbow=getComputedStyle(fork,'::after')
+    if(elbow.display==='none'||!parseFloat(elbow.borderLeftWidth))return false
+    const rail=fork.getBoundingClientRect().left+parseFloat(elbow.left)
+    return [...el.querySelectorAll('.functionBranches > section')].every(group=>{
+     const head=group.querySelector('.fnGroup'), arm=getComputedStyle(head,'::before')
+     const end=head.getBoundingClientRect().right-head.clientLeft-parseFloat(arm.right)
+     const stem=group.nextElementSibling?getComputedStyle(group,'::before'):arm
+     return parseFloat(stem.borderLeftWidth)>0 && parseFloat(arm.borderBottomWidth)>0 &&
+      Math.abs(end-group.getBoundingClientRect().left)<1 && Math.abs(end-parseFloat(arm.width)-rail)<1
+    })
+   }))
+  }else assert.ok(first.x<second.x&&second.x<third.x&&Math.abs(first.y-third.y)<1)
   assert.ok(await overview.evaluate(el=>el.scrollWidth<=el.clientWidth))
  }
 })
