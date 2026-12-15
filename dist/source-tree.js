@@ -26,7 +26,7 @@ export function fileRefs(path){
  return refs.filter(([,a,b],i)=>refs.findIndex(([,x,y])=>x===a&&y===b)===i)
 }
 const sourceStatus=revision===provenanceRevision?fileProvenance:{}
-const labels={added:['Mới','New'],modified:['Mở rộng','Extended'],neutral:['Giữ nguyên hoặc chỉ đổi đường dẫn','Unchanged or path-only changes']}
+const labels={added:['Mới','New'],modified:['Mở rộng','Extended'],neutral:['Giữ nguyên','Unchanged']}
 function originBadge(status,en){
  return `<small class="fileOriginBadge" data-origin="${status}">${labels[status][en?1:0]}</small>`
 }

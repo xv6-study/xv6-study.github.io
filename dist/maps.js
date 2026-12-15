@@ -1,4 +1,4 @@
-import {sourceTree,originLabel,originLegend,pathOrigin} from './source-tree.js'
+import {sourceTree,originLabel,pathOrigin} from './source-tree.js'
 import {kernelDiagram} from './kernel-map.js'
 import {branches,functions as ttyFunctions} from './tty-functions.js'
 import {icon} from './icons.js'
@@ -46,8 +46,11 @@ return {
  'tty-functions':functionTree(),
  'ma-nguon':root('repo','hedieuhanh-hust/')+repository[lang]+
   `<div class="buildrow sky"><span><code>kernel/kernel</code> + <code>fs.img</code></span>${arrow('right')}${b('qemu','QEMU virt','','','chip')}</div>`,
- 'kien-truc':`<div class="architectureOriginLegend">${originLegend(en)}</div>`+group('User Space','U-mode','green',
-   row(b('init',sessionTitle[lang],namesOf('user/init.c','user/sh.c')+'<span class="architectureJobControl">Job Control: <code>jobs</code> · <code>fg</code> · <code>bg</code></span>'),
+ 'kien-truc':group('User Space','U-mode','green',
+   row(b('init',sessionTitle[lang],
+         `<span class="sessionRole">${namesOf('user/init.c')}<span aria-hidden="true">→</span><span>${t('Starts the shell','Khởi chạy shell')}</span></span>
+          <span class="sessionRole">${namesOf('user/sh.c')}<span aria-hidden="true">→</span><span>${t('Reads commands','Nhận lệnh')} · Job Control <span class="sessionCommands">(<code>jobs</code>, <code>fg</code>, <code>bg</code>)</span></span></span>`,
+         'architectureSession'),
        b('apps',t('Applications','Ứng dụng'),namesOf('user/cat.c','user/echo.c','user/grep.c','user/ttydemo.c','user/spin.c')),
        b('stub',t('Library and syscall stubs','Thư viện và System Call Stubs'),namesOf('user/ulib.c','user/usys.S')))+
    row(b('userFsTools',t('File System utilities','Tiện ích File System'),namesOf('user/ls.c','user/mkdir.c','user/rm.c','user/ln.c')),

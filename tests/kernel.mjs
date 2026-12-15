@@ -51,7 +51,7 @@ assert.equal(fieldAccess.ioctl.flags,'R/W')
 console.log('OK: 20 kernel and hardware blocks, 10 bilingual traces, console.c fields and source links.')
 
 // verified file provenance: keep actual paths and omit trivial path-only changes.
-const {sourceTree}=await import('../dist/source-tree.js')
+const {sourceTree,originLegend}=await import('../dist/source-tree.js')
 const {fileProvenance,provenanceRevision}=await import('../dist/file-provenance.js')
 const {revision}=await import('../dist/sources.js')
 const {previews}=await import('../dist/file-previews.js')
@@ -71,11 +71,14 @@ for(const en of [false,true]){
  assert.equal((tree.match(/data-origin="added"/g)||[]).length,12)
  assert.equal((tree.match(/data-origin="modified"/g)||[]).length,23)
  assert.match(tree,/data-file="kernel\/tty\/console\.c"[^>]*>[^]*?<small class="fileOriginBadge" data-origin="modified"/)
- assert(tree.includes(en?'Unchanged or path-only changes':'Giữ nguyên hoặc chỉ đổi đường dẫn'))
+ const neutral=`data-origin="neutral">${en?'Unchanged':'Giữ nguyên'}</small>`
+ assert(tree.includes(neutral))
+ assert(originLegend(en).includes(neutral))
 }
 
 for(const lang of ['en','vi']){
  const ar=diagrams(lang)['kien-truc']
+ assert(!ar.includes('fileOriginLegend')) // The architecture legend belongs in the title bar.
  assert.match(ar,/<code class="fileOriginBadge" data-origin="modified"[^>]*>console\.c/)
  assert.match(ar,/<code class="fileOriginBadge" data-origin="added"[^>]*>termios\.h/)
  assert.match(ar,/<code>uart\.c<\/code>/)
@@ -109,9 +112,12 @@ for(const lang of ['en','vi']){
  assert.deepEqual(listed(user),['init','apps','stub','userFsTools','userTests'])
  const session=lang==='en'?'Session startup and control':'Khởi tạo và điều khiển phiên'
  assert(user.includes(`data-unit="init" title="${session}"><span><strong>${session}</strong>`))
- assert.match(user,/init\.c.*?sh\.c.*?Job Control:/s)
+ const roles=user.split('class="sessionRole"').slice(1).map(row=>row.split('</button>')[0])
+ assert.equal(roles.length,2)
+ assert(roles[0].includes('init.c')&&roles[0].includes(lang==='en'?'Starts the shell':'Khởi chạy shell'))
+ assert(roles[1].includes('sh.c')&&roles[1].includes(lang==='en'?'Reads commands · Job Control':'Nhận lệnh · Job Control'))
+ assert(roles[1].includes('(<code>jobs</code>, <code>fg</code>, <code>bg</code>)'))
  assert(diagrams(lang)['user-space'].includes('data-unit="init" title="/init"'))
- assert.match(user,/Job Control: <code>jobs<\/code> · <code>fg<\/code> · <code>bg<\/code>/)
  assert.match(user,/data-unit="userFsTools".*?ls\.c.*?mkdir\.c.*?rm\.c.*?ln\.c/s)
  assert.match(user,/data-unit="userTests".*?usertests\.c.*?forktest\.c/s)
  assert(!user.includes('test-jobctl.py'))

@@ -1,5 +1,5 @@
 import {showFullFile} from './file-viewer.js'
-import {fileRefs} from './source-tree.js'
+import {fileRefs,originLegend} from './source-tree.js'
 import {previews} from './file-previews.js'
 import {enter,reveal} from './ui-motion.js'
 import {paths} from './kernel-map.js'
@@ -33,7 +33,7 @@ function setup(){
  <div class="viewtabs">${tabs.map(v=>`<button data-view="${v}">${icon(views[v][1],17)}${viewLabel(v)}</button>`).join('')}</div></div>
  <div class="studygrid">
   <section class="box blueprints">
-   <div class="bluehead">${icon('tree',19)}<h2 id="mapname"></h2></div>
+   <div class="bluehead">${icon('tree',19)}<h2 id="mapname"></h2><div id="mapLegend"></div></div>
    <div id="mapcontent"></div>
   </section>
   <aside class="box explanation" id="unitinfo" aria-label="Chi tiết khối"></aside>
@@ -152,6 +152,7 @@ function map(view,target,highlight,inspectTarget=true){
  selectedView=view
  $('diagramView').value=view
  $('mapname').textContent=names[view]
+ $('mapLegend').innerHTML=view==='kien-truc'?originLegend(false):''
  $('blocks').querySelectorAll('[data-view]').forEach(e=>e.setAttribute('aria-pressed',e.dataset.view===view))
  $('mapcontent').innerHTML=diagrams('vi',kernelPath)[view]
  if(view==='kernel'){
