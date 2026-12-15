@@ -66,10 +66,14 @@ return {
     group('I/O Management','','sky architectureIO',
      row(b('tty','TTY Layer',namesOf('kernel/tty/console.c','kernel/tty/termios.h')),b('drivers','Device Drivers',namesOf('kernel/drivers/uart.c','kernel/drivers/plic.c','kernel/drivers/virtio_disk.c'))))+
    '</div>'+sharedKernel()+
-   '<div class="architectureKernelBase"><div class="architectureBootCapGrid"><div class="architectureBootCap gold">'+
-    b('core',t('Kernel initialization','Khởi tạo kernel')+' <span class="architectureMode">S-mode</span>',
-      '<code>main()</code> · '+namesOf('kernel/boot/main.c'),'architectureBootTarget violet')+
-   '</div></div></div>','chip')+
+   `<div class="architectureKernelBase"><div class="architectureBootCapGrid"><div class="architectureBootCap gold">
+     <h3 class="architectureBootTitle">${t('Boot only','Chỉ lúc khởi động')}</h3>
+     <div class="architectureBootZone architectureBootSupervisor violet" role="group" aria-label="S-mode">
+      <span class="architectureMode">S-mode</span>
+      ${b('core',t('Kernel initialization','Khởi tạo kernel'),
+        '<code>main()</code> · '+namesOf('kernel/boot/main.c'),'architectureBootTarget violet')}
+     </div>
+   </div></div></div>`,'chip')+
   `<div class="bootrow">
    <div class="direct sky">${arrow()}<div><strong>MMIO</strong><small>${t('Runtime','Khi vận hành')}</small><strong>IRQ</strong></div>${arrow('up')}</div>
    <div class="architectureBoot" role="group" aria-label="${t('Boot sequence','Luồng khởi động')}">
@@ -77,15 +81,14 @@ return {
      <span class="architectureMret violet" role="img" aria-label="start() → mret → main()">${arrow('up')}<code>mret</code></span>
     </div>
     <section class="architectureBootFrame gold">
-     <div class="architectureBootRail">
-      <span class="architectureMode">M-mode</span>
-      <h3>${t('Boot only','Chỉ lúc khởi động')}</h3>
-     </div>
+    <div class="architectureBootZone architectureBootMachine gold" role="group" aria-label="M-mode">
+     <span class="architectureMode">M-mode</span>
      ${group('Firmware','','gold architectureBootStage',
        b('firmware','QEMU Boot ROM','-bios none'),'pulse')}
      <span class="architectureBootArrow" aria-hidden="true">${arrow('right')}</span>
      ${group(t('Kernel startup code','Mã khởi động kernel'),'','violet architectureBootStage',
        b('boot','xv6',namesOf('kernel/boot/entry.S','kernel/boot/start.c')),'code')}
+    </div>
     </section>
    </div>
   </div>`+

@@ -97,14 +97,14 @@ for(const lang of ['en','vi']){
  const kernel=ar.slice(ar.indexOf('<h3>Kernel Space'),ar.indexOf('<div class="bootrow">'))
  assert.match(kernel,/<h3>Kernel Space<\/h3><span>S-mode<\/span>.*?architectureShared.*?data-unit="core".*?main\(\).*?main\.c/s)
  assert(kernel.includes(lang==='en'?'Kernel initialization':'Khởi tạo kernel'))
- assert.match(kernel,/architectureBootCap gold.*?data-unit="core".*?<span class="architectureMode">S-mode<\/span>/s)
+ assert.match(kernel,/architectureBootCap gold.*?architectureBootTitle.*?architectureBootSupervisor.*?<span class="architectureMode">S-mode<\/span>.*?data-unit="core"/s)
  const boot=ar.match(/<div class="architectureBoot"[^>]*>.*?<\/section>\s*<\/div>\s*<\/div>/s)?.[0]
  assert(boot)
  assert.deepEqual(listed(boot),['firmware','boot'])
- assert.match(boot,/architectureMret.*?architectureBootRail.*?>M-mode<\/span>/s)
+ assert.match(boot,/architectureMret.*?architectureBootMachine.*?>M-mode<\/span>/s)
  const frame=boot.slice(boot.indexOf('<section class="architectureBootFrame gold">'))
- assert(frame.includes(`<h3>${lang==='en'?'Boot only':'Chỉ lúc khởi động'}</h3>`))
- assert.equal(boot.match(/M-mode/g)?.length,1)
+ assert(kernel.includes(`<h3 class="architectureBootTitle">${lang==='en'?'Boot only':'Chỉ lúc khởi động'}</h3>`))
+ assert.equal(boot.match(/>M-mode</g)?.length,1)
  assert.deepEqual(listed(frame),['firmware','boot'])
  assert(!frame.includes('mret'))
  const stages=[...frame.matchAll(/architectureBootStage"><div class="gtitle">.*?<h3>(.*?)<\/h3>.*?<\/section>/gs)]
