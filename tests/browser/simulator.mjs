@@ -1064,7 +1064,7 @@ test('Architecture separates firmware and xv6 startup and labels each privilege 
  assert.match(await page.textContent('#unitinfo'),/main\(\)/)
 })
 
-test('Architecture matches the detail panel to its diagram and keeps lower selections readable',async t=>{
+test('Architecture fits details within the viewport and gives code the remaining space',async t=>{
  const page=await openLab(t,'#so-do/kien-truc')
  const diagram=page.locator('.blueprints'), panel=page.locator('#unitinfo'), body=panel.locator('#unitbody')
  const unit=id=>diagram.locator('[data-unit="'+id+'"]')
@@ -1077,14 +1077,24 @@ test('Architecture matches the detail panel to its diagram and keeps lower selec
    await unit(id).click()
    const left=await diagram.boundingBox(), right=await panel.boundingBox()
    assert.equal(left.height,height)
-   assert.equal(right.height,left.height)
-   assert.equal(right.y,left.y)
+   assert.equal(right.height,568)
+   assert.ok(right.y>=0 && right.y+right.height<=600, JSON.stringify({width,id,left,right}))
+   assert.equal(await panel.evaluate(el=>getComputedStyle(el).position),'sticky')
    const title=await body.locator('h2').boundingBox()
    assert.ok(title.y>=0 && title.y+title.height<=600)
   }
   await body.locator('select').selectOption('1')
   assert.equal(await body.locator('.refPath').textContent(),'kernel/mm/vm.c')
-  assert.equal((await panel.boundingBox()).height,height)
+  assert.equal((await panel.boundingBox()).height,568)
+  const layout=await body.evaluate(el=>{
+   const code=el.querySelector('pre'), footer=el.lastElementChild
+   return {bodyHeight:el.clientHeight, panelHeight:el.parentElement.clientHeight, maxCode:getComputedStyle(code).maxHeight,
+    codeHeight:code.clientHeight, bottomGap:el.getBoundingClientRect().bottom-footer.getBoundingClientRect().bottom,
+    paddingBottom:parseFloat(getComputedStyle(el).paddingBottom)}
+  })
+  assert.equal(layout.bodyHeight,layout.panelHeight)
+  assert.equal(layout.maxCode,'none')
+  assert.ok(layout.codeHeight>=96 && layout.bottomGap<=layout.paddingBottom+1)
  }
  await page.setViewportSize({width:1280,height:450})
  await unit('uart').click()
