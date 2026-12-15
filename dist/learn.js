@@ -42,8 +42,11 @@ const keywords=terms.map(([title,body,path],i)=>fold([title,body,path,...termsEn
 export function renderGlossary(el,registerIndex){
  const others=el.querySelector('#otherTerms')
  el.lang='vi'
- el.querySelector('.heading').innerHTML=`<h1>Thuật ngữ</h1><label class="term-search">${icon('search')}<input type="search" id="search" placeholder="Tìm thuật ngữ…" aria-label="Tìm thuật ngữ"></label>
+ const heading=el.querySelector('.heading')
+ const install=heading.querySelector('#installApp')
+ heading.innerHTML=`<h1>Thuật ngữ</h1><label class="term-search">${icon('search')}<input type="search" id="search" placeholder="Tìm thuật ngữ…" aria-label="Tìm thuật ngữ"></label>
   <button id="theme" type="button" role="switch" aria-label="Giao diện tối" aria-checked="false">${icon('sun')}${icon('moon')}</button>`
+ if(install)heading.insertBefore(install,heading.querySelector('#theme'))
  const diagrams=termDiagrams('vi')
  function content(i,definition){
   const [,,path,id]=terms[i]

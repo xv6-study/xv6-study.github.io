@@ -33,7 +33,7 @@ dialog{
 #appFullscreen[data-mode=toolbar] svg:last-child{display:block}
 #screenStatus:not(:empty){padding:6px 12px;color:var(--dim);text-align:center;font-size:13px}
 #installApp{
-  height:37px;padding:0 12px;gap:7px;white-space:nowrap;font-weight:600;
+  flex:none;height:38px;padding:0 12px;gap:7px;white-space:nowrap;font-weight:600;
   background:var(--tint,#292244);color:var(--ac);border-radius:var(--radius-pill);
   border:1px solid var(--selected,#493b76)
 }
@@ -58,22 +58,13 @@ dialog{
   #repo span{display:none}
   #repo{padding:0;width:37px}
 }
-@media(min-width:636px) and (max-width:860px){
-  #installApp span{display:none}
-  #installApp{padding:0;width:36px;height:36px}
-}
 @media(min-width:636px) and (max-width:1020px){
   #appFullscreen{width:35px;height:34px}
 }
 @media(max-width:635px){
   #repo span{display:none}
-  #repo,#installApp{height:38px}
   #repo,#appFullscreen{width:38px;height:38px;padding:0}
   #installApp{font-size:13px;padding:0 9px}
-}
-@media(max-width:370px){
-  #installApp span{display:none}
-  #installApp{width:38px;padding:0}
 }
 @media(display-mode:standalone),(display-mode:fullscreen){
   #installApp{display:none}

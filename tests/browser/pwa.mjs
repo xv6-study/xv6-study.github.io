@@ -71,13 +71,35 @@ test('phones and tablets show only the floating tab bar in both orientations', a
   }
 })
 
+test('install is available only in Glossary on desktop and mobile', async t => {
+  for (const options of [desktopSize, devices['Pixel 5'], { ...devices['Pixel 5'], viewport: { width:320,height:640 } }]) {
+    const page=await browser.newPage(options)
+    t.after(()=>page.close())
+    await page.goto(url)
+    await page.waitForSelector('#nodes .on')
+    assert.equal(await page.textContent('header .brand'),'TTY Lab')
+    for (const tab of ['sim','blocks','road','terms','sim','terms']) {
+      await page.click('nav [data-page="'+tab+'"]')
+      await page.waitForSelector('#'+tab+':not([hidden])')
+      assert.equal(await page.isVisible('#installApp'),tab==='terms')
+    }
+    await page.click('#installApp')
+    await page.waitForSelector('#installGuide[open]')
+    await page.click('#installGuide button.bare')
+    await page.goto(url+'#thanh-ghi')
+    await page.waitForSelector('#installApp')
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+    await page.close()
+  }
+})
+
 test('install instructions match the platform and fit the window', async t => {
   for (const [device,platform] of [['iPhone 13','Safari'],['iPad (gen 7)','Safari'],['Pixel 5','Chrome']]) {
     const context = await browser.newContext({userAgent:devices[device].userAgent, ...desktopSize})
     t.after(() => context.close())
     const page = await context.newPage()
     page.setDefaultTimeout(8000)
-    await page.goto(url)
+    await page.goto(url+'#thuat-ngu')
     await page.click('#installApp')
     assert.match(await page.innerText('#installSteps'),new RegExp(platform))
     for (const viewport of [{width:1100,height:760},{width:860,height:560}]) {
@@ -116,6 +138,8 @@ test('standalone can reopen a lesson offline, keep progress and navigate all tab
   assert.equal(await offline.locator('#compactinfo pre.fullSource > span').count(),3538)
   await offline.click('#unitdialog .bare')
   await offline.click('nav [data-page="terms"]')
+  await offline.waitForSelector("#terms:not([hidden])")
+  assert.equal(await offline.isVisible("#installApp"),false)
   await offline.click('#registerPanel > summary')
   await offline.waitForSelector('#registerIntro .term-diagram')
   await offline.goto(url+'#mo-phong/bai/5/0')
@@ -128,6 +152,7 @@ test('app fullscreen covers the document across tabs and leaves diagram zoom ind
   const page=await browser.newPage(desktopSize)
   t.after(()=>page.close())
   page.setDefaultTimeout(6500)
+  await page.setViewportSize({width:960,height:900})
   await page.goto(url)
   await page.click('#appFullscreen')
   await page.waitForFunction(()=>document.fullscreenElement===document.documentElement)
@@ -136,7 +161,6 @@ test('app fullscreen covers the document across tabs and leaves diagram zoom ind
   await page.click('#expand')
   await page.waitForSelector('body.zoom')
   await page.click('#expand')
-  await page.setViewportSize({width:960,height:900})
   for(const tab of ['terms','road','blocks','sim']){
     await page.click('nav [data-page="'+tab+'"]')
     await page.waitForSelector('#'+tab+':not([hidden])')
@@ -149,7 +173,9 @@ test('app fullscreen covers the document across tabs and leaves diagram zoom ind
   await page.waitForSelector('#appFullscreen[data-mode="exit"]')
   await page.evaluate(()=>document.exitFullscreen())
   await page.waitForSelector('#appFullscreen[data-mode="enter"]')
-  assert.equal(await page.isVisible('#installApp'),true)
+  assert.equal(await page.isVisible('#installApp'),false)
+  await page.click('nav [data-page=terms]')
+  await page.waitForSelector('#installApp')
 })
 
 test('installed fullscreen, unavailable APIs and rejected requests keep the four tabs usable',async t=>{
