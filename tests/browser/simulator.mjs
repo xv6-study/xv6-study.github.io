@@ -1028,6 +1028,48 @@ test('Architecture separates firmware and xv6 startup and labels each privilege 
  assert.match(await page.textContent('#unitinfo'),/main\(\)/)
 })
 
+test('Architecture matches the detail panel to its diagram and keeps lower selections readable',async t=>{
+ const page=await openLab(t,'#so-do/kien-truc')
+ const diagram=page.locator('.blueprints'), panel=page.locator('#unitinfo'), body=panel.locator('#unitbody')
+ const unit=id=>diagram.locator('[data-unit="'+id+'"]')
+ await unit('firmware').waitFor()
+ await page.evaluate(()=>document.fonts.ready)
+ for(const width of [1021,1280,1600]){
+  await page.setViewportSize({width,height:600})
+  const height=(await diagram.boundingBox()).height
+  for(const id of ['firmware','core']){
+   await unit(id).click()
+   const left=await diagram.boundingBox(), right=await panel.boundingBox()
+   assert.equal(left.height,height)
+   assert.equal(right.height,left.height)
+   assert.equal(right.y,left.y)
+   const title=await body.locator('h2').boundingBox()
+   assert.ok(title.y>=0 && title.y+title.height<=600)
+  }
+  await body.locator('select').selectOption('1')
+  assert.equal(await body.locator('.refPath').textContent(),'kernel/mm/vm.c')
+  assert.equal((await panel.boundingBox()).height,height)
+ }
+ await page.setViewportSize({width:1280,height:450})
+ await unit('uart').click()
+ assert.ok(await body.evaluate(el=>{el.scrollTop=el.scrollHeight;return el.scrollTop>0}))
+ await unit('boot').click()
+ assert.equal(await body.evaluate(el=>el.scrollTop),0)
+ assert.equal(await body.locator('.refPath').textContent(),'kernel/boot/entry.S')
+ await page.goto('http://tty.test/#so-do/ma-nguon')
+ await page.waitForSelector('.sourceTree')
+ assert.equal(await panel.evaluate(el=>getComputedStyle(el).position),'sticky')
+ for(const width of [1020,390]){
+  await page.setViewportSize({width,height:844})
+  await page.goto('http://tty.test/#so-do/kien-truc')
+  await unit('core').click()
+  assert.equal(await panel.isVisible(),false)
+  assert.equal(await page.isVisible('#unitdialog'),true)
+  assert.equal(await page.textContent('#compactinfo .refPath'),'kernel/boot/main.c')
+  await page.click('#unitdialog .dialog-heading button')
+ }
+})
+
 // Reload is a state restore, not a fresh request to inspect the block.
 test('mobile diagram reload keeps File System selected without reopening details',async t=>{
  const context=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true})

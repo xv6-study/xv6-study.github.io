@@ -36,7 +36,7 @@ function setup(){
    <div class="bluehead">${icon('tree',19)}<h2 id="mapname"></h2><div id="mapLegend"></div></div>
    <div id="mapcontent"></div>
   </section>
-  <aside class="box explanation" id="unitinfo" aria-label="Chi tiết khối"></aside>
+  <aside class="box" id="unitinfo" aria-label="Chi tiết khối"><div id="unitbody" class="explanation"></div></aside>
  </div>
  <div class="foot"><span>${icon('github',16)}hedieuhanh-hust · ${short}</span><span>Chọn một khối để xem giải thích và mã nguồn.</span></div>
  <dialog id="unitdialog" aria-label="Chi tiết khối"><div class="dialog-heading"><h2>Chi tiết khối</h2><button class="bare" aria-label="Đóng chi tiết">${icon('x')}</button></div><div id="compactinfo" class="explanation"></div></dialog>`
@@ -140,7 +140,8 @@ function showUnit(id,highlight,inspect,button){
  const index=Number(chosen.closest('[data-ref]')?.dataset.ref||0)
  units.forEach(e=>e.setAttribute('aria-pressed',e===chosen))
  if(selectedView==='tty')showFields(id,units,chosen)
- explain($('unitinfo'),id,highlight,index,path)
+ explain($('unitbody'),id,highlight,index,path)
+ $('unitbody').scrollTop=0
  $('unitinfo').scrollTop=0
  if(inspect&&matchMedia('(max-width: 1020px)').matches){
   explain($('compactinfo'),id,highlight,index,path)
