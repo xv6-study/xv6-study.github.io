@@ -983,6 +983,34 @@ test('TTY function diagram keeps input and output together without losing code l
  assert.equal(await page.locator('#unitdialog[open] .sourceNote summary').textContent(),'Quản lý đầu vào và đầu ra')
 })
 
+test('TTY input mini-diagram opens the four source slices in data-flow order',async t=>{
+ const page=await openLab(t,'#so-do/tty-functions/ttyIO')
+ const detail=page.locator('#unitinfo'), figure=detail.locator('.ttyInputFlow')
+ assert.deepEqual(await figure.locator('button code').allTextContents(),['uartintr()','consoleintr()','struct tty','consoleread()'])
+ assert.match(await figure.textContent(),/dữ liệu, không phải hàm/)
+ for(const [i,file,line,fragment] of [
+  [0,'kernel/drivers/uart.c',148,'consoleintr'],
+  [1,'kernel/tty/console.c',353,'wakeup'],
+  [2,'kernel/tty/console.c',38,'INPUT_BUF_SIZE'],
+  [3,'kernel/tty/console.c',169,'either_copyout']
+ ]){
+  const button=figure.locator('button').nth(i)
+  await button.click()
+  assert.equal(await button.getAttribute('aria-pressed'),'true')
+  assert.equal(await detail.locator('.refPath').textContent(),file)
+  assert.equal(await detail.locator('pre em').first().textContent(),String(line))
+  assert.ok((await detail.locator('pre').textContent()).includes(fragment))
+ }
+ await detail.locator('select').selectOption('1')
+ assert.equal(await figure.locator('[aria-pressed=true]').count(),0)
+ await page.setViewportSize({width:390,height:844})
+ await page.locator('#blocks [data-unit=ttyIO]').click()
+ const modal=page.locator('#unitdialog[open]')
+ await modal.getByRole('button',{name:/uartintr/}).click()
+ assert.equal(await modal.locator('pre em').first().textContent(),'148')
+ assert.equal(await modal.locator('.ttyInputFlow').evaluate(el=>el.scrollWidth<=el.clientWidth),true)
+})
+
 test('Architecture groups TTY and its drivers without moving hardware PLIC',async t=>{
  const page=await openLab(t,'#so-do/kien-truc')
  const group=page.locator('#blocks .architectureIO')

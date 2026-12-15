@@ -63,6 +63,25 @@ function referenceLabel(id,i){
  const label=guides.flatMap(g=>g.code).find(([unit,index])=>unit===id&&index===i)?.[2]
  return label?label+' · ':''
 }
+// Follow the bytes, not the textual order of the four source excerpts.
+const ttyInputStages=[
+ ['uart.c',148,154,'uartintr()','Đọc byte UART và gọi consoleintr()'],
+ ['console.c',353,371,'consoleintr()','Ghi vào buf[e], tăng e. Khi chốt: w = e'],
+ ['console.c',38,46,'struct tty','Bộ đệm dùng chung: buf[128], r, w, e'],
+ ['console.c',169,196,'consoleread()','Lấy byte đã chốt từ r đến trước w']
+]
+function ttyInputDiagram(refs){
+ return `<figure class="ttyInputFlow">
+  <figcaption>Luồng quản lý đầu vào</figcaption>
+  <ol>${ttyInputStages.map(([file,a,b,name,note])=>{
+   const i=refs.findIndex(([path,start,end])=>path.endsWith('/'+file)&&start===a&&end===b)
+   return `<li><button type="button" data-tty-input-ref="${i}" aria-pressed="false">
+    <code>${name}</code><span>${note}</span>
+   </button></li>`
+  }).join('')}</ol>
+  <p><code>struct tty</code> là dữ liệu, không phải hàm. Chương trình gọi <code>read()</code> riêng; chỉ đọc được phần đã chốt.</p>
+ </figure>`
+}
 function explain(card,id,highlight,index=0,path){
  const {related,title:baseTitle,description,example}=blocks[id]||{}
  const title=selectedView==='kien-truc'&&id==='init'?sessionTitle.vi:baseTitle
@@ -85,7 +104,7 @@ function explain(card,id,highlight,index=0,path){
  const range=path&&previews[file]!=null?`<span class="onlyRange">Xem trước · L${start}–${end}</span>`:
   `<label class="select"><select aria-label="Dòng mã đối chiếu">${options}</select>${icon('down')}</label>`
  card.innerHTML=`${compact||path?'':'<div class="meta">'+icon('detail',16)+viewLabel(selectedView)+'</div><h2>'+title+'</h2>'}
- ${intro}<div class="refPath"></div>
+ ${intro}${id==='ttyIO'?ttyInputDiagram(refs):''}<div class="refPath"></div>
  <div class="source-head">${range}
  <a class="githubline" target="_blank" rel="noreferrer" aria-label="Mở đoạn mã trên GitHub" title="Mở trên GitHub">${icon('github',21)}</a></div>
  <pre tabindex="0"></pre>${also||crossLink?'<div class="quick">'+crossLink+also+'</div>':''}`
@@ -93,8 +112,23 @@ function explain(card,id,highlight,index=0,path){
  if(step)card.insertAdjacentHTML('beforeend','<div class="quick"><a href="#thanh-ghi/'+registerTargets[step-1]+'">'+icon('chip',16)+'Xem Registers'+'</a></div>')
  const select=card.querySelector('select')
  if(select){
+  const stages=[...card.querySelectorAll('[data-tty-input-ref]')]
+  const markStage=i=>stages.forEach(button=>button.setAttribute('aria-pressed',Number(button.dataset.ttyInputRef)===i))
+  const choose=i=>{
+   reference(card,id,i,highlight,refs)
+   markStage(i)
+  }
   select.selectedIndex=index
-  select.onchange=e=>reference(card,id,+e.target.value,highlight,refs)
+  select.onchange=e=>choose(+e.target.value)
+  markStage(index)
+  stages.forEach(button=>button.onclick=()=>{
+   const i=Number(button.dataset.ttyInputRef)
+   if(i<0)return
+   select.value=String(i)
+   choose(i)
+   const code=card.querySelector('pre'), box=code.getBoundingClientRect()
+   if(box.top<0||box.top>innerHeight-60)code.scrollIntoView({block:'nearest'})
+  })
  }
  reference(card,id,index,highlight,refs)
  if(path)showFullFile(card,path,refs,highlight)

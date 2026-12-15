@@ -103,6 +103,22 @@
 .explanation p,.checkpoint p{font-size:16px;line-height:1.6;color:#c3cce1;overflow-wrap:anywhere}
 .explanation .subnote{border-left:2px solid #7b67c0;padding:0 0 0 13px;color:#b5bfd5;font-size:15px;margin:14px 0 20px}
 .explanation pre{position:relative;max-height:clamp(190px,27vh,315px);font-size:13.5px;margin-top:12px;min-height:60px}
+.ttyInputFlow{margin:12px 0;padding:10px;border:1px solid var(--line);border-radius:var(--radius-block)}
+.ttyInputFlow figcaption{font-size:14px;font-weight:630;margin:0 0 7px}
+.ttyInputFlow ol{display:grid;gap:9px;list-style:none;padding:0;margin:0}
+.ttyInputFlow li{position:relative;min-width:0}
+.ttyInputFlow li+li::before{
+ content:"";position:absolute;left:50%;top:-8px;width:7px;height:7px;
+ background:var(--ac);clip-path:polygon(40% 0,60% 0,60% 55%,100% 55%,50% 100%,0 55%,40% 55%)
+}
+.ttyInputFlow button{
+ width:100%;display:flex;flex-wrap:wrap;align-items:baseline;justify-content:flex-start;gap:2px 7px;
+ padding:5px 8px;text-align:left;font-size:12px;line-height:1.4;
+ border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink)
+}
+.ttyInputFlow button code{color:var(--ac);white-space:nowrap}
+.ttyInputFlow button[aria-pressed=true]{border-color:var(--ac)}
+.ttyInputFlow p{font-size:12px;line-height:1.4;margin:7px 0 0}
 .explanation select{font-size:13px}
 .quick,.readings{flex-wrap:wrap;gap:8px;margin-top:18px}
 .quick a,.readings a,.download,.advance{min-height:36px;padding:8px 12px;font-size:14px;font-weight:510;color:#d2c6ff;border-radius:var(--radius-pill);background:#24213b;border:1px solid #393051;overflow-wrap:anywhere;text-align:center}
