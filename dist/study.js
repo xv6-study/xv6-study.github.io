@@ -36,11 +36,15 @@ function setup(){
  renderGlossary($('terms'),registerIndex)
  $('blocks').innerHTML=`
  <div class="heading studyhead"><h1>Sơ đồ khối</h1>
- <div class="viewPicker"><select id="diagramView" aria-label="Chọn sơ đồ khối">${visibleTabs.map(v=>`<option value="${v}">${viewLabel(v)}</option>`).join('')}<option value="kernel" hidden disabled>Luồng chi tiết Kernel</option></select>${icon('down',16)}</div>
+
  <div class="viewtabs">${visibleTabs.map(v=>`<button data-view="${v}">${icon(views[v][1],17)}${viewLabel(v)}</button>`).join('')}</div></div>
  <div class="studygrid">
   <section class="box blueprints">
-   <div class="bluehead">${icon('tree',19)}<h2 id="mapname"></h2><div id="mapLegend"></div></div>
+   <div class="bluehead">
+    <div class="diagramTitle">${icon('tree',19)}<h2 id="mapname"></h2>
+     <div class="diagramTitleChevron">${icon('down',16)}</div><select id="diagramView" aria-label="Chọn sơ đồ khối">${visibleTabs.map(v=>`<option value="${v}">${viewLabel(v)}</option>`).join('')}<option value="kernel" hidden disabled>Luồng chi tiết Kernel</option></select>
+    </div><div id="mapLegend"></div>
+   </div>
    <div id="mapcontent"></div>
   </section>
   <aside class="box" id="unitinfo" aria-label="Chi tiết khối"><div id="unitbody" class="explanation"></div></aside>

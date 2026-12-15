@@ -947,21 +947,31 @@ test('the inline toolbar keeps the demo in the key menu and the explanation in s
  assert.equal(await page.textContent('#appData'),'a')
 })
 
-test('diagram picker shares the title row and preserves selection across layouts',async t=>{
+test('mobile diagram picker is the diagram title and preserves desktop tabs',async t=>{
  const page=await openLab(t,'#so-do/ma-nguon')
- for(const width of [320,390,768,1024,1440]){
+ const select=page.locator('#diagramView'), title=page.locator('#mapname')
+ assert.equal(await page.locator('.studyhead select').count(),0)
+ for(const width of [320,390,768,1021,1440]){
   await page.setViewportSize({width,height:800})
-  const h=await page.locator('#blocks h1').boundingBox()
-  const picker=await page.locator(width<=1020?'#diagramView':'.viewtabs').boundingBox()
-  assert.ok(picker.x>=h.x+h.width&&picker.x+picker.width<=width)
-  assert.ok(Math.abs(h.y+h.height/2-picker.y-picker.height/2)<1)
-  if(width===320)await page.selectOption('#diagramView','kien-truc')
-  await page.waitForSelector('[data-view=kien-truc][aria-pressed=true]',{state:'attached'})
+  if(width<=1020){
+   const header=await page.locator('.bluehead').boundingBox(), picker=await select.boundingBox()
+   const name=await title.boundingBox()
+   assert.ok(picker&&picker.x>=header.x&&picker.y>=header.y&&picker.x+picker.width<=width)
+   assert.ok(name.x>=picker.x&&name.y>=picker.y&&name.x+name.width<=picker.x+picker.width)
+   assert.ok(await select.evaluate(el=>el.closest('.bluehead')===document.querySelector('.bluehead')))
+  }else{
+   assert.equal(await select.isVisible(),false)
+   assert.equal(await page.locator('.viewtabs').isVisible(),true)
+  }
+  if(width===320)await select.selectOption('kien-truc')
+  await page.locator('#mapcontent[data-map=kien-truc]').waitFor()
+  assert.equal(await title.textContent(),'Kiến trúc dự án')
  }
  await page.click('[data-view=tty]')
  await page.waitForURL('**/#so-do/tty')
  await page.waitForSelector('[data-view=tty][aria-pressed=true]')
- assert.equal(await page.inputValue('#diagramView'),'tty')
+ assert.equal(await select.inputValue(),'tty')
+ assert.equal(await title.textContent(),'Bên trong console.c')
 })
 
 test('TTY function groups use three coloured columns and stack on phones',async t=>{

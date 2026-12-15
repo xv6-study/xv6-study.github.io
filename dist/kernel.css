@@ -1,7 +1,6 @@
 /* Architecture and source views */
 #blocks .studyhead{flex-wrap:nowrap}
 #blocks .studyhead h1{white-space:nowrap}
-.viewPicker{display:none}
 #blocks .viewtabs{max-width:100%}
 @media(max-width:1250px){
  #blocks .viewtabs button{padding-inline:8px;gap:6px}
@@ -11,14 +10,10 @@
 }
 @media(max-width:1020px){
  #blocks .viewtabs{display:none}
- .viewPicker{position:relative;display:flex;align-items:center;min-width:0}
- .viewPicker select{width:100%;padding:0 34px 0 15px;height:42px;color:var(--ac);font-weight:600;background:var(--surface);border:1px solid var(--line)}
- .viewPicker .icon{position:absolute;right:12px;color:var(--ac);pointer-events:none}
 }
 @media(max-width:370px){
  #blocks .studyhead{gap:6px}
  #blocks .studyhead h1{font-size:20px}
- .viewPicker select{font-size:13px;padding-left:10px}
 }
 .kChoose,.kChoose>label:first-child,.kHeader,.kBoundary,.kLine,.kTag{display:flex;align-items:center;gap:8px}
 .kChoose{justify-content:space-between;flex-wrap:wrap;margin-bottom:var(--space)}
