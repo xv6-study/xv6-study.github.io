@@ -59,13 +59,16 @@ return {
     group('I/O Management','','sky architectureIO',
      row(b('tty','TTY Layer',namesOf('kernel/tty/console.c','kernel/tty/termios.h')),b('drivers','Device Drivers',namesOf('kernel/drivers/uart.c','kernel/drivers/plic.c','kernel/drivers/virtio_disk.c'))))+
    '</div>'+sharedKernel(),'chip')+
-  `<div class="bootrow"><div class="direct sky">${arrow()}<div><strong>MMIO</strong><small>${t('Runtime','Khi vận hành')}</small><strong>IRQ</strong></div>${arrow('up')}</div>${group(t('Firmware and startup','Firmware và khởi động'),t('Boot only','Chỉ lúc khởi động'),'gold architectureBoot',
+  `<div class="bootrow"><div class="direct sky">${arrow()}<div><strong>MMIO</strong><small>${t('Runtime','Khi vận hành')}</small><strong>IRQ</strong></div>${arrow('up')}</div>${group(t('Boot sequence','Luồng khởi động'),t('Boot only','Chỉ lúc khởi động'),'gold architectureBoot',
     '<div class="bootpath architectureBootPath">'+
-    b('firmware','QEMU Boot ROM','-bios none')+
+    group('Firmware','M-mode','gold architectureBootStage',
+      b('firmware','QEMU Boot ROM','-bios none'),'pulse')+
     '<span class="architectureBootArrow" aria-hidden="true">'+arrow('right')+'</span>'+
-    b('boot',t('xv6 startup','Mã khởi động xv6'),namesOf('kernel/boot/entry.S','kernel/boot/start.c')+' · M-mode')+
+    group(t('xv6 startup','Khởi động xv6'),'M-mode','violet architectureBootStage',
+      b('boot',t('Kernel bootstrap','Mã khởi động'),namesOf('kernel/boot/entry.S','kernel/boot/start.c')),'code')+
     '<span class="architectureBootArrow"><code>mret</code>'+arrow('right')+'</span>'+
-    b('core','main()',namesOf('kernel/boot/main.c')+' · Kernel Space (S-mode)','architectureBootTarget')+
+    group(t('Kernel runtime','Kernel vận hành'),'S-mode','violet architectureBootStage',
+      b('core','main()',namesOf('kernel/boot/main.c'),'architectureBootTarget'),'chip')+
     '</div>','pulse')}</div>`+
   group('Hardware',t('Emulated by QEMU virt','Máy ảo QEMU virt'),'sky',
    row(b('cpu','CPU','RISC-V'),b('ram','RAM','128 MiB'),b('uart','UART0','IRQ 10'),b('plic','PLIC',t('Interrupt controller','Interrupt Controller')),b('disk','VirtIO',t('Disk · IRQ 1','Đĩa · IRQ 1'))),'chip'),

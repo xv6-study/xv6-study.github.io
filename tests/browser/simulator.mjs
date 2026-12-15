@@ -989,6 +989,27 @@ test('Architecture groups TTY and its drivers without moving hardware PLIC',asyn
  assert.equal(await page.textContent('#unitinfo h2'),'TTY Layer')
 })
 
+test('Architecture separates firmware and xv6 startup and labels each privilege mode',async t=>{
+ const page=await openLab(t,'#so-do/kien-truc')
+ const stages=page.locator('#blocks .architectureBootStage')
+ await stages.first().waitFor()
+ assert.deepEqual(await stages.locator('.gtitle>span').allTextContents(),['M-mode','M-mode','S-mode'])
+ assert.deepEqual(await stages.locator('[data-unit]').evaluateAll(nodes=>nodes.map(node=>node.dataset.unit)),['firmware','boot','core'])
+ assert.equal(await stages.nth(1).locator('.architectureFileNames').textContent().then(x=>x.includes('entry.S')&&x.includes('start.c')),true)
+ for(const width of [320,390,768,1440]){
+  await page.setViewportSize({width,height:900})
+  for(const stage of await stages.all()){
+   const frame=await stage.boundingBox()
+   const badge=await stage.locator('.gtitle>span').boundingBox()
+   assert.ok(badge && frame.x>=0 && frame.x+frame.width<=width && badge.x+badge.width<=frame.x+frame.width)
+  }
+ }
+ await stages.nth(2).locator('[data-unit="core"]').click()
+ await page.waitForSelector('#unitinfo h2')
+ assert.equal(await page.textContent('#unitinfo h2'),'Khởi tạo và tài nguyên')
+ assert.match(await page.textContent('#unitinfo'),/main\(\)/)
+})
+
 // Reload is a state restore, not a fresh request to inspect the block.
 test('mobile diagram reload keeps File System selected without reopening details',async t=>{
  const context=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true})

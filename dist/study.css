@@ -66,7 +66,7 @@
 .double .down{color:#b7a1ff}.double .up{color:#68e4bc}
 .junction span{padding:4px 0;text-wrap:balance}
 .bootrow{grid-template-columns:24% minmax(0,1fr);align-items:stretch}
-.bootrow .cluster{margin:var(--space) 0;border-style:dashed}
+.bootrow>.cluster{margin:var(--space) 0;border-style:dashed}
 .bootpath{gap:10px}.bootpath .arrow.right{width:24px;color:var(--tone)}
 .direct{display:flex;align-items:center;justify-content:center;gap:8px;padding:3px 0}
 .direct i{color:var(--tone)}
@@ -349,13 +349,18 @@ pre.fullSource em{width:48px}
 .architectureSharedNotes code{color:var(--tone)}
 .architectureBoot .architectureBootPath{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1.15fr) auto minmax(0,1fr);align-items:stretch;gap:5px}
 .architectureBootPath .unit{min-width:0}
+.architectureBoot .architectureBootStage{padding:var(--tight);display:flex;flex-direction:column}
+.architectureBootStage .gtitle{display:flex;align-items:flex-start;flex-wrap:nowrap;gap:5px;margin:0 0 var(--tight)}
+.architectureBootStage .gtitle h3{font-size:13px;line-height:1.25;min-width:0}
+.architectureBootStage .gtitle>span{display:block;font-size:12px;white-space:nowrap}
+.architectureBootStage .gtitle .icon{display:none}
 .architectureBootArrow{display:flex;flex-direction:column;justify-content:center;align-items:center;color:var(--tone);gap:2px}
 .architectureBootArrow code{font-size:11px}
 .architectureBootPath .architectureBootTarget{border-color:var(--tone)}
 @container blue (max-width:690px){
  .architectureBoot .architectureBootPath{grid-template-columns:minmax(0,1fr)}
  .architectureBootArrow{flex-direction:row;gap:5px}
- .architectureBootPath .architectureBootArrow .arrow.right{transform:rotate(90deg);width:18px}
+ .architectureBootPath .architectureBootArrow .arrow.right{transform:rotate(90deg);width:18px;height:12px;clip-path:var(--arrow-right)}
 }
 
 .architectureShared .unit{border-style:dashed}
