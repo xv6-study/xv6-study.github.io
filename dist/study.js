@@ -311,6 +311,24 @@ export function initStudy({navigate,jump,highlight,getSample,tryDemo,loadExample
   history.replaceState(null,'','#thanh-ghi/'+$('registers').dataset.target)
   reveal(panel,340)
  }
+ // Mở tab mới trong ứng dụng đã cài sẽ làm hiện thanh địa chỉ của trình duyệt.
+ const standalone=matchMedia('(display-mode: standalone)')
+ const fullscreen=matchMedia('(display-mode: fullscreen)')
+ const updateFileLinks=()=>{
+  const inApp=standalone.matches||fullscreen.matches||navigator.standalone===true||
+   !!(document.fullscreenElement||document.webkitFullscreenElement)
+  for(const link of $('mapcontent').querySelectorAll('a.fileRow')){
+   link.target=inApp?'_self':'_blank'
+   const hint=link.querySelector('.sr')
+   hint.hidden=inApp
+   link.title=inApp?link.dataset.file:link.dataset.file+' · '+hint.textContent
+  }
+ }
+ standalone.addEventListener('change',updateFileLinks)
+ fullscreen.addEventListener('change',updateFileLinks)
+ document.addEventListener('fullscreenchange',updateFileLinks)
+ document.addEventListener('webkitfullscreenchange',updateFileLinks)
+ let treeReturn
  const defaultTitle=document.title
  const apply=({inspectTarget=true}={})=>{
   if($('unitdialog').open)$('unitdialog').close()
@@ -329,6 +347,13 @@ export function initStudy({navigate,jump,highlight,getSample,tryDemo,loadExample
    return
   }
   $('filePage').replaceChildren()
+  const previous=treeReturn
+  treeReturn=null
+  if(previous&&(location.hash===previous.hash||location.hash==='#so-do/ma-nguon')){
+   window.scrollTo(0,previous.y)
+   previous.link.focus({preventScroll:true})
+   return
+  }
   if(page==='terms'){
    panel.open=registers
    if(registers){
@@ -349,6 +374,7 @@ export function initStudy({navigate,jump,highlight,getSample,tryDemo,loadExample
     }else if(!focus)selected.kernel=views.kernel[2]
    }
    map(tabs.includes(v)?v:selectedView,focus,highlight,inspectTarget)
+   if(selectedView==='ma-nguon')updateFileLinks()
   }
   if(page==='road')course.open(v,focus)
   if(page==='sim'){
@@ -363,6 +389,15 @@ export function initStudy({navigate,jump,highlight,getSample,tryDemo,loadExample
  document.querySelectorAll('[data-page]').forEach(btn=>btn.onclick=()=>go(routes[btn.dataset.page]+(btn.dataset.page==='blocks'?'/'+selectedView:'')))
  $('diagramView').onchange=e=>go('so-do/'+e.target.value)
  $('blocks').addEventListener('click',e=>{
+  if(!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey){
+   const link=e.target.closest('a.fileRow[target="_self"]')
+   if(link)treeReturn={link,y:window.scrollY,hash:location.hash}
+   if(treeReturn&&e.target.closest('.fileTitle a')){
+    e.preventDefault()
+    history.back()
+    return
+   }
+  }
   const btn=e.target.closest('button')
   if(!btn)return
   if(btn.dataset.view)go('so-do/'+btn.dataset.view)

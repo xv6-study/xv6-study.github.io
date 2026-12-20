@@ -133,6 +133,7 @@ test('standalone can reopen a lesson offline, keep progress and navigate all tab
   assert.ok(await offline.isChecked('#passed'))
   await offline.click('nav [data-page="blocks"]')
   await offline.waitForSelector('#mapcontent .unit')
+  assert.equal(await offline.locator('a.fileRow[target="_self"]').count(),91)
   await offline.goto(url+'#so-do/ma-nguon/file/user/usertests.c')
   await offline.waitForSelector('#filePage pre.fullSource')
   assert.equal(await offline.locator('#filePage pre.fullSource > span').count(),3538)
@@ -146,6 +147,40 @@ test('standalone can reopen a lesson offline, keep progress and navigate all tab
   await offline.waitForSelector('#returnLesson')
   assert.equal(await offline.inputValue('#mode input:checked'),'raw')
   assert.deepEqual(errors,[])
+})
+
+test('standalone source reader stays in the app and returns to the open tree',async t=>{
+  const context=await browser.newContext({...devices['Pixel 5'],reducedMotion:'reduce'})
+  t.after(()=>context.close())
+  context.setDefaultTimeout(8000)
+  await context.addInitScript(()=>{
+    const media=window.matchMedia.bind(window)
+    window.matchMedia=query=>query==='(display-mode: standalone)'?media('all'):media(query)
+  })
+  const page=await context.newPage()
+  await page.goto(url+'#so-do/ma-nguon')
+  const folder=page.locator('[data-dir="kernel/"]')
+  await folder.locator(':scope > summary').click()
+  for(const path of ['kernel/console.c','kernel/trap.c']){
+    const link=folder.locator('[data-file="'+path+'"]')
+    assert.equal(await link.getAttribute('target'),'_self')
+    assert.equal(await link.getAttribute('title'),path)
+    await link.evaluate(el=>el.scrollIntoView({block:'center'}))
+    const top=await page.evaluate(()=>window.scrollY)
+    await link.tap()
+    await page.waitForSelector('#filePage pre.fullSource')
+    assert.equal(page.url(),url+'#so-do/ma-nguon/file/'+path)
+    assert.equal(context.pages().length,1)
+    assert.equal(await page.isVisible('#unitdialog'),false)
+    if(path==='kernel/console.c'){
+      assert.equal(await page.locator('#filePage .changed').count(),234)
+      await page.locator('.fileTitle a').tap()
+    }else await page.goBack()
+    await link.waitFor({state:'visible'})
+    assert.equal(page.url(),url+'#so-do/ma-nguon')
+    assert.equal(await folder.evaluate(el=>el.open),true)
+    assert.ok(Math.abs(await page.evaluate(()=>window.scrollY)-top)<2)
+  }
 })
 
 test('app fullscreen covers the document across tabs and leaves diagram zoom independent',async t=>{
@@ -176,6 +211,18 @@ test('app fullscreen covers the document across tabs and leaves diagram zoom ind
   assert.equal(await page.isVisible('#installApp'),false)
   await page.click('nav [data-page=terms]')
   await page.waitForSelector('#installApp')
+})
+
+test('source links follow fullscreen changes while the tree is open',async t=>{
+  const page=await browser.newPage(desktopSize)
+  t.after(()=>page.close())
+  page.setDefaultTimeout(6500)
+  await page.goto(url+'#so-do/ma-nguon')
+  await page.waitForSelector('.sourceTree')
+  await page.click('#appFullscreen')
+  await page.waitForSelector('a.fileRow[target="_self"]',{state:'attached'})
+  await page.click('#appFullscreen')
+  await page.waitForSelector('a.fileRow[target="_blank"]',{state:'attached'})
 })
 
 test('installed fullscreen, unavailable APIs and rejected requests keep the four tabs usable',async t=>{
