@@ -74,8 +74,25 @@
  .legend{margin-top:5px}
 }
 
-.node.waiting .wire{opacity:.36;color:var(--connector)}
+#nodes .node.waiting .wire{opacity:.36;color:var(--connector)}
 .node.waiting .wire:before{display:none}
+/* Keep both captions in the gap between the two rows, even on phones. */
+.node :is(.trapLabel,.wakeLabel){
+ position:absolute;white-space:nowrap;pointer-events:none;
+ font:600 clamp(11px,1.6cqw,13px)/1.2 var(--mono);color:var(--dim)
+}
+.trapLabel{right:calc(50% + 10px);top:calc(100% + var(--row-gap)/2);transform:translateY(-50%)}
+.wakeLabel{left:0;top:calc(var(--row-gap)/-2);transform:translate(-50%,-50%)}
+.node:has(.wakeLabel):before{
+ content:'';position:absolute;left:0;top:calc(10px - var(--row-gap)/2);bottom:calc(58% + 7px);
+ border-left:1px dashed var(--type);opacity:.75
+}
+.node.waiting:before{border-color:var(--dim);opacity:.48}
+.node:is(.on,.past) .trapLabel,.node:not(.waiting) .wakeLabel{color:var(--type)}
+@container board (max-width:445px){
+ .node:has(.wakeLabel):before{bottom:calc(66% + 7px)}
+ .node.us .value,.node:has([data-index="5"]) .value{font-size:clamp(10px,3.15cqw,12px)}
+}
 @container board (max-width:445px){
  .nodes{grid-template-rows:repeat(2,minmax(114px,auto))}
  .node .name{min-height:2.2em;display:grid;align-items:center}

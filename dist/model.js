@@ -85,7 +85,9 @@ export function snapshot(prior,b,mode,step,phase='tty'){
     s.screen=(s.screen+program.text).slice(-800)
     s.ink=(s.ink+'p'.repeat(program.text.length)).slice(-800)
   }
-  return {s,op,m,results,tx,sent,shown,phase,program}
+  // w == e can also mean an empty buffer. Only a commit triggers wakeup.
+  const wokeReader=step>=7 && commit && s.w===s.e
+  return {s,op,m,results,tx,sent,shown,phase,program,wokeReader}
 }
 
 

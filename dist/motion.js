@@ -1,7 +1,7 @@
 import {byteText} from './model.js'
 
 // A transfer between two nodes is an event, not necessarily a data byte.
-export function animateStep(track,active,{op,results,m,tx},byte){
+export function animateStep(track,active,{op,results,m,tx,wokeReader},byte){
   const node=document.querySelector('#nodes .on')
   const pulse=(el,from=0,to=.65)=>track(el,{boxShadow:['0 0 0 0 transparent','0 0 0 3px var(--ac)','0 0 0 0 transparent']},from,to)
   function transfer(wire,axis,from,to,reverse=false){
@@ -96,6 +96,6 @@ export function animateStep(track,active,{op,results,m,tx},byte){
       else track(get('.consume'),{opacity:[1,.28,1]},0,.92)
       break
   }
-  if((active===6&&tx.length)||(active===7&&!op.commit)||active===8)return
+  if((active===6&&tx.length)||(active===7&&!wokeReader)||active===8)return
   transfer(get('.wire'),active===4?'top':'left',active===7&&tx.length ? .78:.36,.96)
 }

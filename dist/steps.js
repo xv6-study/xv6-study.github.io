@@ -19,7 +19,7 @@ export function lesson(frame,prior,byte,step){
     step<5?'uart.c':step<7?'c = '+value:'uartintr()',
     step<6?'console.c':raw?'Raw':m.echo?'Cooked':'No-Echo',
     (s.e-s.r)+' / 128 byte',
-    step===7&&commit?'RUNNABLE':step>=8&&commit?results[0].length+' byte':'Đang chờ'
+    !frame.wokeReader?'SLEEPING':step===7?'RUNNABLE':results[0].length+' byte'
   ]
   if(step>8)return outputLesson(frame,step,values)
   const item=(title,body,label,facts,refs,note)=>({values,title,body,label,facts,refs,note})
@@ -27,7 +27,7 @@ export function lesson(frame,prior,byte,step){
     const input=byte===13?'Mô hình dùng mã CR cho Enter. Terminal trên máy chủ gửi một byte':byte===127?'Mô hình dùng mã DEL cho Backspace. Terminal trên máy chủ gửi một byte':control?'Terminal trên máy chủ mã hóa tổ hợp phím thành byte điều khiển':'Terminal trên máy chủ mã hóa ký tự <code>'+esc(repr)+'</code> thành byte'
     return item('Nhấn phím '+key,input+' <code>'+value+'</code>. QEMU nhận byte này và chuyển đến cổng nối tiếp ảo của máy RISC-V.','Dữ liệu đầu vào',
       [['Ký tự',repr],['ASCII (thập phân)',String(byte)],['Hex (thập lục phân)',value],['Nhị phân',byte.toString(2).padStart(8,'0').replace(/(.{4})/,'$1 ')]],
-      [span('Makefile',183,193,187),span('memlayout.h',18,26,21,22),span('user/ttydemo.c',24,64,raw?59:m.echo?32:48),span('user/sh.c',456,475,461,466)],
+      [span('Makefile',176,186,180),span('memlayout.h',18,26,21,22),span('user/ttydemo.c',24,64,raw?59:m.echo?32:48),span('user/sh.c',456,475,461,466)],
       'Tùy chọn -nographic nối cổng serial ảo với console máy chủ. Giá trị phím là đầu vào minh họa.')
   }
   if(step===2)return item('UART nhận byte','Byte <code>'+value+'</code> nằm trong RX FIFO của UART 16550A. Bit 0 của <code>LSR</code> bật. Vì ngắt nhận đã được cho phép, UART yêu cầu ngắt số 10.','UART Registers',
@@ -38,9 +38,9 @@ export function lesson(frame,prior,byte,step){
     [['IRQ Source','UART0_IRQ = 10'],['Pending[10]','1'],['Enable[10]','1'],['Priority / Threshold','1 / 0']],
     [span('plic.c',11,30,15),span('plic.c',20,30,26,29),span('memlayout.h',32,38,33,38),span('start.c',28,35,33)],
     'plicinit() và plicinithart() cấu hình trước khi gõ. Pending là trạng thái phần cứng minh họa cho một yêu cầu duy nhất.')
-  if(step===4)return item('CPU xử lý Trap','CPU lưu địa chỉ trở về vào <code>sepc</code> và nhảy theo <code>stvec</code>. Trong kernel, <code>devintr()</code> đọc nguyên nhân ngắt rồi gọi <code>plic_claim()</code> để lấy ID thiết bị.','CPU và PLIC',
+  if(step===4)return item('CPU xử lý Trap','CPU lưu địa chỉ trở về vào <code>sepc</code> và nhảy theo <code>stvec</code>. Tùy chế độ trước trap, <code>kerneltrap()</code> hoặc <code>usertrap()</code> gọi <code>devintr()</code>. Khi <code>plic_claim()</code> trả về <code>IRQ 10</code>, <code>devintr()</code> gọi <code>uartintr()</code>.','CPU và PLIC',
     [['scause','0x8000000000000009'],['Interrupt Type','Supervisor External'],['Claim · ID','10'],['Pending[10]','0']],
-    [span('trap.c',194,219,199,206),span('plic.c',32,39,37),span('kernelvec.S',31,42,38),span('trap.c',143,161,156),span('trap.c',45,70,69),span('trampoline.S',81,103,97,100)],
+    [span('trap.c',194,219,199,206),span('plic.c',32,39,37),span('kernelvec.S',31,42,38),span('trap.c',143,161,156),span('trap.c',38,70,69),span('trampoline.S',81,98,97,98)],
     'Minh họa CPU đang chạy kernel nên qua kernelvec rồi kerneltrap(). Nếu đang ở U-mode thì qua uservec và usertrap().')
   if(step===5)return item('UART Driver đọc byte','<code>uartintr()</code> đọc ISR rồi gọi <code>uartgetc()</code>. Thấy RX_READY, driver đọc RHR và gọi <code>consoleintr('+value+')</code>. FIFO trong ví dụ đã hết byte.','Trạng thái sau khi đọc',
     [['Biến c',repr+' · '+value],['LSR[0] · RX_READY','0'],['RHR','Không còn byte'],['IRQ 10','Đang xử lý']],
@@ -51,7 +51,7 @@ export function lesson(frame,prior,byte,step){
   if(step===6&&frame.sent){
     const eraseText=erase?'Xóa '+erase+' ký tự':''
     const sequence=erase?'08 20 08 × '+erase:hex(c)
-    const refs=[span('uart.c',102,120,113,116),con(25,36,...(erase?[28,32]:[34,34])),edit,span('Makefile',183,193,187)]
+    const refs=[span('uart.c',102,120,113,116),con(25,36,...(erase?[28,32]:[34,34])),edit,span('Makefile',176,186,180)]
     if(!frame.shown)return item('UART phát dữ liệu', '<code>consputc()</code> gọi <code>uartputc_sync()</code>. Driver chờ bit 5 của LSR bằng 1 rồi ghi vào THR để UART phát byte.'+
       (erase?' Mỗi lần xóa cần ba byte để lùi con trỏ, ghi dấu cách rồi lùi lại.':byte===13?' Enter đến dưới dạng CR, TTY gửi lại LF.':' Đây là chiều phát của cùng UART đã nhận phím.'),
       'UART TX · ghi qua MMIO',[['THR · địa chỉ','0x10000000'],['LSR[5] trước khi ghi','1'],['Chuỗi ghi (hex)',sequence],['Số byte phát',frame.tx.length]],
@@ -59,7 +59,7 @@ export function lesson(frame,prior,byte,step){
     return item('Terminal nhận echo', 'QEMU chuyển dữ liệu từ cổng nối tiếp ảo tới Terminal trên máy chủ. '+
       (erase?'Terminal xóa phần vừa sửa.':c===10?'Terminal xuống dòng.':c===4?'Byte 0x04 là ký tự điều khiển nên Terminal không in gì và con trỏ không xuống dòng.':'Bạn đã thấy ký tự trên màn hình.')+
       ' Lúc này <code>read()</code> vẫn chờ dữ liệu được chốt.',
-      'Màn hình · tty0',[['Nguồn','Kernel · ECHO'],['UART TX',sequence],['Hiển thị',eraseText||(c===10?'Xuống dòng':c===4?'Không hiện gì':byteText(c))],['read()','Đang chờ']],
+      'Màn hình · tty0',[['Nguồn','Kernel · ECHO'],['UART TX',sequence],['Hiển thị',eraseText||(c===10?'Xuống dòng':c===4?'Không hiện gì':byteText(c))],['read()','SLEEPING']],
       [refs[3],refs[1],refs[0],edit],'QEMU chạy với -nographic. Mô hình tách thời điểm phát và hiển thị để dễ quan sát. Kernel không chờ Terminal vẽ xong.')
   }
   if(step===6){
@@ -73,7 +73,7 @@ export function lesson(frame,prior,byte,step){
     const reason=raw?'Raw chốt ngay từng byte.':full?'Input Buffer đủ 128 byte nên TTY chốt dữ liệu.':kind==='eof'?'Ctrl+D chốt phần đang soạn.':'Xuống dòng nên TTY chốt cả dòng.'
     const resume=frame.tx.length?'Sau khi ghi THR, <code>uartputc_sync()</code> trả quyền điều khiển về <code>consputc()</code>. '+(add?'':'Qua <code>echoerase()</code>, ')+'CPU tiếp tục chạy <code>consoleintr()</code> trong TTY Layer. ':''
     const text1=add?'Ghi <code>'+hex(c)+'</code> vào <code>buf['+prior.e%128+']</code>. ':'Xóa '+erase+' byte bằng cách lùi <code>e</code>. '
-    const text2=commit?reason+' <code>w = e</code> và <code>wakeup()</code> cho phép tiến trình chạy lại.':'Chưa chốt dòng nên <code>w</code> giữ nguyên. Tiến trình đọc tiếp tục ngủ.'
+    const text2=commit?reason+' <code>consoleintr()</code> đặt <code>w = e</code> rồi gọi <code>wakeup(&amp;t-&gt;r)</code>. Tiến trình đang ngủ trong <code>consoleread()</code> chuyển sang <code>RUNNABLE</code> và chờ CPU.':'Chưa chốt dòng nên <code>w</code> giữ nguyên. Tiến trình vẫn ngủ trong <code>consoleread()</code> (SLEEPING).'
     return item(commit?'Chốt dữ liệu trong Input Buffer':'Cập nhật Input Buffer',resume+text1+text2+' Sau khi xử lý hết FIFO, kernel hoàn tất IRQ 10.','Input Buffer trong RAM',
       [['r · vị trí đọc',s.r],['w · cuối phần đã chốt',s.w],['e · cuối phần đang sửa',s.e],['Đọc được',(s.w-s.r)+' byte']],
       [raw?con(317,327,321,323):add?con(353,370,362,368):edit,con(38,63,43,46),span('proc.c',645,666,659,660),span('trap.c',202,219,216,217),span('plic.c',41,47,46)],
@@ -81,8 +81,8 @@ export function lesson(frame,prior,byte,step){
   }
   const out=results.map(a=>a.length).join(' rồi ')
   const res=results.length&&results[0].length?short(display(results[0])):'—'
-  const text=!commit?'Chưa có dòng nào được chốt. Vì <code>r == w</code>, <code>consoleread()</code> vẫn chờ. Chọn <b>Enter</b> và chạy tiếp để xem lúc ứng dụng nhận dòng.':kind==='eof'&&!m.echo?'No-Echo đọc một lần. Ctrl+D đánh dấu cuối dữ liệu và không được chép vào User Buffer.':kind==='eof'?(results.length>1?'Lần đọc đầu nhận dữ liệu trước Ctrl+D. Lần kế tiếp gặp lại Ctrl+D và trả về 0 byte (EOF).':'Ctrl+D đứng đầu phần được đọc. Kernel trả về 0 byte (EOF) và không chép Ctrl+D vào User Buffer.'):'Khi được lên lịch, tiến trình tiếp tục <code>consoleread()</code>. Kernel chép '+out+' byte sang bộ nhớ người dùng qua <code>either_copyout()</code> rồi trả số byte qua <code>a0</code>.'
-  return item(commit?'read() trả về':'read() vẫn chờ',text,'Lời gọi hệ thống',
+  const text=!commit?'Chưa có dòng nào được chốt. Vì <code>r == w</code>, tiến trình đang ngủ trong <code>consoleread()</code> (SLEEPING). Chọn <b>Enter</b> và chạy tiếp để xem lúc ứng dụng nhận dòng.':kind==='eof'&&!m.echo?'No-Echo đọc một lần. Ctrl+D đánh dấu cuối dữ liệu và không được chép vào User Buffer.':kind==='eof'?(results.length>1?'Lần đọc đầu nhận dữ liệu trước Ctrl+D. Lần kế tiếp gặp lại Ctrl+D và trả về 0 byte (EOF).':'Ctrl+D đứng đầu phần được đọc. Kernel trả về 0 byte (EOF) và không chép Ctrl+D vào User Buffer.'):'Khi được lên lịch, tiến trình tiếp tục <code>consoleread()</code>. Kernel chép '+out+' byte sang bộ nhớ người dùng qua <code>either_copyout()</code> rồi trả số byte qua <code>a0</code>.'
+  return item(commit?'read() trả về':'read() · SLEEPING',text,'Lời gọi hệ thống',
     [['Đã gọi từ trước','read(0, buf, '+m.count+')'],['Trạng thái',commit?'Đã trả về':'SLEEPING'],['Dữ liệu',res],['Kết quả',commit?out+' byte':'Chưa trả về']],
     [commit?con(169,197,...(kind==='eof'?[171,177]:[180,186])):con(147,167,162,165),con(132,145,133,140),span('user/usys.pl',14,28,19,21),span('trap.c',50,69,54,68),span('syscall.h',2,9,6),span('syscall.c',148,163,154,158),span('sysfile.c',68,80,79),span('file.c',117,131,127,130),con(386,393,390),span('trampoline.S',143,154,153)],
     'Ứng dụng đã gọi read() qua ecall từ trước. IRQ của UART không gọi read() thay ứng dụng. Chọn File ở trên để lần theo syscall.')
@@ -125,5 +125,5 @@ export function outputLesson(frame,step,values){
     [uart,span('uart.c',22,39,26),con(93,106,103)],'THR là cổng ghi từng byte. Toàn bộ chuỗi không nằm đồng thời trong thanh ghi này.')
   return item('Terminal hiện kết quả','QEMU chuyển các byte ra Terminal. Phần màu xanh lá do ứng dụng in. '+(m.echo?'Phần màu tím là echo của TTY khi bạn gõ.':'Dù ECHO tắt, ứng dụng vẫn có thể ghi ra màn hình.'),
     'Màn hình · tty0',[['Ứng dụng','ttydemo '+mode],['Đã in',count],['ECHO',m.echo?'Bật':'Tắt'],['Tiếp theo',ended?'Kết thúc':'Chờ phím mới']],
-    [source,span('Makefile',183,193,187),uart],'Màu chữ phân biệt nguồn dữ liệu trong mô hình. Terminal thực nhận một luồng byte chung.')
+    [source,span('Makefile',176,186,180),uart],'Màu chữ phân biệt nguồn dữ liệu trong mô hình. Terminal thực nhận một luồng byte chung.')
 }

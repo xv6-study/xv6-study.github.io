@@ -7,8 +7,8 @@ import {esc} from './steps.js'
 
 // Keep the original lesson links, but scope each File to its own source ranges.
 const lessons={
- 'kernel/tty/console.c':'tty','kernel/trap/trap.c':'interrupt','kernel/fs/file.c':'files',
- 'kernel/proc/proc.c':'process','kernel/boot/main.c':'core','user/init.c':'init',
+ 'kernel/console.c':'tty','kernel/trap.c':'interrupt','kernel/file.c':'files',
+ 'kernel/proc.c':'process','kernel/main.c':'core','user/init.c':'init',
  'user/sh.c':'shell','user/ulib.c':'ulib','user/usys.pl':'stub','user/ttydemo.c':'demo',
  'mkfs/mkfs.c':'mkfs',Makefile:'build','DESIGN.md':'docs'
 }

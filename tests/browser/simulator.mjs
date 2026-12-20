@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import {before, after, test} from 'node:test'
 import {fileURLToPath} from 'node:url'
 import {chromium} from 'playwright-core'
+import {termDiagrams} from '../../dist/term-diagrams.js'
 
 let browser
 before(async () => {
@@ -254,7 +255,8 @@ test('glossary diagram controls update independently and preserve state when the
   await finish(page)
   await page.click('[data-page="terms"]')
   await page.waitForSelector('#terms')
-  assert.equal(await page.locator('.term-diagram').count(),13)
+  const diagramIds = await page.locator('#terms .term-diagram').evaluateAll(nodes => nodes.map(el => el.dataset.diagram))
+  assert.deepEqual(diagramIds.sort(), Object.keys(termDiagrams('vi')).sort())
   const figure = id => page.locator('[data-diagram="'+id+'"]')
   const expand = id => page.locator('details:has([data-diagram="'+id+'"]) > summary').click()
   const choose = (id,i) => figure(id).locator('button').nth(i).click()
@@ -661,19 +663,18 @@ test('rounded controls stay aligned across the four views, including reduced mot
   assert.equal(await page.locator('#mode span').first().evaluate(e=>getComputedStyle(e).transitionDuration),'0s')
 })
 
-test('source tree separates subsystems, keeps old links and opens individual User Space files',async t=>{
+test('source tree lists flat kernel files, keeps lesson links and opens individual User Space files',async t=>{
  const page=await openLab(t)
  await page.setViewportSize({width:320,height:568})
  await page.emulateMedia({reducedMotion:'reduce'})
  await page.goto('http://tty.test/#so-do/ma-nguon')
  const dir=name=>page.locator('[data-dir="'+name+'/"]')
  await dir('kernel').locator(':scope > summary').click()
- for(const name of ['trap','drivers']){
-   const folder=dir('kernel/'+name)
-   await folder.locator('summary').click()
-   const paths=await folder.locator('[data-file]').evaluateAll(nodes=>nodes.map(b=>b.dataset.file))
-   assert(paths.length&&paths.every(p=>p.startsWith('kernel/'+name+'/')))
- }
+ const paths=await dir('kernel').locator('[data-file]').evaluateAll(nodes=>nodes.map(b=>b.dataset.file))
+ assert.equal(paths.length,48)
+ assert(paths.every(p=>/^kernel\/[^/]+$/.test(p)))
+ assert(paths.includes('kernel/trap.c')&&paths.includes('kernel/uart.c'))
+ assert.equal(await dir('kernel').locator('[data-dir]').count(),0)
  await dir('kernel').locator(':scope > summary').click()
  await dir('user').locator(':scope > summary').click()
  const rootFile=page.locator('[data-file="Makefile"]')
@@ -702,8 +703,32 @@ test('source tree separates subsystems, keeps old links and opens individual Use
  await selected.click()
  await check('user/echo.c')
  await page.goto('http://tty.test/#so-do/ma-nguon/interrupt')
- await check('kernel/trap/trap.c')
- assert(await dir('kernel/trap').evaluate(d=>d.open))
+ await check('kernel/trap.c')
+ assert(await dir('kernel').evaluate(d=>d.open))
+})
+
+test('mobile trap and wakeup labels distinguish editing from waking the reader',async t=>{
+ const page=await openLab(t)
+ await page.emulateMedia({reducedMotion:'reduce'})
+ await page.setViewportSize({width:320,height:700})
+ const step=n=>page.locator('#nodes [data-index="'+n+'"]').click()
+ const state=async (expected,awake)=>{
+  assert.equal(await page.textContent('#nodes [data-index="8"] .value'),expected)
+  assert.equal(await page.locator('#nodes .wakeLabel + .wire').evaluate(el=>getComputedStyle(el).opacity==='1'),awake)
+ }
+ assert.equal(await page.locator('#nodes .node').count(),8)
+ assert.equal(await page.textContent('#nodes .trapLabel'),'trap → devintr()')
+ assert.equal(await page.textContent('#nodes .wakeLabel'),'wakeup')
+ await step(7)
+ await state('SLEEPING',false)
+ await step(8)
+ await page.click('[data-byte="13"]')
+ await step(6)
+ await state('SLEEPING',false)
+ await step(7)
+ await state('RUNNABLE',true)
+ await step(8)
+ await state('2 byte',true)
 })
 
 test('phone playback follows the current step, keeping inline controls visible when they fit',async t=>{
@@ -1020,7 +1045,7 @@ test('Kernel deep views remain reachable without a separate top-level tab',async
  await page.setViewportSize({width:390,height:844})
  await page.goto('http://tty.test/#so-do/kernel/kUART')
  await page.locator('#unitdialog[open]').waitFor()
- assert.equal(await page.locator('#compactinfo .refPath').textContent(),'kernel/drivers/uart.c')
+ assert.equal(await page.locator('#compactinfo .refPath').textContent(),'kernel/uart.c')
 })
 
 test('All Architecture and TTY Functions blocks have seven ordered learning sections',async t=>{
@@ -1088,10 +1113,10 @@ test('TTY input mini-diagram opens the four source slices in data-flow order',as
  assert.deepEqual(await figure.locator('button code').allTextContents(),['uartintr()','consoleintr()','struct tty','consoleread()'])
  assert.match(await figure.textContent(),/dữ liệu, không phải hàm/)
  for(const [i,file,line,fragment] of [
-  [0,'kernel/drivers/uart.c',148,'consoleintr'],
-  [1,'kernel/tty/console.c',353,'wakeup'],
-  [2,'kernel/tty/console.c',38,'INPUT_BUF_SIZE'],
-  [3,'kernel/tty/console.c',169,'either_copyout']
+  [0,'kernel/uart.c',148,'consoleintr'],
+  [1,'kernel/console.c',353,'wakeup'],
+  [2,'kernel/console.c',38,'INPUT_BUF_SIZE'],
+  [3,'kernel/console.c',169,'either_copyout']
  ]){
   const button=figure.locator('button').nth(i)
   await button.click()
@@ -1242,7 +1267,7 @@ test('Architecture fits details within the viewport and gives code the remaining
    assert.ok(title.y>=0 && title.y+title.height<=600)
   }
   await body.locator('select').selectOption('1')
-  assert.equal(await body.locator('.refPath').textContent(),'kernel/mm/vm.c')
+  assert.equal(await body.locator('.refPath').textContent(),'kernel/vm.c')
   assert.equal((await panel.boundingBox()).height,568)
   const layout=await body.evaluate(el=>{
    const code=el.querySelector('pre'), footer=el.lastElementChild
@@ -1259,7 +1284,7 @@ test('Architecture fits details within the viewport and gives code the remaining
  assert.ok(await body.evaluate(el=>{el.scrollTop=el.scrollHeight;return el.scrollTop>0}))
  await unit('boot').click()
  assert.equal(await body.evaluate(el=>el.scrollTop),0)
- assert.equal(await body.locator('.refPath').textContent(),'kernel/boot/entry.S')
+ assert.equal(await body.locator('.refPath').textContent(),'kernel/entry.S')
  await page.goto('http://tty.test/#so-do/ma-nguon')
  await page.waitForSelector('.sourceTree')
  assert.equal(await panel.evaluate(el=>getComputedStyle(el).position),'sticky')
@@ -1269,7 +1294,7 @@ test('Architecture fits details within the viewport and gives code the remaining
   await unit('core').click()
   assert.equal(await panel.isVisible(),false)
   assert.equal(await page.isVisible('#unitdialog'),true)
-  assert.equal(await page.textContent('#compactinfo .refPath'),'kernel/boot/main.c')
+  assert.equal(await page.textContent('#compactinfo .refPath'),'kernel/main.c')
   await page.click('#unitdialog .dialog-heading button')
  }
 })

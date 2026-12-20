@@ -125,7 +125,7 @@ function echoView(){
   $('appData').classList.toggle('received',!!results.length)
 }
 function state(){
-  const {s,results,op}=current
+  const {s,results,wokeReader}=current
   $('capacity').textContent=(s.e-s.r)+' / 128 byte'
   const count=$('cells').clientWidth<510?8:16
   $('cells').style.setProperty('--slots',count)
@@ -133,9 +133,9 @@ function state(){
   $('cells').title='Chỉ số ô = chỉ số logic % 128 · Mở rộng để xem toàn bộ'
   html('pointers',['r = '+s.r,'w = '+s.w,'e = '+s.e].map((v,i)=>`<span><code>${v}</code> ${['Đọc','Đã chốt','Đang sửa'][i]}</span>`).join(''))
   echoView()
-  const status=results.length?'đã trả về '+results.map(a=>a.length).join(' rồi ')+' byte':step===7&&op.commit?'đã được đánh thức':'đang chờ dữ liệu'
+  const status=results.length?'đã trả về '+results.map(a=>a.length).join(' rồi ')+' byte':wokeReader?'RUNNABLE · chờ CPU':'SLEEPING trong <code>consoleread()</code>'
   html('readout','<span><code>read()</code> '+status+'</span>')
-  $('readout').className=step>=7&&op.commit?'ready':''
+  $('readout').className=wokeReader?'ready':''
 }
 const linespec=r=>'L'+r[3]+(r[4]===r[3]?'':'–'+r[4])
 function highlight(s){
@@ -229,9 +229,10 @@ function render(){
     node.classList.toggle('signal',i===1||i===2)
     node.classList.toggle('on',i+1===active)
     node.classList.toggle('echoing',i===5&&hasOutput)
-    node.classList.toggle('waiting',i===6&&!current.op.commit)
+    node.classList.toggle('waiting',i===6&&!current.wokeReader)
     node.classList.toggle('past',i+1<step||i===5&&hasOutput&&active!==6)
     node.querySelector('button').setAttribute('aria-pressed',i+1===active)
+    if(i===7)node.querySelector('button').title=current.wokeReader?'Bước 8 · read()':'Bước 8 · read() · SLEEPING trong consoleread()'
     node.querySelector('.value').textContent=info.values[i]
   })
   const suffix=hasOutput?['a','b','c'][['tty','tx','display'].indexOf(phase)]:''
@@ -405,7 +406,11 @@ function navigate(next){
 }
 function init(){
   all('i[data-icon]').forEach(item=>item.outerHTML=icon(item.dataset.icon))
-  html('nodes',definitions+drawings.map((d,i)=>`<div class="node ${['host','hw','hw','hw','os','os','os','us'][i]}"><button data-index="${i+1}" title="Bước ${i+1} · ${names[i]}">${d}<span class="name">${names[i]}</span><span class="value"></span></button>${i<7?'<span class="wire" aria-hidden="true"><span class="packet"></span></span>':''}</div>`).join(''))
+  const labels={
+    4:'<span class="trapLabel">trap → devintr()</span>',
+    7:'<span class="wakeLabel">wakeup</span>'
+  }
+  html('nodes',definitions+drawings.map((d,i)=>`<div class="node ${['host','hw','hw','hw','os','os','os','us'][i]}"><button data-index="${i+1}" title="Bước ${i+1} · ${names[i]}">${d}<span class="name">${names[i]}</span><span class="value"></span></button>${labels[i+1]||''}${i<7?'<span class="wire" aria-hidden="true"><span class="packet"></span></span>':''}</div>`).join(''))
   document.querySelector('#nodes [data-index="6"]').parentElement.insertAdjacentHTML('beforeend',
     '<span id="echoLink" aria-hidden="true"><span id="echoLabel"></span><span class="packet"></span></span>')
   // The branch bends towards consputc() as the two output lanes reflow.

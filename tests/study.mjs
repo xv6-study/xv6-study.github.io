@@ -141,10 +141,15 @@ import {previews} from '../dist/file-previews.js'
 import {fileRefs} from '../dist/source-tree.js'
 import {kernelDirs} from '../dist/paths.js'
 const files=[...drawingsByView['ma-nguon'].matchAll(/data-file="([^"]+)"/g)].map(m=>m[1])
-assert.equal(files.length,93)
+assert.equal(files.length,91)
 assert.deepEqual(files.slice().sort(),Object.keys(previews).sort())
-const kernelFiles=Object.entries(kernelDirs).flatMap(([dir,names])=>names.map(n=>'kernel/'+dir+'/'+n))
-assert.deepEqual(files.filter(p=>p.startsWith('kernel/')).sort(),[...kernelFiles,'kernel/defs.h','kernel/param.h','kernel/types.h'].sort())
+assert.deepEqual(kernelDirs,{})
+const kernelFiles=files.filter(p=>p.startsWith('kernel/'))
+assert.equal(kernelFiles.length,48)
+assert(kernelFiles.every(path=>/^kernel\/[^/]+$/.test(path)))
+for(const name of ['defs.h','param.h','types.h','console.c','termios.h','uart.c','trap.c']){
+ assert(kernelFiles.includes('kernel/'+name),name)
+}
 assert.equal(files.filter(p=>/^user\/[^/]+$/.test(p)).length,29)
 for(const path of files){
  const refs=fileRefs(path)

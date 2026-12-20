@@ -104,7 +104,7 @@ add('hPLIC','violet','PLIC','PLIC','0x0C000000','memlayout.h:32-38 plic.c:11-30 
  'Both UART0 and VirtIO feed the PLIC. The external interrupt arrives at the hart before software claims the source ID.',
  'Bộ điều khiển ngắt chuyển yêu cầu ngắt ngoài đủ điều kiện tới CPU theo độ ưu tiên, bit cho phép và ngưỡng.',
  'UART0 và VirtIO đều nối tới PLIC. Hart nhận ngắt ngoài trước khi phần mềm đọc ID nguồn ngắt.')
-add('hCPU','violet','CPU Harts','Các hart CPU','RISC-V 64','Makefile:183-190 trap.c:38-57 trap.c:141-162 start.c:26-38',
+add('hCPU','violet','CPU Harts','Các hart CPU','RISC-V 64','Makefile:176-183 trap.c:38-57 trap.c:141-162 start.c:26-38',
  'A hart is a hardware execution context. When a trap is taken, the CPU records its cause and transfers control through stvec.',
  'The Makefile defaults to three harts and 128 MiB of RAM. CPUS can be overridden.',
  'Hart là một ngữ cảnh thực thi phần cứng. Khi nhận trap, CPU lưu nguyên nhân và chuyển điều khiển theo stvec.',

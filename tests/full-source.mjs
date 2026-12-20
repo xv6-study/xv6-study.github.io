@@ -31,7 +31,7 @@ for(const pack of packs){
 }
 assert.deepEqual(Object.keys(files),paths)
 assert.equal(files['user/usertests.c'].trimEnd().split('\n').length,3538)
-assert.equal(files['kernel/tty/console.c'].trimEnd().split('\n').length,393)
+assert.equal(files['kernel/console.c'].trimEnd().split('\n').length,393)
 
 const original=globalThis.fetch
 const requests=[]

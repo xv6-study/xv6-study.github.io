@@ -28,16 +28,16 @@ const namesOf=(...paths)=>`<span class="architectureFileNames">${paths.map(path=
  }).join(' · ')}</span>`
 const sharedKernel=()=>`<div class="architectureShared">${b('shared',t('Shared components','Thành phần dùng chung'),
  `<span class="architectureSharedNotes">
-  <span><code>arch/</code> · ${t('RISC-V registers and address map','Thanh ghi RISC-V và bản đồ địa chỉ')}</span>
-  <span><code>lock/</code> · ${t('Synchronization locks','Khóa đồng bộ')}</span>
-  <span><code>lib/</code> · ${t('Kernel helpers','Hàm tiện ích kernel')}</span>
+  <span><code>riscv.h</code> · ${t('RISC-V registers','Thanh ghi RISC-V')}</span>
+  <span><code>spinlock.c</code> · ${t('Synchronization locks','Khóa đồng bộ')}</span>
+  <span><code>string.c</code> · ${t('Kernel helpers','Hàm tiện ích kernel')}</span>
  </span>`)}</div>`
 const shortFunctionNames={
  ttyIO:'Input/Output',multiTTY:'Multi-TTY',ttyJobs:'Job Control &amp; Signals'
 }
 const functionTree=()=>`
  <div class="ttyFunctionOverview">
-  ${b('ttyPurpose','TTY Layer','<code>kernel/tty/console.c</code>','fnRoot violet')}
+  ${b('ttyPurpose','TTY Layer','<code>kernel/console.c</code>','fnRoot violet')}
   <div class="functionFork" aria-hidden="true"></div>
   <div class="functionBranches">${branches.map(([id,color,,items])=>{
    const [title]=ttyFunctions[id].en
@@ -67,18 +67,18 @@ return {
        b('userTests',t('Test programs','Chương trình kiểm thử'),namesOf('user/usertests.c','user/forktest.c'))),'process')+
    `<div class="junction double"><span>${t('ecall to kernel','ecall vào kernel')}</span>${arrow()}${arrow('up')}<span>${t('sret to user','sret về user')}</span></div>`+
   group('Kernel Space','S-mode','violet',
-   row(b('syscall',t('Traps and system calls','Trap và System Call'),namesOf('kernel/trap/trap.c','kernel/trap/syscall.c')),b('process','Processes',namesOf('kernel/proc/proc.c','kernel/proc/sysproc.c')),b('memory','Memory',namesOf('kernel/mm/vm.c','kernel/mm/kalloc.c')))+
+   row(b('syscall',t('Traps and system calls','Trap và System Call'),namesOf('kernel/trap.c','kernel/syscall.c')),b('process','Processes',namesOf('kernel/proc.c','kernel/sysproc.c')),b('memory','Memory',namesOf('kernel/vm.c','kernel/kalloc.c')))+
    '<div class="architectureSubsystems">'+
-    b('files','File System',namesOf('kernel/fs/fs.c','kernel/fs/file.c'))+
+    b('files','File System',namesOf('kernel/fs.c','kernel/file.c'))+
     group('I/O Management','','sky architectureIO',
-     row(b('tty','TTY Layer',namesOf('kernel/tty/console.c','kernel/tty/termios.h')),b('drivers','Device Drivers',namesOf('kernel/drivers/uart.c','kernel/drivers/plic.c','kernel/drivers/virtio_disk.c'))))+
+     row(b('tty','TTY Layer',namesOf('kernel/console.c','kernel/termios.h')),b('drivers','Device Drivers',namesOf('kernel/uart.c','kernel/plic.c','kernel/virtio_disk.c'))))+
    '</div>'+sharedKernel()+
    `<div class="architectureKernelBase"><div class="architectureBootCapGrid"><div class="architectureBootCap gold">
      <h3 class="architectureBootTitle">${t('Boot only','Chỉ lúc khởi động')}</h3>
      <div class="architectureBootZone architectureBootSupervisor violet" role="group" aria-label="S-mode">
       <span class="architectureMode">S-mode</span>
       ${b('core',t('Kernel initialization','Khởi tạo kernel'),
-        '<code>main()</code> · '+namesOf('kernel/boot/main.c'),'architectureBootTarget violet')}
+        '<code>main()</code> · '+namesOf('kernel/main.c'),'architectureBootTarget violet')}
      </div>
    </div></div></div>`,'chip')+
   `<div class="bootrow">
@@ -93,7 +93,7 @@ return {
      ${b('firmware','Firmware (QEMU Boot ROM)','<code>-bios none</code>','architectureBootStage gold')}
      <span class="architectureBootArrow" aria-hidden="true">${arrow('right')}</span>
      ${b('boot',t('Kernel startup code','Mã khởi động kernel'),
-       namesOf('kernel/boot/entry.S','kernel/boot/start.c'),'architectureBootStage violet')}
+       namesOf('kernel/entry.S','kernel/start.c'),'architectureBootStage violet')}
     </div>
     </section>
    </div>
@@ -108,7 +108,7 @@ return {
       b('plic','PLIC',t('Interrupt controller','Interrupt Controller')))+
    '</div>','chip'),
  kernel:kernelDiagram(lang,b,icon,focus),
- 'tty':`<div class="cFile"><div class="kHeader">kernel/tty/console.c<span>${t('Implementation','Triển khai')}</span></div>
+ 'tty':`<div class="cFile"><div class="kHeader">kernel/console.c<span>${t('Implementation','Triển khai')}</span></div>
   <div class="cEntry">
    <div class="cCaller">
     ${b('devsw','consoleinit()','devsw[CONSOLE] · read / write / ioctl','violet')}

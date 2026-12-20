@@ -1,14 +1,14 @@
-// Additional source ranges at b562149afabff832c14efad412086ff450a1d0ce. Keys are one-based file line numbers.
+// Additional source ranges at 3d9398a5b054983631976e589e93b33a9480185b. Keys are one-based file line numbers.
 export const extra={
  "DESIGN.md": {
   "26": "Chia làm 3 tầng:",
   "27": "",
   "28": "| Tầng | File | Vai trò |",
   "29": "| :--- | :--- | :--- |",
-  "30": "| Tiến trình + tín hiệu | `kernel/proc/`: `proc.c/h`, `sysproc.c`, `signal.h`, `wait.h`; `kernel/trap/trap.c`; `kernel/fs/pipe.c` | nhóm tiến trình, trạng thái STOPPED, gửi tín hiệu, `waitpid` |",
-  "31": "| TTY | `kernel/tty/`: `console.c`, `termios.h`; `kernel/fs/`: `file.c/h`, `sysfile.c` | chế độ Cooked/Raw/No-Echo, foreground group, Ctrl-C/Z, terminal ảo |",
+  "30": "| Tiến trình + tín hiệu | `kernel/proc.c`, `proc.h`, `trap.c`, `pipe.c`, `sysproc.c`, `signal.h`, `wait.h` | nhóm tiến trình, trạng thái STOPPED, gửi tín hiệu, `waitpid` |",
+  "31": "| TTY | `kernel/console.c`, `file.c/h`, `sysfile.c`, `termios.h` | chế độ Cooked/Raw/No-Echo, foreground group, Ctrl-C/Z, terminal ảo |",
   "32": "| User | `user/sh.c`, `init.c`, `ulib.c`, `printf.c`, `kill.c`, `counter.c`, `spin.c`, `ttydemo.c` | shell có job control, line editor + lịch sử, chương trình demo |",
-  "120": "## 4. Lớp TTY (`kernel/tty/console.c`)",
+  "120": "## 4. Lớp TTY (`kernel/console.c`)",
   "121": "",
   "122": "```c",
   "123": "struct tty {",
@@ -28,7 +28,7 @@ export const extra={
   "137": "| No-Echo | `ICANON\\|ISIG` | có cả dòng | kernel làm | **không** | thành tín hiệu |",
   "138": "| Raw | `0` | có **ít nhất 1 byte** | chương trình tự làm | không | chỉ là byte 3 / 26 |",
   "139": "",
-  "140": "Các request `ioctl`: `TCGETS`, `TCSETS`, `TIOCGPGRP`, `TIOCSPGRP` (`kernel/tty/termios.h`).",
+  "140": "Các request `ioctl`: `TCGETS`, `TCSETS`, `TIOCGPGRP`, `TIOCSPGRP` (`kernel/termios.h`).",
   "141": "Phía user có các hàm bọc `tcgetattr`, `tcsetattr`, `tcgetpgrp`, `tcsetpgrp`, `isatty` (`user/ulib.c`)."
  },
  "Makefile": {
@@ -36,96 +36,96 @@ export const extra={
   "2": "U=user",
   "3": "",
   "4": "OBJS = \\",
-  "5": "  $K/boot/entry.o \\",
-  "6": "  $K/boot/start.o \\",
-  "7": "  $K/tty/console.o \\",
-  "8": "  $K/lib/printk.o \\",
-  "9": "  $K/drivers/uart.o \\",
-  "10": "  $K/mm/kalloc.o \\",
-  "11": "  $K/lock/spinlock.o \\",
-  "12": "  $K/lib/string.o \\",
-  "13": "  $K/boot/main.o \\",
-  "14": "  $K/mm/vm.o \\",
-  "15": "  $K/proc/proc.o \\",
-  "16": "  $K/proc/swtch.o \\",
-  "17": "  $K/trap/trampoline.o \\",
-  "18": "  $K/trap/trap.o \\",
-  "19": "  $K/trap/syscall.o \\",
-  "20": "  $K/proc/sysproc.o \\",
-  "21": "  $K/fs/bio.o \\",
-  "22": "  $K/fs/fs.o \\",
-  "23": "  $K/fs/log.o \\",
-  "24": "  $K/lock/sleeplock.o \\",
-  "25": "  $K/fs/file.o \\",
-  "26": "  $K/fs/pipe.o \\",
-  "27": "  $K/proc/exec.o \\",
-  "28": "  $K/fs/sysfile.o \\",
-  "29": "  $K/trap/kernelvec.o \\",
-  "30": "  $K/drivers/plic.o \\",
-  "31": "  $K/drivers/virtio_disk.o",
-  "99": "$K/kernel: $(OBJS) $K/boot/kernel.ld",
-  "100": "\t$(LD) $(LDFLAGS) -T $K/boot/kernel.ld -o $K/kernel $(OBJS) ",
-  "101": "\t$(OBJDUMP) -S $K/kernel > $K/kernel.asm",
-  "102": "\t$(OBJDUMP) -t $K/kernel | sed '1,/SYMBOL TABLE/d; s/ .* / /; /^$$/d' > $K/kernel.sym",
-  "110": "ULIB = $U/ulib.o $U/usys.o $U/printf.o $U/umalloc.o",
-  "111": "",
-  "112": "_%: %.o $(ULIB) $U/user.ld",
-  "113": "\t$(LD) $(LDFLAGS) -T $U/user.ld -o $@ $< $(ULIB)",
-  "114": "\t$(OBJDUMP) -S $@ > $*.asm",
-  "115": "\t$(OBJDUMP) -t $@ | sed '1,/SYMBOL TABLE/d; s/ .* / /; /^$$/d' > $*.sym",
+  "5": "  $K/entry.o \\",
+  "6": "  $K/start.o \\",
+  "7": "  $K/console.o \\",
+  "8": "  $K/printk.o \\",
+  "9": "  $K/uart.o \\",
+  "10": "  $K/kalloc.o \\",
+  "11": "  $K/spinlock.o \\",
+  "12": "  $K/string.o \\",
+  "13": "  $K/main.o \\",
+  "14": "  $K/vm.o \\",
+  "15": "  $K/proc.o \\",
+  "16": "  $K/swtch.o \\",
+  "17": "  $K/trampoline.o \\",
+  "18": "  $K/trap.o \\",
+  "19": "  $K/syscall.o \\",
+  "20": "  $K/sysproc.o \\",
+  "21": "  $K/bio.o \\",
+  "22": "  $K/fs.o \\",
+  "23": "  $K/log.o \\",
+  "24": "  $K/sleeplock.o \\",
+  "25": "  $K/file.o \\",
+  "26": "  $K/pipe.o \\",
+  "27": "  $K/exec.o \\",
+  "28": "  $K/sysfile.o \\",
+  "29": "  $K/kernelvec.o \\",
+  "30": "  $K/plic.o \\",
+  "31": "  $K/virtio_disk.o",
+  "93": "$K/kernel: $(OBJS) $K/kernel.ld",
+  "94": "\t$(LD) $(LDFLAGS) -T $K/kernel.ld -o $K/kernel $(OBJS) ",
+  "95": "\t$(OBJDUMP) -S $K/kernel > $K/kernel.asm",
+  "96": "\t$(OBJDUMP) -t $K/kernel | sed '1,/SYMBOL TABLE/d; s/ .* / /; /^$$/d' > $K/kernel.sym",
+  "104": "ULIB = $U/ulib.o $U/usys.o $U/printf.o $U/umalloc.o",
+  "105": "",
+  "106": "_%: %.o $(ULIB) $U/user.ld",
+  "107": "\t$(LD) $(LDFLAGS) -T $U/user.ld -o $@ $< $(ULIB)",
+  "108": "\t$(OBJDUMP) -S $@ > $*.asm",
+  "109": "\t$(OBJDUMP) -t $@ | sed '1,/SYMBOL TABLE/d; s/ .* / /; /^$$/d' > $*.sym",
+  "110": "",
+  "111": "$U/usys.S : $U/usys.pl",
+  "112": "\tperl $U/usys.pl > $U/usys.S",
+  "113": "",
+  "114": "$U/usys.o : $U/usys.S",
+  "115": "\t$(CC) $(CFLAGS) -c -o $U/usys.o $U/usys.S",
   "116": "",
-  "117": "$U/usys.S : $U/usys.pl",
-  "118": "\tperl $U/usys.pl > $U/usys.S",
-  "119": "",
-  "120": "$U/usys.o : $U/usys.S",
-  "121": "\t$(CC) $(CFLAGS) -c -o $U/usys.o $U/usys.S",
-  "122": "",
-  "123": "$U/_forktest: $U/forktest.o $(ULIB)",
-  "124": "\t# forktest has less library code linked in - needs to be small",
-  "125": "\t# in order to be able to max out the proc table.",
-  "126": "\t$(LD) $(LDFLAGS) -N -e main -Ttext 0 -o $U/_forktest $U/forktest.o $U/ulib.o $U/usys.o",
-  "129": "mkfs/mkfs: mkfs/mkfs.c $K/fs/fs.h $K/param.h",
-  "130": "\tgcc -Wno-unknown-attributes -I. -o mkfs/mkfs mkfs/mkfs.c",
-  "138": "UPROGS=\\",
-  "139": "\t$U/_cat\\",
-  "140": "\t$U/_echo\\",
-  "141": "\t$U/_forktest\\",
-  "142": "\t$U/_grep\\",
-  "143": "\t$U/_init\\",
-  "144": "\t$U/_kill\\",
-  "145": "\t$U/_ln\\",
-  "146": "\t$U/_ls\\",
-  "147": "\t$U/_mkdir\\",
-  "148": "\t$U/_rm\\",
-  "149": "\t$U/_sh\\",
-  "150": "\t$U/_stressfs\\",
-  "151": "\t$U/_usertests\\",
-  "152": "\t$U/_grind\\",
-  "153": "\t$U/_wc\\",
-  "154": "\t$U/_zombie\\",
-  "155": "\t$U/_logstress\\",
-  "156": "\t$U/_forphan\\",
-  "157": "\t$U/_dorphan\\",
-  "158": "\t$U/_sync\\",
-  "159": "\t$U/_counter\\",
-  "160": "\t$U/_spin\\",
-  "161": "\t$U/_ttydemo\\",
-  "162": "",
-  "163": "fs.img: mkfs/mkfs README $(UPROGS)",
-  "164": "\tmkfs/mkfs fs.img README $(UPROGS)",
-  "183": "ifndef CPUS",
-  "184": "CPUS := 3",
-  "185": "endif",
-  "186": "",
-  "187": "QEMUOPTS = -machine virt -bios none -kernel $K/kernel -m 128M -smp $(CPUS) -nographic",
-  "188": "QEMUOPTS += -global virtio-mmio.force-legacy=false",
-  "189": "QEMUOPTS += -drive file=fs.img,if=none,format=raw,id=x0",
-  "190": "QEMUOPTS += -device virtio-blk-device,drive=x0,bus=virtio-mmio-bus.0",
-  "191": "",
-  "192": "qemu: check-qemu-version $K/kernel fs.img",
-  "193": "\t$(QEMU) $(QEMUOPTS)"
+  "117": "$U/_forktest: $U/forktest.o $(ULIB)",
+  "118": "\t# forktest has less library code linked in - needs to be small",
+  "119": "\t# in order to be able to max out the proc table.",
+  "120": "\t$(LD) $(LDFLAGS) -N -e main -Ttext 0 -o $U/_forktest $U/forktest.o $U/ulib.o $U/usys.o",
+  "123": "mkfs/mkfs: mkfs/mkfs.c $K/fs.h $K/param.h",
+  "124": "\tgcc -Wno-unknown-attributes -I. -o mkfs/mkfs mkfs/mkfs.c",
+  "132": "UPROGS=\\",
+  "133": "\t$U/_cat\\",
+  "134": "\t$U/_echo\\",
+  "135": "\t$U/_forktest\\",
+  "136": "\t$U/_grep\\",
+  "137": "\t$U/_init\\",
+  "138": "\t$U/_kill\\",
+  "139": "\t$U/_ln\\",
+  "140": "\t$U/_ls\\",
+  "141": "\t$U/_mkdir\\",
+  "142": "\t$U/_rm\\",
+  "143": "\t$U/_sh\\",
+  "144": "\t$U/_stressfs\\",
+  "145": "\t$U/_usertests\\",
+  "146": "\t$U/_grind\\",
+  "147": "\t$U/_wc\\",
+  "148": "\t$U/_zombie\\",
+  "149": "\t$U/_logstress\\",
+  "150": "\t$U/_forphan\\",
+  "151": "\t$U/_dorphan\\",
+  "152": "\t$U/_sync\\",
+  "153": "\t$U/_counter\\",
+  "154": "\t$U/_spin\\",
+  "155": "\t$U/_ttydemo\\",
+  "156": "",
+  "157": "fs.img: mkfs/mkfs README $(UPROGS)",
+  "158": "\tmkfs/mkfs fs.img README $(UPROGS)",
+  "176": "ifndef CPUS",
+  "177": "CPUS := 3",
+  "178": "endif",
+  "179": "",
+  "180": "QEMUOPTS = -machine virt -bios none -kernel $K/kernel -m 128M -smp $(CPUS) -nographic",
+  "181": "QEMUOPTS += -global virtio-mmio.force-legacy=false",
+  "182": "QEMUOPTS += -drive file=fs.img,if=none,format=raw,id=x0",
+  "183": "QEMUOPTS += -device virtio-blk-device,drive=x0,bus=virtio-mmio-bus.0",
+  "184": "",
+  "185": "qemu: check-qemu-version $K/kernel fs.img",
+  "186": "\t$(QEMU) $(QEMUOPTS)"
  },
- "kernel/boot/kernel.ld": {
+ "kernel/kernel.ld": {
   "1": "OUTPUT_ARCH( \"riscv\" )",
   "2": "ENTRY( _entry )",
   "3": "",
@@ -138,7 +138,7 @@ export const extra={
   "10": "  . = 0x80000000;",
   "11": "",
   "12": "  .text : {",
-  "13": "    kernel/boot/entry.o(_entry)",
+  "13": "    kernel/entry.o(_entry)",
   "14": "    *(.text .text.*)",
   "15": "    . = ALIGN(0x1000);"
  },
@@ -201,7 +201,7 @@ export const extra={
   "61": "void *malloc(uint);",
   "62": "void free(void *);"
  },
- "kernel/fs/file.h": {
+ "kernel/file.h": {
   "33": "// map major device number to device functions.",
   "34": "struct devsw {",
   "35": "  int (*read)(int minor, int user_dst, uint64 dst, int n);",
@@ -213,7 +213,7 @@ export const extra={
   "41": "",
   "42": "#define CONSOLE 1"
  },
- "kernel/proc/proc.h": {
+ "kernel/proc.h": {
   "79": "enum procstate { UNUSED, USED, SLEEPING, RUNNABLE, RUNNING, ZOMBIE, STOPPED };",
   "80": "",
   "81": "// Per-process state",
@@ -231,7 +231,7 @@ export const extra={
   "93": "  int stopsig;    // Stopped by this signal; parent not yet told (0 = none)",
   "94": "  uint sigignore; // Bitmask of signals this process ignores"
  },
- "kernel/proc/proc.c": {
+ "kernel/proc.c": {
   "223": "// Set up first user process.",
   "224": "void",
   "225": "userinit(void)",
@@ -340,7 +340,7 @@ export const extra={
   "748": "// The victim won't exit until it tries to return",
   "749": "// to user space (see usertrap() in trap.c)."
  },
- "kernel/proc/signal.h": {
+ "kernel/signal.h": {
   "5": "",
   "6": "#define SIGHUP  1  // terminal gone (sent to orphaned stopped processes)",
   "7": "#define SIGINT  2  // Ctrl-C: terminate",
@@ -358,7 +358,7 @@ export const extra={
   "19": "#define SIG_DFL 0 // default action",
   "20": "#define SIG_IGN 1 // ignore the signal"
  },
- "kernel/proc/sysproc.c": {
+ "kernel/sysproc.c": {
   "110": "sys_waitpid(void)",
   "111": "{",
   "112": "  int pid, options;",
@@ -412,7 +412,7 @@ export const extra={
   "160": "  argint(0, &pid);",
   "161": "  return kgetpgid(pid);"
  },
- "kernel/boot/main.c": {
+ "kernel/main.c": {
   "9": "// start() jumps here in supervisor mode on all CPUs.",
   "10": "void",
   "11": "main()",
@@ -451,7 +451,7 @@ export const extra={
   "44": "  scheduler();",
   "45": "}"
  },
- "kernel/mm/vm.c": {
+ "kernel/vm.c": {
   "20": "// Make a direct-map page table for the kernel.",
   "21": "pagetable_t",
   "22": "kvmmake(void)",
@@ -481,7 +481,7 @@ export const extra={
   "46": "  // the highest virtual address in the kernel.",
   "47": "  kvmmap(kpgtbl, TRAMPOLINE, (uint64)trampoline, PGSIZE, PTE_R | PTE_X);"
  },
- "kernel/fs/fs.c": {
+ "kernel/fs.c": {
   "1": "// File system implementation.  Five layers:",
   "2": "//   + Blocks: allocator for raw disk blocks.",
   "3": "//   + Log: crash recovery for multi-step updates.",
@@ -493,7 +493,7 @@ export const extra={
   "9": "// routines.  The (higher-level) system call implementations",
   "10": "// are in sysfile.c."
  },
- "kernel/mm/kalloc.c": {
+ "kernel/kalloc.c": {
   "21": "struct {",
   "22": "  struct spinlock lock;",
   "23": "  struct run *freelist;",
@@ -1044,7 +1044,7 @@ export const extra={
   "238": "    x.expect(r\"tty1-ok\")",
   "239": ""
  },
- "kernel/boot/entry.S": {
+ "kernel/entry.S": {
   "1": "        # qemu -kernel loads the kernel at 0x80000000",
   "2": "        # and causes each hart (i.e. CPU) to jump there.",
   "3": "        # kernel.ld causes the following code to",
@@ -1065,7 +1065,7 @@ export const extra={
   "18": "        # jump to start() in start.c",
   "19": "        call start"
  },
- "kernel/drivers/virtio_disk.c": {
+ "kernel/virtio_disk.c": {
   "62": "virtio_disk_init(void)",
   "63": "{",
   "64": "  uint32 status = 0;",
@@ -1229,7 +1229,7 @@ export const extra={
 }
 // Kernel Architecture. Keep 1-based numbering at the revision above.
 for(const [path,lines] of Object.entries({
- "kernel/proc/proc.c": {
+ "kernel/proc.c": {
   "438": "        return cpid;",
   "439": "      }",
   "440": "",
@@ -1293,7 +1293,7 @@ for(const [path,lines] of Object.entries({
   "828": "    sched();",
   "829": "  } else {"
  },
- "kernel/proc/proc.h": {
+ "kernel/proc.h": {
   "86": "  enum procstate state; // Process state",
   "87": "  void *chan;           // If non-zero, sleeping on chan",
   "88": "  int killed;           // If non-zero, killed by this signal number",
@@ -1308,7 +1308,7 @@ for(const [path,lines] of Object.entries({
   "97": "  struct proc *parent; // Parent process",
   "98": ""
  },
- "kernel/mm/vm.c": {
+ "kernel/vm.c": {
   "345": "copyout(pagetable_t pagetable, uint64 psz, uint64 dstva, char *src, uint64 len)",
   "346": "{",
   "347": "  uint64 n, va0, pa0;",
@@ -1349,7 +1349,7 @@ for(const [path,lines] of Object.entries({
   "400": "    len -= n;",
   "401": "    dst += n;"
  },
- "kernel/arch/riscv.h": {
+ "kernel/riscv.h": {
   "244": "",
   "245": "// use riscv's sv39 page table scheme.",
   "246": "#define SATP_SV39 (8L << 60)",
@@ -1362,7 +1362,7 @@ for(const [path,lines] of Object.entries({
   "392": "#define PGROUNDUP(sz)  (((sz) + PGSIZE - 1) & ~(PGSIZE - 1))",
   "393": "#define PGROUNDDOWN(a) (((a)) & ~(PGSIZE - 1))"
  },
- "kernel/fs/fs.c": {
+ "kernel/fs.c": {
   "510": "readi(struct inode *ip, int user_dst, uint64 dst, uint off, uint n)",
   "511": "{",
   "512": "  uint tot, m;",
@@ -1417,7 +1417,7 @@ for(const [path,lines] of Object.entries({
   "569": "",
   "570": "  if (off > ip->size)"
  },
- "kernel/fs/log.c": {
+ "kernel/log.c": {
   "203": "commit()",
   "204": "{",
   "205": "  if (log.lh.n > 0) {",
@@ -1449,7 +1449,7 @@ for(const [path,lines] of Object.entries({
   "231": "  if (log.outstanding < 1)",
   "232": "    panic(\"log_write outside of trans\");"
  },
- "kernel/fs/bio.c": {
+ "kernel/bio.c": {
   "90": "// Return a locked buf with the contents of the indicated block.",
   "91": "struct buf *",
   "92": "bread(uint dev, uint blockno)",
@@ -1477,7 +1477,7 @@ for(const [path,lines] of Object.entries({
   "114": "// Release a locked buffer.",
   "115": "// Move to the head of the most-recently-used list."
  },
- "kernel/fs/pipe.c": {
+ "kernel/pipe.c": {
   "10": "",
   "11": "#define PIPESIZE 512",
   "12": "",
@@ -1554,7 +1554,7 @@ for(const [path,lines] of Object.entries({
   "149": "        i = -1;",
   "150": "      break;"
  },
- "kernel/drivers/virtio_disk.c": {
+ "kernel/virtio_disk.c": {
   "216": "virtio_disk_rw(struct buf *b, int write)",
   "217": "{",
   "218": "  uint64 sector = b->blockno * (BSIZE / 512);",

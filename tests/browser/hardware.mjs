@@ -3,6 +3,7 @@ import {test} from 'node:test'
 import {fileURLToPath} from 'node:url'
 import {chromium} from 'playwright-core'
 import {blocks} from '../../dist/blocks-data.js'
+import {blockLessons} from '../../dist/block-lessons.js'
 import {base} from '../../dist/learn.js'
 
 test('Hardware groups fit narrow diagrams and preserve all five device details',async t=>{
@@ -45,9 +46,10 @@ test('Hardware groups fit narrow diagrams and preserve all five device details',
    await button.click()
    assert.equal(await button.getAttribute('aria-pressed'),'true')
    assert.equal(new URL(page.url()).hash,'#so-do/kien-truc/'+id)
-   const {title,description,refs,related}=blocks[id]
+   const {title,refs,related}=blocks[id]
    assert.equal(await panel.locator(compact?'summary':'h2').textContent(),title)
-   assert.equal(await panel.locator('p').first().textContent(),description)
+   const concept=panel.locator('[data-lesson-section="concept"] p')
+   assert.equal(await concept.textContent(),blockLessons[id].concept.replaceAll('`',''),id)
    const [file,start,end]=refs[0]
    assert.equal(await panel.locator('.githubline').getAttribute('href'),base+file+'#L'+start+'-L'+end)
    if(related){

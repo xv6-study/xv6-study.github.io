@@ -110,7 +110,7 @@ export const blockLessons={
     "Shell: theo dõi lệnh và xử lý `fg`"
    ]
   ],
-  "refs": "kernel/proc/proc.h:79-94 kernel/proc/proc.c:727-749 kernel/proc/signal.h:5-20 kernel/tty/console.c:132-145 kernel/proc/sysproc.c:110-161 kernel/proc/proc.c:801-829 user/sh.c:287-299"
+  "refs": "kernel/proc.h:79-94 kernel/proc.c:727-749 kernel/signal.h:5-20 kernel/console.c:132-145 kernel/sysproc.c:110-161 kernel/proc.c:801-829 user/sh.c:287-299"
  },
  "memory": {
   "concept": "Kernel chia bộ nhớ làm việc (RAM) thành các phần nhỏ gọi là trang. Nó theo dõi trang nào còn trống và quy định mỗi địa chỉ mà chương trình dùng sẽ dẫn tới đâu.",
@@ -181,7 +181,7 @@ export const blockLessons={
     "VirtIO: lưu các khối dữ liệu của tệp"
    ]
   ],
-  "refs": "kernel/fs/file.c:117-135 kernel/trap/syscall.c:148-163 kernel/fs/sysfile.c:68-80 kernel/fs/file.h:33-42 kernel/fs/file.c:104-113 kernel/fs/file.c:145-159 kernel/tty/console.c:388-393"
+  "refs": "kernel/file.c:117-135 kernel/syscall.c:148-163 kernel/sysfile.c:68-80 kernel/file.h:33-42 kernel/file.c:104-113 kernel/file.c:145-159 kernel/console.c:388-393"
  },
  "shared": {
   "concept": "Đây là các định nghĩa và hàm mà nhiều phần của kernel có thể dùng lại. Chúng không tạo thành một bước riêng mà mọi ký tự phải đi qua.",
@@ -190,16 +190,16 @@ export const blockLessons={
   "operation": "Mỗi phần chọn một khóa cho dữ liệu cần bảo vệ: lấy khóa, sửa dữ liệu, rồi trả khóa. Hai phần có thể dùng chung cách khóa mà không phải chờ nhau nếu chúng dùng hai khóa riêng.",
   "terms": [
    [
-    "`arch/`",
-    "Định nghĩa gắn với bộ xử lý RISC-V, như cách đọc thanh ghi và địa chỉ của thiết bị."
+    "`riscv.h`",
+    "Định nghĩa các thao tác đọc và ghi thanh ghi RISC-V."
    ],
    [
-    "`lock/`",
+    "`spinlock.c`",
     "Các cơ chế phối hợp khi dùng chung dữ liệu. Với khóa kiểu spinlock, CPU thử lấy khóa liên tục cho đến khi được."
    ],
    [
-    "`lib/`",
-    "Hàm tiện ích dùng lại trong kernel, như in thông báo hoặc điền một giá trị vào vùng nhớ."
+    "`string.c`",
+    "Hàm tiện ích dùng lại trong kernel, như sao chép hoặc điền một giá trị vào vùng nhớ."
    ]
   ],
   "source": "Trong `consolewrite()`, `cons.lock` bảo vệ việc cập nhật dòng chữ và vùng đệm của terminal. Trong `kalloc()`, `kmem.lock` bảo vệ danh sách trang trống; cả hai đều dùng `acquire()` để lấy khóa và `release()` để trả khóa.",
@@ -213,7 +213,7 @@ export const blockLessons={
     "Memory: quản lý các trang RAM trống"
    ]
   ],
-  "refs": "Makefile:4-31 kernel/tty/console.c:87-106 kernel/mm/kalloc.c:21-31 kernel/mm/kalloc.c:65-77 kernel/lock/spinlock.c:19-48"
+  "refs": "Makefile:4-31 kernel/console.c:87-106 kernel/kalloc.c:21-31 kernel/kalloc.c:65-77 kernel/spinlock.c:19-48"
  },
  "core": {
   "concept": "Khởi tạo kernel là giai đoạn chuẩn bị để hệ điều hành có thể chạy chương trình đầu tiên. Trong xv6, `main()` đảm nhiệm phần chuẩn bị sau khi CPU chuyển sang chế độ chạy kernel.",
@@ -334,7 +334,7 @@ export const blockLessons={
     "Nhân nhận lời gọi hệ thống thế nào?"
    ]
   ],
-  "refs": "user/ulib.c:165-177 user/usys.pl:9-29 user/usys.pl:46-51 Makefile:110-121 kernel/trap/syscall.h:1-29 kernel/trap/syscall.c:148-163"
+  "refs": "user/ulib.c:165-177 user/usys.pl:9-29 user/usys.pl:46-51 Makefile:104-115 kernel/syscall.h:1-29 kernel/syscall.c:148-163"
  },
  "userFsTools": {
   "concept": "Hệ thống tệp là cách xv6 tổ chức dữ liệu thành tệp và thư mục. Bạn dùng các lệnh ở phía người dùng để nhờ nhân xv6 thao tác với chúng.",
@@ -351,7 +351,7 @@ export const blockLessons={
     "Ký hiệu trong mã xv6 cho biết đối tượng cần tạo là thư mục."
    ]
   ],
-  "source": "Đối chiếu main() trong user/mkdir.c với sys_mkdir() trong kernel/fs/sysfile.c. Bên gọi truyền tên thư mục, bên nhân mới gọi create().",
+  "source": "Đối chiếu main() trong user/mkdir.c với sys_mkdir() trong kernel/sysfile.c. Bên gọi truyền tên thư mục, bên nhân mới gọi create().",
   "relations": [
    [
     "kien-truc/stub",
@@ -362,7 +362,7 @@ export const blockLessons={
     "Hệ thống tệp trong nhân"
    ]
   ],
-  "refs": "user/mkdir.c:5-23 kernel/fs/sysfile.c:398-412 Makefile:138-164"
+  "refs": "user/mkdir.c:5-23 kernel/sysfile.c:398-412 Makefile:132-158"
  },
  "userTests": {
   "concept": "Một bài kiểm thử so sánh hành vi thực tế với kết quả mong đợi. usertests và forktest là hai chương trình chạy bên trong xv6 để kiểm tra nhân.",
@@ -390,7 +390,7 @@ export const blockLessons={
     "Shell theo dõi công việc thế nào?"
    ]
   ],
-  "refs": "user/forktest.c:16-24 user/usertests.c:11-18 Makefile:138-164 test-jobctl.py:33-43"
+  "refs": "user/forktest.c:16-24 user/usertests.c:11-18 Makefile:132-158 test-jobctl.py:33-43"
  },
  "firmware": {
   "concept": "Boot ROM là đoạn mã khởi động do QEMU cung cấp, được CPU chạy khi bật máy ảo. Nó không phải mã xv6 trong entry.S hay start.c.",
@@ -418,7 +418,7 @@ export const blockLessons={
     "CPU thực thi Boot ROM rồi đến _entry"
    ]
   ],
-  "refs": "Makefile:183-193 kernel/arch/memlayout.h:3-17 kernel/boot/entry.S:1-19 kernel/boot/start.c:13-33 kernel/boot/kernel.ld:1-12"
+  "refs": "Makefile:176-186 kernel/memlayout.h:3-17 kernel/entry.S:1-19 kernel/start.c:13-33 kernel/kernel.ld:1-12"
  },
  "boot": {
   "concept": "entry.S và start.c là mã của kernel xv6 chạy trong M-mode (chế độ đặc quyền cao nhất), không phải firmware QEMU.",
@@ -470,7 +470,7 @@ export const blockLessons={
     "Thanh ghi giữ địa chỉ lệnh để quay lại sau khi xử lý."
    ]
   ],
-  "source": "Makefile:183–187 đặt CPUS mặc định là 3. trap.c:25–30 đặt lối vào khi đang ở trong kernel; 143–157 đọc nguyên nhân và chuyển sang xử lý ngắt thiết bị.",
+  "source": "Makefile:176–180 đặt CPUS mặc định là 3. trap.c:25–30 đặt lối vào khi đang ở trong kernel; 143–157 đọc nguyên nhân và chuyển sang xử lý ngắt thiết bị.",
   "relations": [
    [
     "kien-truc/plic",
@@ -481,7 +481,7 @@ export const blockLessons={
     "Kernel phân biệt ngắt ngoài với yêu cầu từ chương trình"
    ]
   ],
-  "refs": "Makefile:183-188 kernel/drivers/plic.c:19-30 kernel/trap/trap.c:143-157 kernel/trap/trap.c:25-30"
+  "refs": "Makefile:176-181 kernel/plic.c:19-30 kernel/trap.c:143-157 kernel/trap.c:25-30"
  },
  "ram": {
   "concept": "RAM là bộ nhớ làm việc của máy ảo. Ở cấu hình này, xv6 dùng vùng 128 MiB bắt đầu từ 0x80000000.",
@@ -498,7 +498,7 @@ export const blockLessons={
     "Mốc cuối trên của vùng RAM xv6 sử dụng, không phải địa chỉ của byte cuối cùng."
    ]
   ],
-  "source": "Makefile:187 đặt -m 128M; memlayout.h:40–44 đặt KERNBASE và PHYSTOP. vm.c:38–43 ánh xạ RAM; kalloc.c:26–31 dùng PHYSTOP để cấp phát.",
+  "source": "Makefile:180 đặt -m 128M; memlayout.h:40–44 đặt KERNBASE và PHYSTOP. vm.c:38–43 ánh xạ RAM; kalloc.c:26–31 dùng PHYSTOP để cấp phát.",
   "relations": [
    [
     "kien-truc/memory",
@@ -513,7 +513,7 @@ export const blockLessons={
     "Đĩa lưu fs.img, không phải bộ nhớ làm việc"
    ]
   ],
-  "refs": "kernel/arch/memlayout.h:40-44 Makefile:187-190 kernel/mm/vm.c:38-47 kernel/mm/kalloc.c:26-40"
+  "refs": "kernel/memlayout.h:40-44 Makefile:180-183 kernel/vm.c:38-47 kernel/kalloc.c:26-40"
  },
  "uart": {
   "concept": "UART0 là cổng nối tiếp ảo kiểu 16550A, chuyển từng byte giữa terminal của QEMU và xv6.",
@@ -569,7 +569,7 @@ export const blockLessons={
     "Mã PLIC trả về khi nguồn ngắt là đĩa VirtIO."
    ]
   ],
-  "source": "Makefile:187–190 gắn fs.img. virtio_disk.c:62–87 nhận diện và cấu hình thiết bị; trap.c:199–209 chọn virtio_disk_intr() khi PLIC trả về mã của đĩa.",
+  "source": "Makefile:180–183 gắn fs.img. virtio_disk.c:62–87 nhận diện và cấu hình thiết bị; trap.c:199–209 chọn virtio_disk_intr() khi PLIC trả về mã của đĩa.",
   "relations": [
    [
     "kien-truc/files",
@@ -584,7 +584,7 @@ export const blockLessons={
     "PLIC báo ngắt của đĩa bằng IRQ 1"
    ]
   ],
-  "refs": "Makefile:187-193 kernel/drivers/virtio_disk.c:62-87 kernel/trap/trap.c:199-209 kernel/drivers/virtio_disk.c:280-296 kernel/drivers/virtio_disk.c:301-329"
+  "refs": "Makefile:180-186 kernel/virtio_disk.c:62-87 kernel/trap.c:199-209 kernel/virtio_disk.c:280-296 kernel/virtio_disk.c:301-329"
  },
  "plic": {
   "concept": "PLIC là bộ điều phối ngắt ngoài: nhận yêu cầu từ thiết bị và báo CPU có việc cần xử lý. Nó không giữ byte của UART.",
@@ -983,6 +983,6 @@ export const blockLessons={
     "Khi nào tiến trình được chạy lại?"
    ]
   ],
-  "refs": "console.c:147-167 console.c:362-369 console.c:317-325 proc.c:645-666 proc.c:632-642 kernel/tty/console.c:285-303 kernel/lock/spinlock.c:19-48"
+  "refs": "console.c:147-167 console.c:362-369 console.c:317-325 proc.c:645-666 proc.c:632-642 kernel/console.c:285-303 kernel/spinlock.c:19-48"
  }
 }

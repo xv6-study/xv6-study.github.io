@@ -61,20 +61,20 @@ const {revision}=await import('../dist/sources.js')
 const {previews}=await import('../dist/file-previews.js')
 assert.equal(provenanceRevision,revision)
 assert(Object.keys(fileProvenance).every(path=>Object.hasOwn(previews,path)))
-assert.equal(Object.values(fileProvenance).filter(x=>x==='added').length,11)
+assert.equal(Object.values(fileProvenance).filter(x=>x==='added').length,9)
 assert.equal(Object.values(fileProvenance).filter(x=>x==='modified').length,22)
-assert.equal(fileProvenance['kernel/tty/termios.h'],'added')
-assert.equal(fileProvenance['kernel/tty/console.c'],'modified')
-assert.equal(fileProvenance['kernel/trap/syscall.h'],'modified')
-for(const path of ['kernel/drivers/uart.c','kernel/drivers/plic.c','user/cat.c','kernel/boot/kernel.ld']){
+assert.equal(fileProvenance['kernel/termios.h'],'added')
+assert.equal(fileProvenance['kernel/console.c'],'modified')
+assert.equal(fileProvenance['kernel/syscall.h'],'modified')
+for(const path of ['kernel/uart.c','kernel/plic.c','user/cat.c','kernel/kernel.ld']){
  assert.equal(Object.hasOwn(fileProvenance,path),false,path+' should remain neutral')
 }
 for(const en of [false,true]){
  const tree=sourceTree(en)
  assert.match(tree,/<div class="fileOriginLegend"/)
- assert.equal((tree.match(/data-origin="added"/g)||[]).length,12)
+ assert.equal((tree.match(/data-origin="added"/g)||[]).length,10)
  assert.equal((tree.match(/data-origin="modified"/g)||[]).length,23)
- assert.match(tree,/data-file="kernel\/tty\/console\.c"[^>]*>[^]*?<small class="fileOriginBadge" data-origin="modified"/)
+ assert.match(tree,/data-file="kernel\/console\.c"[^>]*>[^]*?<small class="fileOriginBadge" data-origin="modified"/)
  const neutral=`data-origin="neutral">${en?'Unchanged':'Giữ nguyên'}</small>`
  assert(tree.includes(neutral))
  assert(originLegend(en).includes(neutral))
@@ -91,7 +91,7 @@ for(const lang of ['en','vi']){
 for(const lang of ['en','vi']){
  const ar=diagrams(lang)['kien-truc']
  const common=ar.match(/<div class="architectureShared">.*?<\/div>/s)?.[0]
- assert(common && ['arch/','lock/','lib/'].every(dir=>common.includes(dir)))
+ assert(common && ['riscv.h','spinlock.c','string.c'].every(file=>common.includes(file)))
  assert.deepEqual(listed(common),['shared'])
  assert.match(common,/<button class="unit [^"]*" data-unit="shared"/)
  const kernel=ar.slice(ar.indexOf('<h3>Kernel Space'),ar.indexOf('<div class="bootrow">'))
