@@ -17,6 +17,11 @@ const topics={
  lock:'Locks',mm:'Memory',proc:'Processes',trap:'Traps & System Calls',tty:'TTY Layer'
 }
 const files=Object.keys(previews)
+// Resolve both shareable file URLs and older lesson links such as /ma-nguon/tty.
+export function fileTarget(target){
+ const path=target.startsWith('file/')?target.slice(5):files.find(p=>lessons[p]===target)
+ if(Object.hasOwn(previews,path))return {path,id:lessons[path]}
+}
 const group=prefix=>files.filter(path=>path.startsWith(prefix))
 export function fileRefs(path){
  const preview=previews[path]
@@ -39,7 +44,7 @@ function file(path,en){
  const name=path.split('/').pop()
  const unit=lessons[path]?' data-unit="'+lessons[path]+'"':''
  const status=pathOrigin(path)
- return `<button class="fileRow" data-file="${esc(path)}"${unit} title="${esc(path)}">${icon('file',15)}<strong>${esc(name)}</strong>${status?originBadge(status,en):''}</button>`
+ return `<a class="fileRow" href="#so-do/ma-nguon/file/${esc(path)}" target="_blank" rel="noopener" data-file="${esc(path)}"${unit} title="${esc(path)} · ${en?'Open in new tab':'Mở trong tab mới'}">${icon('file',15)}<strong>${esc(name)}</strong>${status?originBadge(status,en):''}<span class="sr">${en?'Open in new tab':'Mở trong tab mới'}</span></a>`
 }
 // These are display groups only. All Git paths stay directly under user/.
 const userGroups={

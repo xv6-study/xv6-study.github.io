@@ -1,5 +1,5 @@
-import {showFullFile,fullSource} from './file-viewer.js'
-import {fileRefs,originLegend} from './source-tree.js'
+import {showFullFile,fullSource,fileRows} from './file-viewer.js'
+import {fileRefs,fileTarget,originLegend} from './source-tree.js'
 import {previews} from './file-previews.js'
 import {enter,reveal} from './ui-motion.js'
 import {paths} from './kernel-map.js'
@@ -35,6 +35,8 @@ function setup(){
  $('blocks').lang='vi'
  renderGlossary($('terms'),registerIndex)
  $('blocks').innerHTML=`
+ <article id="filePage" class="box explanation" hidden></article>
+ <div id="diagramPage">
  <div class="heading studyhead"><h1>Sơ đồ khối</h1>
 
  <div class="viewtabs">${visibleTabs.map(v=>`<button data-view="${v}">${icon(views[v][1],17)}${viewLabel(v)}</button>`).join('')}</div></div>
@@ -50,6 +52,7 @@ function setup(){
   <aside class="box" id="unitinfo" aria-label="Chi tiết khối"><div id="unitbody" class="explanation"></div></aside>
  </div>
  <div class="foot"><span>${icon('github',16)}hedieuhanh-hust · ${short}</span><span>Chọn một khối để xem giải thích và mã nguồn.</span></div>
+ </div>
  <dialog id="unitdialog" aria-label="Chi tiết khối"><div class="dialog-heading"><h2>Chi tiết khối</h2><button class="bare" aria-label="Đóng chi tiết">${icon('x')}</button></div><div id="compactinfo" class="explanation"></div></dialog>`
  $('unitdialog').querySelector('button').onclick=()=>$('unitdialog').close()
  $('unitdialog').onclick=e=>{if(e.target===$('unitdialog'))$('unitdialog').close()}
@@ -70,7 +73,7 @@ function reference(card,id,index,highlight,refs=blocks[id].refs,allowFullLookup=
  excerptSelection.set(src,ticket)
  src.removeAttribute('aria-busy')
  const render=lines=>{
-  src.innerHTML=lines.map((line,i)=>`<span><em>${a+i}</em>${highlight(line)}</span>`).join('')
+  src.innerHTML=card.id==='filePage'?fileRows(p,lines,highlight,a):lines.map((line,i)=>`<span><em>${a+i}</em>${highlight(line)}</span>`).join('')
   src.scrollTop=src.scrollLeft=0
  }
  const preview=excerpt(ref)
@@ -167,7 +170,8 @@ function explain(card,id,highlight,index=0,path){
  const range=path&&previews[file]!=null?`<span class="onlyRange">Xem trước · L${start}–${end}</span>`:
   `<label class="select"><select aria-label="Dòng mã đối chiếu">${options}</select>${icon('down')}</label>`
  const header=compact||path?'':'<div class="meta">'+icon('detail',16)+viewLabel(selectedView)+'</div><h2>'+title+'</h2>'
- const codePanel=`<div class="refPath"></div><div class="source-head">${range}
+ const fileHeader=path?`<div class="fileTitle"><a href="#so-do/ma-nguon">${icon('tree',17)}Cấu trúc mã nguồn</a><h1 class="refPath"></h1></div>`:''
+ const codePanel=`${path?'':'<div class="refPath"></div>'}<div class="source-head">${range}
  <a class="githubline" target="_blank" rel="noreferrer" aria-label="Mở đoạn mã trên GitHub" title="Mở trên GitHub">${icon('github',21)}</a></div>
  <pre tabindex="0"></pre>`
  const step=({uart:2,plic:3,cpu:4,driver:5,echo:6,syscall:1,reader:8,interrupt:4})[id]
@@ -181,7 +185,7 @@ function explain(card,id,highlight,index=0,path){
    lessonSection('source','Mã nguồn',lessonParagraph(lesson.source)+codePanel,'lessonSource')+
    lessonSection('relations','Mối liên hệ',quick(links+otherLinks+regLink),'lessonRelations')
  }else{
-  card.innerHTML=header+intro+diagram+codePanel+quick(otherLinks)+quick(regLink)
+  card.innerHTML=fileHeader+header+intro+diagram+codePanel+quick(otherLinks)+quick(regLink)
  }
  const select=card.querySelector('select')
  if(select){
@@ -233,26 +237,20 @@ function showFields(id,units,chosen){
   }
  }
 }
-const unitKey=btn=>btn.dataset.unit||'file/'+btn.dataset.file
 function showUnit(id,highlight,inspect,button){
  selected[selectedView]=id
- const units=[...$('mapcontent').querySelectorAll('[data-unit],[data-file]')]
+ const units=[...$('mapcontent').querySelectorAll('button[data-unit]')]
  const tracing=selectedView==='kernel'&&kernelPath
- const chosen=button||(tracing?units[selectedEvent]:units.find(b=>unitKey(b)===id))||units[0]
+ const chosen=button||(tracing?units[selectedEvent]:units.find(b=>b.dataset.unit===id))||units[0]
  if(tracing)selectedEvent=units.indexOf(chosen)
- const path=chosen.dataset.file
- if(path){
-  for(let d=chosen.closest('details');d;d=d.parentElement.closest('details'))d.open=true
-  if(inspect&&!button)chosen.scrollIntoView({block:'center'})
- }
  const index=Number(chosen.closest('[data-ref]')?.dataset.ref||0)
  units.forEach(e=>e.setAttribute('aria-pressed',e===chosen))
  if(selectedView==='tty')showFields(id,units,chosen)
- explain($('unitbody'),id,highlight,index,path)
+ explain($('unitbody'),id,highlight,index)
  $('unitbody').scrollTop=0
  $('unitinfo').scrollTop=0
  if(inspect&&matchMedia('(max-width: 1020px)').matches){
-  explain($('compactinfo'),id,highlight,index,path)
+  explain($('compactinfo'),id,highlight,index)
   $('unitdialog').showModal()
   $('unitdialog').scrollTop=0
  }
@@ -291,8 +289,8 @@ function map(view,target,highlight,inspectTarget=true){
  }
  $('mapcontent').dataset.map=view
  enter($('mapcontent'))
- const valid=target&&Array.from($('mapcontent').querySelectorAll('[data-unit],[data-file]')).some(e=>unitKey(e)===target)
- showUnit(valid?target:(selected[view]||(smallTree?'repo':views[view][2])),highlight,!!valid&&inspectTarget)
+ const valid=target&&Array.from($('mapcontent').querySelectorAll('button[data-unit]')).some(e=>e.dataset.unit===target)
+ showUnit(valid?target:(selected[view]||views[view][2]),highlight,!!valid&&inspectTarget)
 }
 export function initStudy({navigate,jump,highlight,getSample,tryDemo,loadExample}){
  const course=initCourse(reference,highlight)
@@ -313,6 +311,7 @@ export function initStudy({navigate,jump,highlight,getSample,tryDemo,loadExample
   history.replaceState(null,'','#thanh-ghi/'+$('registers').dataset.target)
   reveal(panel,340)
  }
+ const defaultTitle=document.title
  const apply=({inspectTarget=true}={})=>{
   if($('unitdialog').open)$('unitdialog').close()
   const [prefix,v,focus,pathName,eventNumber,returnIndex]=location.hash.slice(1).split('/')
@@ -320,6 +319,16 @@ export function initStudy({navigate,jump,highlight,getSample,tryDemo,loadExample
   const page=registers?'terms':Object.keys(routes).find(p=>routes[p]===prefix)||'sim'
   course.close()
   navigate(page)
+  const file=page==='blocks'&&v==='ma-nguon'&&focus&&fileTarget(location.hash.split('/').slice(2).join('/'))
+  $('diagramPage').hidden=!!file
+  $('filePage').hidden=!file
+  document.title=file?file.path+' · TTY Lab':defaultTitle
+  if(file){
+   selectedView='ma-nguon'
+   explain($('filePage'),file.id,highlight,0,file.path)
+   return
+  }
+  $('filePage').replaceChildren()
   if(page==='terms'){
    panel.open=registers
    if(registers){
@@ -339,7 +348,7 @@ export function initStudy({navigate,jump,highlight,getSample,tryDemo,loadExample
      selected.kernel=list[selectedEvent][0]
     }else if(!focus)selected.kernel=views.kernel[2]
    }
-   map(tabs.includes(v)?v:selectedView,v==='ma-nguon'&&focus==='file'?location.hash.split('/').slice(2).join('/'):focus,highlight,inspectTarget)
+   map(tabs.includes(v)?v:selectedView,focus,highlight,inspectTarget)
   }
   if(page==='road')course.open(v,focus)
   if(page==='sim'){
@@ -357,9 +366,9 @@ export function initStudy({navigate,jump,highlight,getSample,tryDemo,loadExample
   const btn=e.target.closest('button')
   if(!btn)return
   if(btn.dataset.view)go('so-do/'+btn.dataset.view)
-  if(btn.dataset.unit||btn.dataset.file){
-   showUnit(unitKey(btn),highlight,true,btn)
-   history.replaceState(null,'','#so-do/'+selectedView+'/'+(selectedView==='kernel'&&kernelPath?'path/'+kernelPath+'/'+selectedEvent:unitKey(btn)))
+  if(btn.dataset.unit){
+   showUnit(btn.dataset.unit,highlight,true,btn)
+   history.replaceState(null,'','#so-do/'+selectedView+'/'+(selectedView==='kernel'&&kernelPath?'path/'+kernelPath+'/'+selectedEvent:btn.dataset.unit))
   }
  })
  window.addEventListener('hashchange',()=>apply())

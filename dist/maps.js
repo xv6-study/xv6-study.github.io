@@ -4,7 +4,7 @@ import {branches,functions as ttyFunctions} from './tty-functions.js'
 import {icon} from './icons.js'
 import {english} from './english.js'
 import {blocks} from './blocks-data.js'
-export const views={'ma-nguon':['Mã nguồn','folder','tty'],'kien-truc':['Kiến trúc','layers','firmware'],kernel:['Kiến trúc Kernel','chip','kFile'],tty:['console.c','code','devsw'],'tty-functions':['Chức năng TTY','tree','ttyPurpose'],'user-space':['User Space','process','edit']}
+export const views={'ma-nguon':['Mã nguồn','folder','repo'],'kien-truc':['Kiến trúc','layers','firmware'],kernel:['Kiến trúc Kernel','chip','kFile'],tty:['console.c','code','devsw'],'tty-functions':['Chức năng TTY','tree','ttyPurpose'],'user-space':['User Space','process','edit']}
 export const sessionTitle={vi:'Khởi tạo và điều khiển phiên',en:'Session startup and control'}
 const repository={vi:sourceTree(),en:sourceTree(true)}
 export function diagrams(lang,focus){
