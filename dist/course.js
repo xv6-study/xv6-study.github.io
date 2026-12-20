@@ -1,5 +1,6 @@
 import {enter,resizePanel} from './ui-motion.js'
-import {lessons,stages,route,total,resolveLesson,sampleLink,markdown,roadmapSource,theory,questions} from './roadmap.js'
+import {lessons,stages,route,total,resolveLesson,sampleLink,markdown,roadmapSource,questions} from './roadmap.js'
+import {reading,reportFile,reportSource,versions} from './report.js'
 import {guides} from './course-data.js'
 import {courseProgress} from './course-progress.js'
 import {blocks} from './blocks-data.js'
@@ -32,7 +33,7 @@ function diagram(id){
  return diagramFigure('course-'+id,diagramSet[id])
 }
 function reveal(question,answer){
- return `<details class="solution"><summary>${inline(question)}${icon('down',16)}</summary><p>${inline(answer)}</p></details>`
+ return `<details class="solution"><summary><span>${inline(question)}</span>${icon('down',16)}</summary><p>${inline(answer)}</p></details>`
 }
 function foundation(item,i){
  const terminal=`<figure class="miniConsole">
@@ -85,7 +86,29 @@ function practice(item,i){
    <label><input type="checkbox" id="answered">Tôi đã tự trả lời</label>
   </div>`
 }
-const views=[foundation,mechanism,architecture,sourceView,practice]
+function limitation(item){
+ return `<p>${inline(item.intro)}</p>
+  <div class="recall"><h3>Thử trả lời trước khi mở gợi ý</h3>
+   ${reveal(item.question,item.answer)}${reveal(item.follow,item.hint)}
+  </div>
+  <h3>Đối chiếu mã nguồn của báo cáo</h3>
+  <div class="quick">${item.refs.map(([name,path])=>outside(reportSource(path),name)).join('')}</div>`
+}
+const views=[foundation,mechanism,architecture,sourceView,practice,limitation]
+
+function readingPanel(item,pdf){
+ const rows=reading(item).map(({page,label})=>{
+  const text=`<span>${label}</span><b>tr. ${page}</b>`
+  return pdf?`<a href="${pdf.url}#page=${page}" target="_blank" rel="noopener noreferrer">${text}</a>`:`<div>${text}</div>`
+ })
+ return `<div class="readingHead"><h3>${icon('book',17)}Chỗ cần đọc</h3>
+   <label>${pdf?'Đổi PDF':'Chọn PDF'}<input type="file" accept=".pdf,application/pdf" aria-label="Chọn PDF báo cáo cuối kỳ"></label>
+  </div>
+  <strong>Báo cáo cuối kỳ</strong>
+  <div class="readingList">${rows.join('')}</div>
+  <p>${pdf?'Chọn một mục để mở trong '+esc(pdf.name)+'.':'Chọn '+reportFile+' để mở theo trang. Tệp chỉ dùng trong tab này.'}</p>
+  <small>${versions}</small>`
+}
 function syllabus(s,i){
  return stages.map(({title,items},index)=>`
   <button data-stage-id="${index}" aria-pressed="${s===index}">
@@ -99,7 +122,7 @@ export function initCourse(reference,highlight){
  const host=document.getElementById('road')
  const progress=courseProgress(),checks=progress.checks
  let [s,i]=progress.active
- let url
+ let url,pdf
  const get=selector=>host.querySelector(selector)
  const small=matchMedia('(max-width:815px),(pointer:coarse) and (max-height:500px)')
  function refresh(){
@@ -146,13 +169,14 @@ export function initCourse(reference,highlight){
     <div class="meta">Giai đoạn ${s+1} / ${stages.length} <span>·</span> Bài ${i+1} / ${stage.items.length}</div>
     <h2 tabindex="-1" id="courseTitle">${item.title}</h2>
     <div class="lessonBody">${views[s](item,i)}</div>
+    <section class="reading" aria-label="Báo cáo cuối kỳ">${readingPanel(item,pdf)}</section>
     <div class="donebar"><label><input type="checkbox" id="passed">${stage.task}</label>
     <div class="lessonActions">${s||i?'<button data-back>Quay lại</button>':''}
     <button class="advance" data-next>${next}${icon(final?'reset':'down',16)}</button></div></div>
-    <p class="finished" hidden>Bạn đã hoàn thành cả 5 giai đoạn của Lộ trình TTY.</p>
-    ${s>=3?`<details class="supplement"><summary>${icon('folder',16)} Tài liệu GitHub riêng ${icon('down',15)}</summary>
+    <p class="finished" hidden>Bạn đã hoàn thành cả ${stages.length} giai đoạn của Lộ trình TTY.</p>
+    ${s>=3&&t?`<details class="supplement"><summary>${icon('folder',16)} Tài liệu GitHub riêng ${icon('down',15)}</summary>
      <p>Các tài liệu này cần quyền đọc kho 20261.</p>
-     <div class="quick">${outside(theory,'Lý thuyết · Mục '+t.read)}${outside(questions,t.test)}${outside(roadmapSource,'Lộ trình gốc')}</div>
+     <div class="quick">${outside(questions,t.test)}${outside(roadmapSource,'Lộ trình gốc')}</div>
     </details>`:''}
    </article></div>
    <dialog class="courseDialog" aria-labelledby="termTitle"></dialog>`
@@ -169,6 +193,19 @@ export function initCourse(reference,highlight){
     get('pre').scrollLeft=0
    }
    field.onchange()
+  }
+  const panel=get('.reading')
+  panel.onchange=e=>{
+   const file=e.target.files[0]
+   if(!file)return
+   if(file.type!=='application/pdf'&&!/\.pdf$/i.test(file.name)){
+    panel.querySelector('p').textContent='Hãy chọn tệp PDF của báo cáo cuối kỳ.'
+    return
+   }
+   if(pdf)URL.revokeObjectURL(pdf.url)
+   pdf={url:URL.createObjectURL(file.slice(0,file.size,'application/pdf')),name:file.name}
+   panel.innerHTML=readingPanel(item,pdf)
+   panel.querySelector('a').focus({preventScroll:true})
   }
   get('#passed').onchange=e=>{progress.check(s,i,e.target.checked);refresh()}
   if(get('#answered'))get('#answered').onchange=e=>{progress.answer(i,e.target.checked);refresh()}

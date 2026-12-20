@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import {lessons,markdown,stages,total,route,resolveLesson} from '../dist/roadmap.js'
+import {reading,reportFile} from '../dist/report.js'
 import {blocks} from '../dist/blocks-data.js'
 import {drawingsByView,views} from '../dist/maps.js'
 import {excerpt} from '../dist/study.js'
@@ -35,8 +36,8 @@ for(const t of lessons){
  }
  assert(t.read&&t.check&&t.test&&t.q)
 }
-assert.deepEqual(stages.map(s=>s.items.length),[5,7,3,8,8])
-assert.equal(total,31)
+assert.deepEqual(stages.map(s=>s.items.length),[5,7,3,8,8,5])
+assert.equal(total,36)
 const checks=stages.map(stage=>stage.items.map(()=>false))
 const answers=lessons.map(()=>false)
 let completed=0
@@ -48,7 +49,16 @@ for(const [s,stage] of stages.entries()){
   assert.equal((md.match(/^- \[x\]/gm)||[]).length,completed)
   assert(md.includes(completed+'/'+total+' bài'))
   assert(md.includes(route(s,i)))
-  assert.equal((md.match(/^## [1-5]\. /gm)||[]).length,5)
+  assert.equal((md.match(/^## [1-6]\. /gm)||[]).length,6)
+  assert.equal(md.match(/Chỗ cần đọc · Báo cáo cuối kỳ/g).length,total)
+  assert(md.includes(reportFile)&&!md.includes('project_theory.pdf'))
+  const refs=reading(item)
+  assert(refs.length&&refs.every(({page,label})=>page>=6&&page<=22&&md.includes(label+' (tr. '+page+')')))
+  if(s===4)assert.match(refs[0].label,/^5\.2 · Hình/)
+  if(s===5){
+   assert.deepEqual(refs[0],{label:'6.2 · Hạn chế',page:21})
+   for(const text of [item.question,item.answer,item.follow,item.hint])assert(text&&md.includes(text))
+  }
   if(s===0)assert(item.terms.length>=3&&item.answer)
   if(s===3||s===4)assert.equal(item.topic,i)
   checks[s][i]=true
@@ -72,7 +82,7 @@ for(const size of [180,192,512]){
  assert.equal(bytes.readUInt32BE(20),size)
  assert(size===180?page.includes(file):manifest.icons.some(icon=>icon.src===file))
 }
-console.log('OK:',count,'diagram nodes;',all.size,'unique blocks;',refs,'source ranges; 5 stages, 31 lessons, checklists and icons.')
+console.log('OK:',count,'diagram nodes;',all.size,'unique blocks;',refs,'source ranges; 6 stages, 36 lessons, checklists and icons.')
 
 import {diagrams} from '../dist/maps.js'
 import {english} from '../dist/english.js'

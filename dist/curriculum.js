@@ -1,10 +1,12 @@
 // Stable topic numbers refer to the original eight source and lab units.
 // A learner now moves through a whole stage before opening the next one.
 import {guides} from './course-data.js'
+import {limits} from './report.js'
 
 const foundations=[
  {
   title:'Terminal, Shell và TTY',
+  read:['2.1','3.1 · Hình 3.1','3.5'],
   intro:'Bạn gõ `echo a`, nhấn Enter và thấy `a` ở dòng tiếp theo. Ai nhận phím, ai hiểu lệnh và ai hiển thị kết quả?',
   terms:[
    ['Terminal','Cửa sổ bạn dùng để gõ phím và xem kết quả. Trong bài này, Terminal kết nối với xv6 qua cổng nối tiếp của QEMU.','terminal'],
@@ -16,6 +18,7 @@ const foundations=[
  },
  {
   title:'Từ ứng dụng đến Kernel',
+  read:['1.3','3.1','3.4'],
   intro:'Một chương trình cần lấy ký tự từ bàn phím. Vì sao nó phải nhờ hệ điều hành?',
   terms:[
    ['User Space','Nơi Shell và các chương trình như `cat` chạy với quyền hạn chế. Chúng không trực tiếp điều khiển UART.','process'],
@@ -28,6 +31,7 @@ const foundations=[
  },
  {
   title:'UART, FIFO và Registers',
+  read:['3.1 · Hình 3.1','4.1'],
   intro:'Trong QEMU, phím `a` tương ứng với byte `0x61` (97). Byte này có thể đến trước khi CPU kịp xử lý.',
   terms:[
    ['UART','Thiết bị truyền nhận dữ liệu nối tiếp. RX nhận byte đi vào xv6, TX gửi byte ra Terminal.','chip'],
@@ -40,6 +44,7 @@ const foundations=[
  },
  {
   title:'Interrupt và Trap',
+  read:['4.1','4.2'],
   intro:'CPU có thể đang chạy một chương trình khác khi UART nhận phím. Hãy phân biệt tín hiệu báo có dữ liệu với chính dữ liệu.',
   terms:[
    ['IRQ','Yêu cầu xử lý ngắt từ thiết bị. Trong mô hình này, UART0 dùng IRQ 10.','pulse'],
@@ -52,6 +57,7 @@ const foundations=[
  },
  {
   title:'Dữ liệu và quyền đọc',
+  read:['2.2','3.4','4.4'],
   intro:'Khi đã nhận một byte, TTY còn phải quyết định lúc nào trả dữ liệu và trả cho ai.',
   terms:[
    ['Input Buffer','Vùng nhớ của TTY dành cho dữ liệu nhập. Nó giữ cả phần dòng còn đang sửa và phần đã sẵn sàng cho ứng dụng đọc.','memory'],
@@ -77,18 +83,21 @@ const mechanisms=[
 const architecture=[
  {
   topic:0,title:'Đường đi của một phím bấm',diagram:'irq',
+  read:['3.1 · Hình 3.1','4.1'],
   intro:'Gõ `a` khi ứng dụng đang chờ trong Raw. UART nhận byte `0x61`. Từ đây, đường báo ngắt và đường đi của byte tách nhau.',
   observe:'Chuyển giữa IRQ và Byte trên sơ đồ. Trong mô phỏng, đi từ UART RX qua PLIC và CPU tới UART Driver. Chỉ khi Driver đọc RHR thì byte mới rời RX FIFO để vào TTY.',
   samples:[[0,0]],map:'kien-truc/drivers'
  },
  {
   title:'Từ TTY đến ứng dụng',diagram:'sleep',
+  read:['3.4','4.4'],
   intro:'Driver đã chuyển `a` cho TTY. Ứng dụng gọi `read()` có thể đang ngủ. TTY phải chốt dữ liệu trước khi đánh thức bên đọc.',
   observe:'So sánh Raw với Cooked rồi thử thêm Enter. Theo dõi Input Buffer và bước read(). Đánh thức chỉ làm tiến trình sẵn sàng chạy, Scheduler mới quyết định lúc nó chạy tiếp.',
   samples:[[5,0],[3,0],[3,1]],map:'tty/reader'
  },
  {
   title:'Từ ứng dụng trở lại Terminal',diagram:'output',
+  read:['3.1 · Hình 3.1','3.4','4.8'],
   intro:'Khi `ttydemo` nhận dữ liệu, nó có thể tạo Output. Hãy lần ngược từ chữ nhìn thấy trên Terminal về nơi sinh ra từng byte.',
   observe:'Chọn Kernel Echo rồi Application Output. Trong mô phỏng, theo dõi UART TX. Màu tím là phản hồi của Kernel, màu xanh lá là phần ứng dụng ghi sau khi đọc.',
   samples:[[4,0],[4,1]],map:'tty/writer'
@@ -101,16 +110,19 @@ const labs=[
 ]
 
 export function buildStages(lessons){
- const code=lessons.map((lesson,topic)=>({topic,title:lesson.title,intro:lesson.body}))
+ const code=lessons.map((lesson,topic)=>({topic,title:lesson.title,intro:lesson.body,read:lesson.read}))
+ const theory=mechanisms.map(item=>({...item,read:lessons[item.topic].read}))
  const practice=labs.map((title,topic)=>({
   title,topic,check:lessons[topic].check,
+  read:[lessons[topic].demo,...lessons[topic].read],
   samples:guides[topic].samples.map((_,index)=>[topic,index])
  }))
  return [
   {id:'nen-tang',title:'Kiến thức nền tảng',task:'Tôi giải thích được các thuật ngữ',items:foundations},
-  {id:'tty',title:'Lý thuyết chuyên sâu về TTY',task:'Tôi hiểu cơ chế trên sơ đồ',items:mechanisms},
+  {id:'tty',title:'Lý thuyết chuyên sâu về TTY',task:'Tôi hiểu cơ chế trên sơ đồ',items:theory},
   {id:'kien-truc',title:'Kiến trúc hệ thống',task:'Tôi lần theo được luồng xử lý',items:architecture},
   {id:'ma-nguon',title:'Đọc và phân tích mã nguồn',task:'Tôi đã đối chiếu mã nguồn',items:code},
-  {id:'thuc-hanh',title:'Thực hành và kiểm chứng',task:'Tôi đã kiểm chứng dự đoán',items:practice}
+  {id:'thuc-hanh',title:'Thực hành và kiểm chứng',task:'Tôi đã kiểm chứng dự đoán',items:practice},
+  {id:'han-che',title:'Hạn chế và phản biện',task:'Tôi giải thích được hạn chế này',items:limits}
  ]
 }

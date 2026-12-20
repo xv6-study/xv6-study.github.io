@@ -58,13 +58,16 @@ Khi đổi commit tham chiếu, cập nhật các đoạn mã của bài học r
 
 ## Lộ trình
 
-[Lộ trình](https://xv6-study.github.io/#lo-trinh) gồm 31 bài theo 5 giai đoạn. Mở mục lục bằng cách chạm tên giai đoạn trên màn hình nhỏ.
+[Lộ trình](https://xv6-study.github.io/#lo-trinh) gồm 36 bài theo 6 giai đoạn. Mở mục lục bằng cách chạm tên giai đoạn trên màn hình nhỏ.
 
 1. [Kiến thức nền tảng](https://xv6-study.github.io/#lo-trinh/nen-tang/1) giới thiệu thuật ngữ qua các tình huống trên Terminal.
 2. [Lý thuyết chuyên sâu về TTY](https://xv6-study.github.io/#lo-trinh/tty/1) dùng sơ đồ tương tác để giải thích từng cơ chế.
 3. [Kiến trúc hệ thống](https://xv6-study.github.io/#lo-trinh/kien-truc/1) theo dấu phím `a` từ UART đến ứng dụng và quay ra Terminal.
 4. [Đọc và phân tích mã nguồn](https://xv6-study.github.io/#lo-trinh/ma-nguon/1) đối chiếu 32 đoạn mã với hành vi đã quan sát.
 5. [Thực hành và kiểm chứng](https://xv6-study.github.io/#lo-trinh/thuc-hanh/1) kết hợp mô phỏng, thử nghiệm trong QEMU và câu hỏi tự kiểm tra.
+6. [Hạn chế và phản biện](https://xv6-study.github.io/#lo-trinh/han-che/1) gồm 5 tình huống theo mục 6.2, trang 21 của báo cáo cuối kỳ.
+
+**Chỗ cần đọc** trong mỗi bài ghi số mục và trang của báo cáo cuối kỳ. Chọn `Bao_cao_cuoi_ky_26126.pdf` trên thiết bị để mở từng mục trong trình xem PDF hỗ trợ `#page`. Tệp chỉ được dùng trong tab hiện tại và cần chọn lại sau khi tải lại trang. Các liên kết mã nguồn ở giai đoạn 6 dùng commit `e2252d1` của báo cáo. Mô phỏng và các trích đoạn ở giai đoạn 4 vẫn dùng `3d9398a`.
 
 Đánh dấu bài đã học để lưu tiến độ trên thiết bị. Tệp Markdown xuất nội dung và tiến độ hiện tại. Liên kết cũ vẫn mở bài tương ứng. Mỗi ví dụ chạy trong phiên riêng, chọn Mô phỏng để tiếp tục phiên tự do.
 

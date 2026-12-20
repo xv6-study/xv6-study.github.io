@@ -493,12 +493,14 @@ test('all course diagrams, definitions, annotated source ranges and answers work
     const all=s=>[...document.querySelectorAll('#road '+s)]
     const problems=[]
     let excerpts=0, lessons=0, answers=0, diagrams=0
-    for(let i=0;i<5;i++){
+    for(let i=0;i<6;i++){
      query('[data-stage-id="'+i+'"]').click()
      const n=all('[data-lesson]').length
      for(let k=0;k<n;k++){
       query('[data-lesson="'+k+'"]').click()
       lessons++
+      if(!query('.readingList b')||query('a[href*="project_theory"]'))problems.push([i,k,'report'])
+      if(i===5&&(all('.solution').length!==2||query('.readingList b').textContent!=='tr. 21'))problems.push([i,k,'limits'])
       if(i===0&&!query('.wordList'))problems.push([i,k,'terms'])
       if(i<3&&query('pre'))problems.push([i,k,'premature code'])
       if(query('.term-diagram'))diagrams++
@@ -535,7 +537,7 @@ test('all course diagrams, definitions, annotated source ranges and answers work
     return {excerpts,lessons,answers,diagrams,problems}
   })
   assert.deepEqual(errors,[])
-  assert.deepEqual(report,{excerpts:32,lessons:31,answers:16,diagrams:12,problems:[]})
+  assert.deepEqual(report,{excerpts:32,lessons:36,answers:16,diagrams:12,problems:[]})
 })
 
 test('roadmap presets load the correct input, mode and output and leave free input intact',async t=>{
@@ -568,13 +570,35 @@ test('roadmap presets load the correct input, mode and output and leave free inp
   assert.equal(await page.inputValue('#mode input:checked'),'cooked')
 })
 
-test('five stages restore legacy progress and export a partial course',async t=>{
+test('a local report links to the correct pages across lessons and stays out of saved progress',async t=>{
+  const page=await openLab(t,'#lo-trinh/han-che/1')
+  await page.locator('.solution summary').first().click()
+  await page.setInputFiles('.reading input',{name:'local.pdf',mimeType:'application/pdf',buffer:Buffer.from('%PDF-1.7')})
+  const first=page.locator('.readingList a').first()
+  const href=await first.getAttribute('href')
+  assert.match(href,/^blob:.*#page=21$/)
+  assert.equal(await page.locator('.solution[open]').count(),1)
+  await page.check('#passed')
+  await page.click('[data-next]')
+  assert.equal(await first.getAttribute('href'),href)
+  assert.equal(await page.isChecked('#passed'),false)
+  await page.goto('http://tty.test/#lo-trinh/thuc-hanh/4')
+  await page.waitForSelector('.readingList a[href$="#page=17"]')
+  assert.equal(await first.getAttribute('href'),href.replace('page=21','page=17'))
+  await page.goto('http://tty.test/#lo-trinh/han-che/1')
+  await page.reload()
+  await page.waitForSelector('.readingList b')
+  assert.equal(await first.count(),0)
+  assert.equal(await page.isChecked('#passed'),true)
+})
+
+test('six stages restore legacy progress and export a partial course',async t=>{
   const page=await openLab(t)
   await page.evaluate(()=>localStorage.setItem('hust.tty.roadmap.v1',JSON.stringify({done:[true,false,false,false,false,false,false,false],active:1})))
   await page.goto('http://tty.test/?restore#lo-trinh')
   await page.waitForSelector('#passed')
-  assert.equal(await page.textContent('.completion b'),'3 / 31 bài')
-  assert.equal(await page.locator('[data-stage-id]').count(),5)
+  assert.equal(await page.textContent('.completion b'),'3 / 36 bài')
+  assert.equal(await page.locator('[data-stage-id]').count(),6)
   assert.equal(await page.locator('[data-review]').count(),0)
   await page.check('#passed')
   const md=await page.locator('.download').evaluate(async a=>(await fetch(a.href)).text())
