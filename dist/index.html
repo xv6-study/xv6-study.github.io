@@ -62,10 +62,10 @@
           <div class="nodes" id="nodes"></div>
           <div class="outputPath" id="outputPath" aria-label="Output">
             <section class="lane echoLane" aria-labelledby="echoTitle">
-              <div class="laneHead"><strong id="echoTitle">Kernel Echo</strong><span id="echoFlag"></span></div>
+              <div class="laneHead"><span id="echoLabel"></span><strong id="echoTitle">Kernel Echo</strong><span id="echoFlag"></span></div>
               <button id="consNode"><i data-icon="terminal"></i><b>consputc()</b><small>Phản hồi từ TTY</small></button>
-              <button id="syncNode"><span class="callLink" aria-hidden="true"><span class="packet"></span></span><i data-icon="chip"></i><b>uartputc_sync()</b><small>Chờ TX sẵn sàng</small></button>
-              <span class="txLink" aria-hidden="true"><span class="packet"></span></span>
+              <span class="callLink" aria-hidden="true"><span class="packet"></span></span>
+              <button id="syncNode"><i data-icon="chip"></i><b>uartputc_sync()</b><small>Chờ TX sẵn sàng</small></button>
             </section>
             <section class="lane appLane" aria-labelledby="appTitle">
               <div class="laneHead"><strong id="appTitle">Application Output</strong><span id="appFlag"></span></div>
@@ -74,15 +74,19 @@
               <button data-out="11"><i data-icon="terminal"></i><b>consolewrite()</b><small>tty0</small></button>
               <button data-out="12"><i data-icon="chip"></i><b>uartwrite()</b><small id="sendCount"></small></button>
             </section>
-            <span class="displayLink" aria-hidden="true"><span class="packet"></span></span>
-            <div class="sharedTX">
+            <div class="txInputs">
+              <div class="appInput">từ Application<span class="txLink" aria-hidden="true"><span class="packet"></span></span></div>
+              <div class="echoInput">từ Kernel Echo<span class="txLink" aria-hidden="true"><span class="packet"></span></span></div>
+            </div>
+          </div>
+          <div class="sharedTX">
                 <button id="txNode" aria-label="UART TX và thanh ghi THR">
                   <span id="txChip" aria-hidden="true"></span>
                   <span class="txData"><strong>UART TX</strong><span id="txValue"></span><span id="txFunc"></span></span>
                 </button>
-            </div>
           </div>
           </div>
+          <span class="displayLink" aria-hidden="true"><span class="packet"></span></span>
           <div class="displayUnit">
               <button id="displayNode" aria-label="Màn hình Terminal">
                 <span class="monitorBar"><i data-icon="terminal"></i> Terminal <span>tty0</span><span class="origin echoColor">Kernel</span><span class="origin appColor">Application</span></span>

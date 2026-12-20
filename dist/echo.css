@@ -1,9 +1,4 @@
 .map{--edge:2%;--connector:#8394b1;padding-block:12px;gap:0}
-.nodes{flex:0 0 auto;--row-gap:22px;padding-inline:var(--edge)}
-.node button{min-height:110px;padding:5px 1px;align-items:center;justify-content:center;text-align:center}
-.node .device{width:clamp(70px,10cqw,93px);margin-bottom:3px}
-#nodes .node.echoing .wire{color:var(--connector);opacity:.4}
-.node .value{max-width:100%;overflow-wrap:anywhere;white-space:normal}
 #txNode{
  width:100%;height:100%;border:1px solid color-mix(in srgb,var(--cyan) 32%,var(--line));
  border-radius:var(--radius-block);
@@ -32,111 +27,55 @@
 .legend{margin-top:8px}
 #appData{background:var(--surface);border:1px solid var(--line);color:var(--dim);font:14px/22px var(--mono);border-radius:var(--radius-block);padding:8px 12px;white-space:pre-wrap;overflow-wrap:anywhere;max-height:65px;overflow:auto}
 #appData.received{color:var(--green);font-size:16px}
-.zoom .nodes{flex:0 0 auto;margin:0 auto}
-.zoom .outputPath{width:min(96%,1420.8px);margin-inline:auto}
-.zoom .node .device{width:min(12cqw,12vh,130px)}
 @container board (max-width:680px){
  #txFunc{font-size:12px;letter-spacing:-.05em}
  .txData strong{font-size:15px}
- .node .name{white-space:normal}
 }
 @container board (max-width:590px){
  .map{--edge:1%}
- .node .device{width:14cqw;margin-bottom:4px}
- .node button{padding-block:6px;min-height:104px}
  #txValue{font-size:12px;letter-spacing:-.055em}
  #screen{height:55px;font:16px/21px var(--mono);padding:6px 9px}
  .monitorBar{height:30px;padding-inline:8px;font-size:13px;gap:5px}
- .node .name{line-height:1.1}
- .zoom .outputPath{width:98%}
 }
 @container board (max-width:445px){
- .node button{min-height:98px}
- .node .device{width:15cqw}
- .node .value{font-size:12px;max-width:100%}
- .node .name{font-size:13px}
  .txData strong{font-size:14px}
  .monitorBar span{display:none}
  .txData{gap:4px}
- .nodes{--row-gap:21px}
 }
 @container board (max-width:350px){
- .node .name{font-size:12px}
  .txData strong{font-size:13px}
  #txValue{white-space:normal}
  .monitorBar .icon{display:none}
 }
 @media(min-width:1021px) and (max-height:820px){
- .node .device{width:min(9cqw,75px)}
- .node button{min-height:102px;padding-block:4px}
  .map{padding-block:9px}
  #screen{height:54px;padding-block:5px}
  .legend{margin-top:5px}
 }
 
-#nodes .node.waiting .wire{opacity:.36;color:var(--connector)}
-.node.waiting .wire:before{display:none}
-/* Keep both captions in the gap between the two rows, even on phones. */
-.node :is(.trapLabel,.wakeLabel){
- position:absolute;white-space:nowrap;pointer-events:none;
- font:600 clamp(11px,1.6cqw,13px)/1.2 var(--mono);color:var(--dim)
-}
-.trapLabel{right:calc(50% + 10px);top:calc(100% + var(--row-gap)/2);transform:translateY(-50%)}
-.wakeLabel{left:0;top:calc(var(--row-gap)/-2);transform:translate(-50%,-50%)}
-.node:has(.wakeLabel):before{
- content:'';position:absolute;left:0;top:calc(10px - var(--row-gap)/2);bottom:calc(58% + 7px);
- border-left:1px dashed var(--type);opacity:.75
-}
-.node.waiting:before{border-color:var(--dim);opacity:.48}
-.node:is(.on,.past) .trapLabel,.node:not(.waiting) .wakeLabel{color:var(--type)}
-@container board (max-width:445px){
- .node:has(.wakeLabel):before{bottom:calc(66% + 7px)}
- .node.us .value,.node:has([data-index="5"]) .value{font-size:clamp(10px,3.15cqw,12px)}
-}
-@container board (max-width:445px){
- .nodes{grid-template-rows:repeat(2,minmax(114px,auto))}
- .node .name{min-height:2.2em;display:grid;align-items:center}
- .node button{padding-block:4px}
- .node .value{margin-top:2px}
-}
-
 #morePanel #tryDemo{justify-content:center;margin:10px 0 14px;border:1px solid var(--line);background:var(--surface)}
 #morePanel #tryDemo:hover{border-color:var(--ac);background:var(--active-bg)}
 #sim .heading{flex-wrap:wrap}
-/* Keep a visible shaft between each pair of buttons and into UART TX. */
-.outputPath{
- --track:var(--connector);--link-gap:22px;display:grid;
- grid-template-columns:minmax(0,1fr) minmax(150px,24%);
- gap:8px var(--link-gap);margin:0 var(--edge);position:relative
-}
 .lane{
  --stripe:var(--ac);position:relative;min-width:0;grid-column:1;
- display:flex;align-items:center;gap:var(--link-gap);padding:6px 8px;border-radius:var(--radius-block);
+ display:flex;flex-direction:column;align-items:stretch;gap:var(--link-gap);padding:7px;border-radius:var(--radius-block);
  border:1px solid color-mix(in srgb,var(--stripe) 42%,var(--line));
  background:color-mix(in srgb,var(--stripe) 7%,var(--panel))
 }
 .appLane{--stripe:var(--green)}
 .echoActive .echoLane,.appActive .appLane{border-color:var(--stripe);box-shadow:0 0 0 2px color-mix(in srgb,var(--stripe) 22%,transparent);background:color-mix(in srgb,var(--stripe) 12%,var(--panel))}
-.laneHead{display:flex;flex:0 0 9em;flex-direction:column;justify-content:center;font-size:13px;color:var(--stripe);line-height:1.25}
+.laneHead{display:flex;flex:0 0 auto;flex-direction:column;justify-content:center;font-size:13px;color:var(--stripe);line-height:1.25}
 .laneHead strong{font-weight:680}
 .laneHead span{font-size:12px;font-weight:520}
-.lane button{position:relative;flex:1 1 auto;height:34px;gap:6px;min-width:0;border:1px solid var(--line);border-radius:var(--radius-key);background:var(--panel);color:var(--ink);padding-inline:6px}
+.lane button{position:relative;flex:0 0 auto;height:34px;gap:6px;min-width:0;border:1px solid var(--line);border-radius:var(--radius-key);background:var(--panel);color:var(--ink);padding-inline:6px}
 .lane button b{font-size:13px;font-weight:620;white-space:nowrap}
-.lane button small,.echoLane button .icon{display:none}
+.lane button small{display:none}
 .lane button .icon{width:16px;height:16px;color:var(--stripe)}
 .appLane button:nth-last-child(-n+2){--stripe:var(--ac)}
 .lane button:is(:hover,[aria-pressed=true]){border-color:var(--stripe);color:var(--stripe);background:color-mix(in srgb,var(--stripe) 10%,var(--panel))}
 .lane button[aria-pressed=true]{box-shadow:0 0 0 2px color-mix(in srgb,var(--stripe) 20%,transparent)}
-.lane button.skipped,.bypass .echoLane>button{color:var(--dim);border-style:dashed;background:var(--surface)}
-.appLane:after,.lane>button+button:before{
- content:'';position:absolute;pointer-events:none;top:calc(50% - 5px);
- width:calc(var(--link-gap) - 4px);height:10px;background:var(--track);clip-path:var(--arrow-right)
-}
-.appLane:after{left:calc(100% + 3px)}
-.lane>button+button:before{right:calc(100% + 3px)}
-.lane button.skipped:before,.inactive .appLane:after,.bypass .echoLane>button:before{opacity:.5}
-.lane>button.passed,.lane>button[aria-pressed=true],.appSending .appLane:after,.sent:not(.bypass) #syncNode:before{--track:var(--stripe)}
-.sharedTX,.displayUnit{position:relative;grid-column:1/-1;margin:18px 1% 0}
+.lane button.skipped,.bypass .echoLane>button{color:var(--dim);border-style:solid;background:var(--surface)}
+.sharedTX,.displayUnit{position:relative;margin:0}
 #txNode{display:flex;gap:16px;justify-content:center;height:50px;border-radius:var(--radius-block);padding:0 8px}
 #txChip svg{width:50px}
 .txData{display:flex;align-items:center;gap:18px}
@@ -183,8 +122,6 @@
  #txNode{height:44px}
  #txChip svg{width:45px}
  #screen{height:64px;line-height:18px;padding-block:5px}
- .node .device{width:min(8cqw,63px)}
- .node button{min-height:92px}
 }
 .bypass #echoFlag,.inactive #appFlag{color:var(--dim)}
 .outputPreview{font-size:14px;margin:4px 0 16px;padding:12px;border-radius:var(--radius-block);background:var(--surface);border:1px solid var(--line)}
@@ -198,16 +135,14 @@
  .inspector .ins-inner{display:flex}
 }
 
-/* Reserve the same stage for RX and TX, regardless of the active explanation. */
-.simulator .map{--map-gap:8px;--terminal-gap:26px;padding:10px 0;gap:var(--map-gap);justify-content:start}
+
+.simulator .map{padding:12px 0;gap:0;justify-content:start}
 .routeBar,.routeBar [role=group]{display:flex;align-items:center}
 .routeBar{position:relative;margin:0 var(--edge);justify-content:space-between;gap:8px}
 .routeBar [role=group]{background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:3px}
 .routeBar button{padding:5px 14px;border-radius:6px;font-size:13px;font-weight:600;color:var(--dim)}
 .routeBar [aria-pressed=true]{color:white;background:#6848cd}
 .routeBar .legend{margin:0;gap:16px}
-.routeStage{height:clamp(290px,36vh,345px);display:grid;align-items:center;grid-template-columns:minmax(0,1fr)}
-.routeStage .nodes{height:100%;grid-template-rows:repeat(2,minmax(0,1fr))}
 .map .displayUnit{margin:0 var(--edge)}
 .map #screen{height:60px;font:15px/17px var(--mono);padding:4px 10px}
 @media(min-width:1021px){
@@ -217,7 +152,6 @@
  #detail>*{flex-shrink:0}
 }
 @container board (max-width:590px){
- .routeStage{height:294px}
  .routeBar{justify-content:center;flex-direction:column;gap:6px}
  .routeBar .legend{font-size:11px;gap:10px}
  .map .displayUnit{margin-inline:2%}
@@ -226,38 +160,20 @@
  .routeBar .legend{gap:6px;font-size:10px}
 }
 @media(min-width:1021px) and (max-height:800px){
- .routeStage{height:276px}
- .simulator .map{--map-gap:5px;padding-block:7px}
+ .simulator .map{padding-block:7px}
 }
 .zoom .map{justify-content:center;min-height:max-content;flex:none;margin-block:auto}
 .zoom .keybar{position:sticky;bottom:0;background:var(--panel);z-index:6}
-.zoom .routeStage{height:clamp(294px,46dvh,530px)}
-.zoom .routeStage .nodes{--row-gap:clamp(18px,4dvh,48px)}
-.zoom .node .device{width:min(12cqw,11dvh,130px)}
-@container board (max-width:590px){
- .zoom .node .device{width:min(16cqw,12dvh,84px)}
-}
+
 .zoom .simulator{background:var(--panel);overscroll-behavior:contain;scroll-padding-bottom:72px}
 @media(max-height:500px){
  .zoom .keybar{min-height:48px}
- .zoom .routeStage{height:280px}
 }
 .trap,.ttyByte,.node.on .prompt,.device1 :is(.rx,.tx){display:none}
 .node.on :is(.trap,.ttyByte,.rx),#txNode[aria-pressed=true] .tx{display:block}
 .device1{color:#4685a2}
-.node .rxLane,#txChip .txLane{color:#88eaff}
 .node.on .rxLane,#txNode[aria-pressed=true] .txLane{color:#9effec;filter:drop-shadow(0 0 4px #24f1e1)}
 .trap{transform-box:fill-box;transform-origin:center;opacity:0}
-/* IRQ lines: a dashed 2px shaft counted back from a solid head, so the head
-   matches the other arrows at any width. Hardware color, a diamond packet. */
-#nodes .signal .wire .packet{border-radius:1px;transform:rotate(45deg);background:var(--type);box-shadow:0 0 6px var(--type)}
-.node.signal .wire:after{
-  clip-path:none;inset:4px 7px 4px 0;
-  background:repeating-linear-gradient(to left,currentColor 0 var(--dash,4px),transparent var(--dash,4px) var(--dash-step,7px))
-}
-.node.signal .wire:before{content:'';position:absolute;right:0;inset-block:0;width:7px;clip-path:polygon(0 0,100% 50%,0 100%);background:currentColor}
-@media(max-width:815px){.node.signal .wire{--dash:3px;--dash-step:5px}}
-
 #cells{grid-template-columns:repeat(var(--slots,8),minmax(0,1fr))}
 .slot,.slotGap{min-width:0;text-align:center;font-family:var(--mono);color:var(--dim)}
 .slot small{display:block;font-size:11px;line-height:16px}
@@ -284,123 +200,133 @@
 @container board (max-width:590px){
  .notice{bottom:0;left:0;text-align:center;max-width:100%;font-size:12px}
 }
-@container board (max-width:445px){
- .node .value{min-height:2.3em;line-height:1.15;display:grid;place-items:center}
-}
 
-/* One stage for both directions: the RX grid on top, a compact TX strip below.
-   Two horizontal lanes (application, kernel echo) feed the shared UART TX. */
-.routeStage{height:auto;padding-bottom:var(--terminal-gap);margin-bottom:calc(-1 * var(--map-gap));display:flex;flex-direction:column;align-items:stretch;--branch-gap:34px;gap:var(--branch-gap)}
-.routeStage .nodes{height:clamp(268px,33vh,318px)}
-.routeStage .sharedTX{grid-column:2;grid-row:1/3;margin:0}
-.routeStage #txNode{height:100%;flex-direction:column;gap:2px;padding:6px}
-.routeStage .txData{flex-direction:column;align-items:center;gap:0;text-align:center}
-.routeStage #txChip svg{width:40px}
-@media(min-width:1021px) and (max-height:800px){.routeStage .nodes{height:262px}}
-.zoom .routeStage{height:auto}
-.zoom .routeStage .nodes{height:clamp(280px,40dvh,480px)}
-@container board (max-width:880px){
+/* One continuous input spine. The two paths to TX share the same column axes. */
+.simulator .map{
+ --edge:clamp(9px,2.6cqw,22px);--lane-gap:clamp(22px,7cqw,48px);
+ --row:52px;--drop:22px;--wake:38px;--link-gap:20px;
+ --column:calc((100% - var(--lane-gap))/2);
+ --track:var(--connector);--diagram-width:min(720px,100% - 2 * var(--edge))
+}
+.map :is(.routeBar,.routeStage,.displayUnit){width:var(--diagram-width);margin-inline:auto}
+.routeBar{margin-bottom:12px;justify-content:center}
+.routeStage{position:relative}
+#nodes{display:flex;flex-direction:column;gap:var(--drop);padding:0;margin:0;max-width:none;width:100%}
+#nodes .node{
+ --axis:calc((100% - var(--lane-gap))/4);
+ height:var(--row);justify-content:start
+}
+#nodes .node:nth-of-type(n+6){width:var(--column);--axis:50%}
+#nodes .node:nth-of-type(7){margin-bottom:calc(var(--wake) - var(--drop))}
+#nodes button{
+ width:100%;height:100%;min-height:0;max-height:none;padding:2px clamp(6px,2cqw,16px);
+ display:grid;grid-template-columns:clamp(36px,11cqw,53px) 1fr auto;
+ grid-template-rows:1fr;align-items:center;justify-items:start;text-align:left;
+ column-gap:clamp(5px,2cqw,14px);border:1px solid var(--line);border-radius:12px;
+ background:var(--panel);box-shadow:0 2px 4px #10295008
+}
+#nodes .node:nth-of-type(n+6) button{
+ grid-template-columns:clamp(33px,10cqw,49px) minmax(0,1fr);
+ grid-template-rows:1fr 1fr;padding-inline:clamp(4px,1.5cqw,14px);column-gap:clamp(4px,1.5cqw,12px)
+}
+#nodes .node:nth-of-type(n+6) .device{grid-row:1/3}
+#nodes .node:nth-of-type(n+6) .name{align-self:end}
+#nodes .node:nth-of-type(n+6) .value{align-self:start;margin-top:2px}
+#nodes .device{width:100%;max-height:calc(var(--row) - 9px);margin:0;filter:drop-shadow(0 2px 3px #23396225)}
+#nodes .name{font-size:clamp(13px,3.5cqw,16px);line-height:1.2;white-space:nowrap}
+#nodes .value{max-width:100%;margin:0;font-size:clamp(11px,3.1cqw,13px);line-height:1.18;letter-spacing:-.025em;color:var(--dim);white-space:nowrap}
+#nodes :is(.on,.past) .value{color:var(--type)}
+#nodes .on button:before{display:none}
+#nodes .on button,#nodes button:hover{
+ background:color-mix(in srgb,var(--type) 7%,var(--panel));border-color:var(--type);
+ box-shadow:0 0 0 2px color-mix(in srgb,var(--type) 15%,transparent)
+}
+.wire,.callLink,.displayLink,.txLink,#echoLink{
+ position:absolute;width:10px;pointer-events:none;color:var(--track)
+}
+.wire{left:calc(var(--axis) - 5px);top:calc(100% + 3px);height:calc(var(--drop) - 6px)}
+.node:nth-of-type(7) .wire{height:calc(var(--wake) - 6px)}
+.node:is(.on,.past) .wire{color:var(--type)}
+#nodes :is(.waiting,.echoing) .wire{color:var(--connector);opacity:.4}
+.wire:after,.displayLink:after,.callLink:after,.txLink:after,#echoLink:after,
+.appLane:before,.appLane>button+button:before{
+ content:'';position:absolute;inset:0;clip-path:var(--arrow-down);background:currentColor;pointer-events:none
+}
+.node:nth-of-type(7) .wire:after{
+ clip-path:none;bottom:6px;left:4px;width:2px;
+ background:repeating-linear-gradient(to bottom,currentColor 0 4px,transparent 4px 7px)
+}
+.node:nth-of-type(7) .wire:before{
+ content:'';position:absolute;inset:auto 0 0;height:7px;background:currentColor;clip-path:polygon(0 0,100% 0,50% 100%)
+}
+.packet{
+ position:absolute;opacity:0;border-radius:50%;width:7px;height:7px;left:1.5px;top:0;
+ background:currentColor;box-shadow:0 0 0 1px var(--panel),0 0 6px currentColor;z-index:2
+}
+.node :is(.trapLabel,.wakeLabel){
+ position:absolute;left:calc(var(--axis) + 10px);top:calc(100% + var(--drop)/2);
+ transform:translateY(-50%);font:600 clamp(11px,2.9cqw,13px)/1.17 var(--mono);
+ white-space:nowrap;pointer-events:none;color:var(--dim)
+}
+.node .wakeLabel{top:calc(100% + var(--wake)/2)}
+.node:is(.on,.past) .trapLabel,.node:not(.waiting) .wakeLabel{color:var(--type)}
+#echoLink{left:calc(100% + 3px);top:calc(50% - 5px);width:calc(var(--lane-gap) - 6px);height:10px}
+#echoLink:after{clip-path:var(--arrow-right)}
+#echoLink .packet{left:0;top:1.5px}
+#echoLink.sending,.echoActive .callLink,.sent .echoInput{color:var(--ac)}
+#echoLink.bypass,.bypass :is(.echoLane,.echoInput){opacity:.48}
+.outputPath{position:relative;padding-top:var(--drop)}
+.lane{width:var(--column);text-align:center}
+.laneHead{align-items:center;gap:2px;min-height:34px}
+.laneHead span{color:var(--dim)}
+.laneHead strong{font-size:clamp(12px,3.4cqw,15px)}
+.lane button{display:flex;justify-content:center}
+.lane button b{font-size:clamp(12px,3.15cqw,14px)}
+.lane button small{display:block;font-size:12px;color:var(--dim)}
+.appLane{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--link-gap)}
+.appLane:before,.appLane>button+button:before{
+ inset:auto auto calc(100% + 3px) calc(50% - 5px);width:10px;height:calc(var(--link-gap) - 6px);color:var(--track)
+}
+.appLane:before{height:calc(var(--drop) - 6px)}
+.appLane .laneHead{margin-bottom:calc(6px - var(--link-gap))}
+.appLane button.passed,.appSending .appInput{--track:var(--green);color:var(--green)}
+.inactive .appLane:before,.appLane button.skipped:before{opacity:.45}
+/* Align the echo entry with TTY and both final calls with the two TX ports. */
+.echoLane{
+ position:absolute;right:0;top:calc(-3 * var(--row) - var(--drop) - var(--wake));bottom:var(--inputs);
+ display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr 72px 1fr;
+ align-items:stretch;gap:0
+}
+#echoLabel{font:600 12px var(--mono);color:var(--stripe)}
+.echoLane button{height:auto;display:flex;flex-direction:column;gap:5px;padding:12px 2px}
+.echoLane button .icon{width:23px;height:23px}
+.echoLane .laneHead{min-height:calc(var(--row) - 8px);margin-bottom:10px}
+.callLink{position:relative;height:calc(100% - 8px);place-self:center}
+.outputPath{--inputs:44px}
+.txInputs{display:flex;justify-content:space-between;height:var(--inputs)}
+.txInputs>div{
+ position:relative;width:var(--column);text-align:center;padding-top:4px;
+ font-weight:600;font-size:clamp(11px,3.15cqw,13px);color:var(--dim)
+}
+.txLink{left:calc(50% - 5px);top:22px;bottom:3px;color:inherit}
+.displayLink{position:relative;display:block;height:18px;margin:3px auto;flex:none}
+.routeStage:has([data-stage=display])+.displayLink{color:var(--ac)}
+.routeStage:has([data-stage="14"])+.displayLink{color:var(--green)}
+@container board (max-width:590px){
+ .wakeLabel span{display:block}
+ .appLane button small{display:none}
  .lane button .icon{display:none}
+ .echoLane button .icon{display:block}
+ .lane button{padding-inline:2px}
+ .appLane button{height:32px}
+ .map{--link-gap:18px}
 }
-@container board (max-width:745px){
- .lane{flex-wrap:wrap;row-gap:4px;padding:5px 6px 6px}
- .laneHead{flex:1 0 100%;flex-direction:row;align-items:baseline;justify-content:space-between}
- .lane button{height:30px;padding-inline:4px}
- .lane button b{font-size:12px;letter-spacing:-.02em}
-}
-@container board (max-width:590px){
- .routeStage .nodes{height:290px}
- .outputPath{--link-gap:clamp(18px,5cqw,22px);grid-template-columns:minmax(0,1fr)}
- .routeStage .sharedTX{grid-column:1;grid-row:2;margin:14px 0}
- .routeStage #txNode{height:40px;flex-direction:row;gap:10px}
- .routeStage .txData{flex-direction:row;gap:9px}
-}
-@container board (max-width:370px){
- .outputPath{--link-gap:16px}
- .lane{padding-inline:3px}
- .lane button{padding-inline:1px}
+@container board (max-width:350px){
+ .simulator .map{--edge:6px;--lane-gap:20px}
+ #nodes .node:nth-of-type(n+6) button{column-gap:3px;grid-template-columns:29px minmax(0,1fr)}
+ #nodes .name,.laneHead strong{font-size:11.5px}
+ #nodes .value,.node .wakeLabel{font-size:10px}
+ .lane{padding:5px}
  .lane button b{font-size:11px}
-}
-
-/* TTY calls the Echo branch, then resumes the Input Buffer path. */
-#echoLink{
- position:absolute;top:calc(100% + 3px);left:calc(50% - 5px);
- height:calc(var(--branch-gap) - 6px);width:10px;pointer-events:none;
- color:var(--connector);--reach:0px
-}
-.txLink:before{
- content:"";position:absolute;inset:0;background:currentColor;clip-path:var(--arrow-down)
-}
-#echoLabel{
- position:absolute;left:13px;top:50%;transform:translateY(-50%);
- white-space:nowrap;font:600 12px/1.4 var(--mono);color:var(--dim)
-}
-#echoLink:is(.sending,.returning),#echoLink:is(.sending,.returning) #echoLabel{color:var(--ac)}
-#echoLink:before{
- content:"";position:absolute;top:0;right:4px;width:calc(var(--reach) + 2px);height:100%;
- background:linear-gradient(currentColor,currentColor) right top/2px 52% no-repeat,
-  linear-gradient(currentColor,currentColor) center/100% 2px no-repeat,
-  linear-gradient(currentColor,currentColor) left bottom/2px 52% no-repeat
-}
-#echoLink:after{
- content:"";position:absolute;bottom:0;right:var(--reach);
- width:10px;height:7px;background:currentColor;clip-path:polygon(0 0,100% 0,50% 100%)
-}
-#echoLink.returning:before{
- background:repeating-linear-gradient(currentColor 0 3px,transparent 3px 5px) right top/2px 52% no-repeat,
-  repeating-linear-gradient(90deg,currentColor 0 4px,transparent 4px 7px) center/100% 2px no-repeat,
-  repeating-linear-gradient(currentColor 0 3px,transparent 3px 5px) left bottom/2px 52% no-repeat
-}
-#echoLink.returning:after{top:0;right:0;transform:rotate(180deg)}
-#echoLink.returning .packet,.callLink .packet{border-radius:1px;transform:rotate(45deg)}
-#echoLink.bypass:before,#echoLink.bypass:after,.bypass .txLink{opacity:.35}
-#echoLink .packet,.txLink .packet,.callLink .packet,.displayLink .packet{
- position:absolute;left:1.5px;top:0;width:7px;height:7px;opacity:0;
- border-radius:50%;background:var(--ac);box-shadow:0 0 0 1px var(--panel),0 0 7px var(--ac)
-}
-.txLink{
- position:absolute;left:calc(100% + 3px);width:calc(var(--link-gap) - 4px);
- top:calc(50% - 5px);height:10px;color:var(--track);pointer-events:none
-}
-.txLink:before{clip-path:var(--arrow-right)}
-.txLink .packet{left:0;top:1.5px}
-.sent:not(.bypass,.returning) .txLink{color:var(--stripe)}
-@container board (max-width:590px){
- /* Both paths point to the same TX button, with no crossing lines. */
- .txLink,.appLane:after{left:calc(50% - 5px);height:18px;width:10px}
- .txLink{top:calc(100% + 3px)}
- .txLink:before,.appLane:after{clip-path:var(--arrow-down)}
- .txLink .packet{top:0;left:1.5px}
- .appLane:after{display:block;top:auto;bottom:calc(100% + 3px);transform:rotate(180deg)}
-}
-
-/* Return control to consputc(), then consoleintr(). Only data enters UART TX. */
-.callLink{
- position:absolute;right:calc(100% + 3px);width:calc(var(--link-gap) - 4px);
- top:calc(50% - 5px);height:10px;pointer-events:none
-}
-.callLink .packet{left:0;top:1.5px}
-.returning #syncNode:before{
- transform:rotate(180deg);color:var(--ac);
- background:linear-gradient(currentColor,currentColor) right/7px 100% no-repeat,repeating-linear-gradient(90deg,currentColor 0 3px,transparent 3px 5px)
-}
-.displayLink{
- position:absolute;grid-column:2;grid-row:1/3;
- bottom:calc(3px - var(--terminal-gap));height:calc(var(--terminal-gap) - 6px);
- left:calc(50% - 5px);width:10px;pointer-events:none;color:var(--connector)
-}
-.displayLink:before{content:"";position:absolute;inset:0;background:currentColor;clip-path:var(--arrow-down)}
-.outputPath[data-stage=display] .displayLink{color:var(--ac)}
-.outputPath[data-stage="14"] .displayLink{color:var(--green)}
-.displayLink .packet{background:currentColor;box-shadow:0 0 0 1px var(--panel),0 0 7px currentColor}
-@container board (max-width:590px){
- /* On phones the application sits below TX. Leave a clear path beside it. */
- .appLane{grid-row:3;margin-right:20px}
- .displayLink{grid-column:1;grid-row:3;top:-19px;height:auto;left:auto;right:5px}
-}
-
-@container board (max-width:310px){
- .appLane{padding-inline:1px;margin-right:17px}
- .appLane button{padding-inline:0}
- .displayLink{right:3px}
+ .lane button small{font-size:11px}
 }

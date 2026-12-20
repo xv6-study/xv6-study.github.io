@@ -311,7 +311,7 @@ test('step, arrow and speed use one pausable clock', async t => {
   const position=()=>page.evaluate(()=>{
     const packet=document.querySelector('.node.on .packet')
     return [+document.querySelector('.node.on button').dataset.index,
-      packet.getAnimations()[0]?.currentTime,parseFloat(getComputedStyle(packet).left)]
+      packet.getAnimations()[0]?.currentTime,parseFloat(getComputedStyle(packet).top)]
   })
   assert.deepEqual(await position(),[1,0,0])
   await page.click('#play')
@@ -390,7 +390,7 @@ test('zoom stays accessible after rotation and Escape restores focus',async t=>{
 test('output connectors fit between the function labels and have a visible shaft',async t=>{
   const page=await openLab(t)
   await page.evaluate(()=>document.fonts.ready)
-  for(const width of [320,360,390,630,768,1024,1050,1280,1440,1720]){
+  for(const width of [320,360,380,390,630,768,1024,1050,1280,1440,1720]){
     await page.setViewportSize({width,height:800})
     const errors=await page.evaluate(()=>{
       const issues=[]
@@ -399,11 +399,22 @@ test('output connectors fit between the function labels and have a visible shaft
         if(button.scrollWidth>button.clientWidth+1)issues.push('overflow '+button.textContent)
         if(!prev.matches('button'))continue
         const a=prev.getBoundingClientRect(),b=button.getBoundingClientRect()
-        const arrow=parseFloat(getComputedStyle(button,'::before').width)
-        if(a.top!==b.top||arrow<12||Math.abs(b.left-a.right-arrow-4)>1)issues.push('arrow '+button.textContent)
+        const arrow=parseFloat(getComputedStyle(button,'::before').height)
+        if(a.left!==b.left||arrow<12||Math.abs(b.top-a.bottom-arrow-6)>1)issues.push('arrow '+button.textContent)
       }
-      const tx=getComputedStyle(document.querySelector('.sharedTX'),'::before')
-      if(tx.content!=='none'&&parseFloat(tx.height)<14)issues.push('UART TX arrow')
+      const rect=s=>document.querySelector(s).getBoundingClientRect()
+      const tx=rect('#txNode'),term=rect('#displayNode'),drop=rect('.displayLink')
+      const center=r=>r.left+r.width/2
+      if(document.querySelectorAll('.txLink').length!==2)issues.push('TX count')
+      for(const [lane,label] of [['app','từ Application'],['echo','từ Kernel Echo']]){
+        const port=document.querySelector('.'+lane+'Input')
+        const link=port.querySelector('.txLink').getBoundingClientRect()
+        const box=rect('.'+lane+'Lane')
+        if(port.textContent!==label||box.bottom>port.getBoundingClientRect().top+1||
+           Math.abs(center(link)-center(box))>1||link.height<14||link.bottom>tx.top)issues.push(lane)
+      }
+      if(Math.abs(center(drop)-center(tx))>1||Math.abs(center(drop)-center(term))>1||
+         drop.top<tx.bottom||drop.bottom>term.top||drop.height<12||drop.height>24)issues.push('terminal')
       return issues
     })
     assert.deepEqual(errors,[],width+' '+errors.join(', '))
@@ -718,7 +729,7 @@ test('mobile trap and wakeup labels distinguish editing from waking the reader',
  }
  assert.equal(await page.locator('#nodes .node').count(),8)
  assert.equal(await page.textContent('#nodes .trapLabel'),'trap → devintr()')
- assert.equal(await page.textContent('#nodes .wakeLabel'),'wakeup')
+ assert.equal(await page.textContent('#nodes .wakeLabel'),'wakeup · consoleintr()')
  await step(7)
  await state('SLEEPING',false)
  await step(8)
@@ -797,7 +808,7 @@ test('mobile output animation uses visible buttons and respects reduced motion',
  }
 })
 
-test('Echo connects TTY to the kernel lane and animates the return before Input Buffer',async t=>{
+test('Echo branches right from TTY, then only forward arrows animate',async t=>{
  const page=await openLab(t)
  await page.evaluate(()=>document.fonts.ready)
  for(const width of [320,390,768,1440]){
@@ -810,27 +821,24 @@ test('Echo connects TTY to the kernel lane and animates the return before Input 
    get('#reset').click()
    get('#nodes [data-index="6"]').click()
    const stem=rect('#echoLink'),tty=rect('#nodes [data-index="6"]'),lane=rect('.echoLane')
-   const motion=()=>track('#echoLink .packet').getKeyframes().map(f=>[f.left,f.top])
-   const down=motion()
-   const forward=link.className
+   const forward=link.className==='sending'&&!!track('#echoLink .packet')
    get('#next').click()
-   const tx=!!track('.txLink .packet')&&!!track('#txChip .tx')
+   const tx=!!track('.echoInput .txLink .packet')&&!!track('#txChip .tx')&&!!track('.callLink .packet')
+   const call=rect('.callLink')
+   const order=call.top>=rect('#consNode').bottom&&call.bottom<=rect('#syncNode').top
    get('#next').click()
    const display=rect('.displayLink')
    const output=!!track('.displayLink .packet')&&Math.abs(display.top-rect('#txNode').bottom-3)<1&&
-    Math.abs(rect('#displayNode').top-display.bottom-3)<1&&display.left>rect('.appLane').right
+    Math.abs(rect('#displayNode').top-display.bottom-3)<1
    get('#next').click()
-   const sync=track('.callLink .packet').getComputedTiming()
-   const back=track('#echoLink .packet').getComputedTiming()
-   const buffer=track('#nodes .node:has([data-index="6"]) .wire .packet').getComputedTiming()
+   const buffer=track('#nodes .node:has([data-index="6"]) .wire .packet')
    return {
-    aligned:Math.abs(stem.left+stem.width/2-tty.left-tty.width/2)<1&&stem.top>=tty.bottom&&
-     stem.bottom<=lane.top&&stem.left>lane.left&&stem.right<lane.right&&stem.height>=20,
-    forward,tx,output,reverse:link.className,returned:down.length===4&&down.reverse().join()===motion().join(),
-    ordered:sync.endTime<=back.delay&&back.endTime<=buffer.delay
+    aligned:stem.left>=tty.right&&stem.right<=lane.left&&stem.width>=12&&
+     stem.top>=tty.top&&stem.bottom<=tty.bottom&&Math.abs(lane.top-tty.top)<1,
+    forward,tx,output,order,resumed:!!buffer&&!track('.callLink .packet')&&!track('#echoLink .packet')
    }
   })
-  assert.deepEqual(result,{aligned:true,forward:'sending',tx:true,output:true,reverse:'returning',returned:true,ordered:true},String(width))
+  assert.deepEqual(result,{aligned:true,forward:true,tx:true,output:true,order:true,resumed:true},String(width))
  }
  await page.emulateMedia({reducedMotion:'reduce'})
  await resetLab(page)

@@ -49,8 +49,6 @@ function terminalHTML(s){
 function followStep(){
   const board=document.querySelector('.simulator')
   const wide=document.body.classList.contains('zoom')
-  const mobile=matchMedia('(max-width:815px),(pointer:coarse)').matches
-  if(!mobile&&!wide&&innerHeight>=850)return
   const active=document.querySelector('#nodes .on button,.lane [aria-pressed=true],#txNode[aria-pressed=true],#displayNode[aria-pressed=true]')
   if(!active||page!=='sim')return
   const view=viewport()
@@ -98,9 +96,8 @@ function echoView(){
   path.classList.toggle('echoActive',step===6&&!!tx.length)
   path.classList.toggle('appActive',step>=9&&!!program.text)
   const returning=step===7&&tx.length>0
-  path.classList.toggle('returning',returning)
-  $('echoLink').className=!tx.length?'bypass':returning?'returning':step===6?'sending':''
-  $('echoLabel').textContent=!m.echo?'ECHO off':!tx.length?'Bỏ qua':returning?'return':'ECHO on'
+  $('echoLink').className=!tx.length?'bypass':step===6?'sending':''
+  $('echoLabel').textContent=!m.echo?'ECHO off':!tx.length?'Bỏ qua':'ECHO on'
   $('echoFlag').textContent=!tx.length?'Không gửi':returning?'Về TTY Layer':sent?'Đã gửi':active===6?'Đang gửi':'Chờ TTY'
   $('appFlag').textContent=!results.length?'Chờ read()':!program.text?'Không in':step===14?'Đã in':step>=10?'Đang ghi':results.reduce((total,part)=>total+part.length,0)+' byte'
   $('demoState').textContent=end===8?'Chờ':step<9?'User space':program.text?'printf()':'Thoát'
@@ -408,20 +405,11 @@ function init(){
   all('i[data-icon]').forEach(item=>item.outerHTML=icon(item.dataset.icon))
   const labels={
     4:'<span class="trapLabel">trap → devintr()</span>',
-    7:'<span class="wakeLabel">wakeup</span>'
+    7:'<span class="wakeLabel">wakeup · <span>consoleintr()</span></span>'
   }
   html('nodes',definitions+drawings.map((d,i)=>`<div class="node ${['host','hw','hw','hw','os','os','os','us'][i]}"><button data-index="${i+1}" title="Bước ${i+1} · ${names[i]}">${d}<span class="name">${names[i]}</span><span class="value"></span></button>${labels[i+1]||''}${i<7?'<span class="wire" aria-hidden="true"><span class="packet"></span></span>':''}</div>`).join(''))
   document.querySelector('#nodes [data-index="6"]').parentElement.insertAdjacentHTML('beforeend',
-    '<span id="echoLink" aria-hidden="true"><span id="echoLabel"></span><span class="packet"></span></span>')
-  // The branch bends towards consputc() as the two output lanes reflow.
-  const branch=new ResizeObserver(()=>{
-    const link=$('echoLink').getBoundingClientRect()
-    const cons=$('consNode').getBoundingClientRect()
-    const reach=link.left+link.width/2-cons.left-cons.width/2
-    $('echoLink').style.setProperty('--reach',reach+'px')
-  })
-  branch.observe($('consNode'))
-  branch.observe($('nodes'))
+    '<span id="echoLink" aria-hidden="true"><span class="packet"></span></span>')
   html('txChip',drawings[1])
   html('ticks',[...names,...outputNames].map((name,i)=>`<button data-index="${i+1}" aria-label="Bước ${i+1} · ${name}" title="${name}"></button>`).join(''))
   all('[data-index]').forEach(b=>b.onclick=()=>jump(+b.dataset.index))

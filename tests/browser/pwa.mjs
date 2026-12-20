@@ -209,14 +209,14 @@ test('installed fullscreen, unavailable APIs and rejected requests keep the four
   }
 })
 
-test('all eight step tiles center their icons and captions across rotations and zoom',async t=>{
+test('all eight steps form a single vertical path across rotations and zoom',async t=>{
   const page=await browser.newPage(devices['iPhone 13'])
   t.after(()=>page.close())
   page.setDefaultTimeout(6000)
   await page.goto(url)
   await page.waitForSelector('#nodes .on')
   await page.evaluate(()=>document.fonts.ready)
-  for(const [width,height,side] of [[320,640,0],[390,844,0],[430,932,0],[667,375,44],[844,390,47],[768,1024,0],[1024,768,0]]){
+  for(const [width,height,side] of [[320,640,0],[380,820,0],[390,844,0],[430,932,0],[667,375,44],[844,390,47],[768,1024,0],[1024,768,0]]){
     await page.setViewportSize({width,height})
     await page.evaluate(side=>{
       document.documentElement.style.setProperty('--safe-side',side+'px')
@@ -231,9 +231,17 @@ test('all eight step tiles center their icons and captions across rotations and 
         for(const button of buttons){
           const box=button.getBoundingClientRect()
           const [icon,name,value]=[...button.children].map(el=>el.getBoundingClientRect())
-          if(Math.abs((icon.top-box.top)-(box.bottom-value.bottom))>1 ||
-             [icon,name,value].some(r=>Math.abs(r.left+r.right-box.left-box.right)>2) ||
-             icon.top<box.top || value.bottom>box.bottom)problems.push(button.dataset.index)
+          if([icon,name,value].some(r=>r.top<box.top-1||r.bottom>box.bottom+1||r.left<box.left-1||r.right>box.right+1)||
+             icon.right>name.left||name.right>value.left&&name.bottom>value.top+1)problems.push(button.dataset.index)
+          const next=buttons[Number(button.dataset.index)]
+          if(!next)continue
+          const wire=button.parentElement.querySelector('.wire').getBoundingClientRect()
+          const nextBox=next.getBoundingClientRect()
+          const first=document.querySelector('#nodes .wire').getBoundingClientRect()
+          if(wire.top<box.bottom||wire.bottom>nextBox.top||wire.height<12||Math.abs(first.x-wire.x)>1||
+             wire.left<nextBox.left||wire.right>nextBox.right)problems.push('wire '+button.dataset.index)
+          const label=button.parentElement.querySelector('.trapLabel,.wakeLabel')?.getBoundingClientRect()
+          if(label&&(label.top<box.bottom||label.bottom>nextBox.top||label.left<wire.right))problems.push('label '+button.dataset.index)
         }
         const area=document.querySelector(zoom?'.simulator':'header nav').getBoundingClientRect()
         if(area.left<side-1||area.right>innerWidth-side+1||(zoom&&area.bottom>innerHeight-21))problems.push('insets')
@@ -292,7 +300,7 @@ test('the keyboard is colored as Host, apart from the kernel, and the legend say
   }
 })
 
-test('input and output share one stage, IRQ arrows keep a solid head, phones follow the echo',async t=>{
+test('input and output share one stage, only wakeup has a dashed shaft, phones follow the echo',async t=>{
   for(const [name,opts] of [['desktop',desktopSize],['phone',devices['iPhone 13']]]){
     const page=await browser.newPage(opts)
     t.after(()=>page.close())
@@ -301,17 +309,16 @@ test('input and output share one stage, IRQ arrows keep a solid head, phones fol
     await page.waitForSelector('#nodes .on')
     assert.equal(await page.locator('#inputRoute,#outputRoute').count(),0,name+' route toggle')
     assert.ok(await page.isVisible('#nodes') && await page.isVisible('#outputPath'),name+' both directions visible')
-    const arrows=await page.evaluate(()=>[...document.querySelectorAll('#nodes .node.signal .wire')].map(w=>{
-      const head=getComputedStyle(w,'::before'),shaft=getComputedStyle(w,'::after')
-      return {head:head.width,gap:shaft.right,clip:shaft.clipPath}
+    const arrows=await page.evaluate(()=>[...document.querySelectorAll('#nodes .wire')].map(w=>{
+      const shaft=getComputedStyle(w,'::after')
+      return shaft.backgroundImage.includes('repeating-linear-gradient')?'dashed':shaft.clipPath.startsWith('polygon')?'solid':'missing'
     }))
-    assert.equal(arrows.length,2,name)
-    for(const a of arrows)assert.deepEqual(a,{head:'7px',gap:'7px',clip:'none'},name+' IRQ arrow '+JSON.stringify(a))
+    assert.deepEqual(arrows,[...Array(6).fill('solid'),'dashed'],name)
     // Step to the kernel echo (6b): the output strip must be on screen.
     for(let i=0;i<6;i++)await page.click('#next')
     await page.waitForSelector('#syncNode[aria-pressed="true"]')
     await page.waitForTimeout(700)
-    const box=await page.locator('#outputPath').boundingBox()
+    const box=await page.locator('#syncNode').boundingBox()
     const height=page.viewportSize().height
     assert.ok(box.y>=0 && box.y<height-80,name+' output strip at '+JSON.stringify(box))
     await page.close()

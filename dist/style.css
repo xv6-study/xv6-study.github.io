@@ -95,12 +95,10 @@ dialog,.popover{border-radius:var(--radius-popup);box-shadow:var(--shadow-popup)
 .popover button span{color:var(--ink)}
 .popover p{font-size:14px;color:var(--dim);margin-top:12px}
 .map{display:flex;flex-direction:column;justify-content:center;flex:1;background:radial-gradient(circle,#5464863b .94px,transparent 1.05px) center/18px 18px,#0e121d;position:relative;isolation:isolate;min-height:370px;padding:17px 0 16px}
-.nodes{display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(2,1fr);padding:0 2%;--span:69%;--clear:3px;--row-gap:32px;row-gap:var(--row-gap);position:relative;flex:1}
 .node{display:flex;justify-content:center;align-items:center;position:relative;min-width:0;--type:var(--ac);--halo:143,104,255}
 .node.hw{--type:var(--cyan);--halo:54,200,251}
 .node.us{--type:var(--green);--halo:53,220,179}
 .node.host{--type:var(--amber);--halo:242,181,82}
-.node:nth-of-type(5){grid-area:2/4}.node:nth-of-type(6){grid-area:2/3}.node:nth-of-type(7){grid-area:2/2}.node:nth-of-type(8){grid-area:2/1}
 .node button{width:var(--span);min-height:130px;height:100%;max-height:170px;position:relative;flex-direction:column;gap:0;border:1px solid transparent;border-radius:var(--radius-block);white-space:nowrap;z-index:1;padding:10px 1px 12px}
 .node button:hover{border-color:rgba(var(--halo),.42);background-color:rgba(var(--halo),.055)}
 .node.on button{background:radial-gradient(ellipse at 50% 33%,rgba(var(--halo),.23),rgba(var(--halo),.075)),#121525e8;border-color:var(--type);box-shadow:0 0 24px rgba(var(--halo),.15),inset 0 0 14px rgba(var(--halo),.07)}
@@ -109,15 +107,6 @@ dialog,.popover{border-radius:var(--radius-popup);box-shadow:var(--shadow-popup)
 .node .name{font-weight:630;font-size:clamp(15px,2cqw,18px);letter-spacing:-.025em}
 .node .value{color:#a3acc3;font-family:var(--mono);font-weight:400;font-size:clamp(12px,1.63cqw,14px);margin-top:5px;letter-spacing:0}
 .node.on .value,.node.past .value{color:var(--type)}
-/* Follow the card and row gaps even when the diagram is resized or expanded. */
-.wire{--end:calc(50% + var(--span)/2 + var(--clear));position:absolute;left:var(--end);width:calc(100% - var(--span) - 2 * var(--clear));top:calc(42% - 5px);height:10px;color:#808cab;pointer-events:none}
-.wire:after{content:'';position:absolute;inset:0;background:currentColor;clip-path:var(--arrow-right)}
-.node:nth-of-type(n+5) .wire{left:auto;right:var(--end);transform:rotate(180deg)}
-.node:nth-of-type(4) .wire{inset:auto auto calc(3px - var(--row-gap)) calc(50% - 5px);width:10px;height:calc(var(--row-gap) - 6px)}
-.node:nth-of-type(4) .wire:after{clip-path:var(--arrow-down)}
-.node.past .wire,.node.on .wire{color:var(--type)}
-.wire .packet{position:absolute;opacity:0;border-radius:50%;width:7px;height:7px;top:1.5px;left:0;background:#fff;z-index:1;box-shadow:0 0 8px 2px var(--type)}
-.node:nth-of-type(4) .packet{left:1.5px;top:0}
 .keybar:before{content:'';position:absolute;top:-1px;z-index:1;left:0;right:0;height:2px;background:var(--ac);transform:scaleX(var(--progress,0));transform-origin:left}
 @media(prefers-reduced-motion:reduce){.keybar:before{display:none}}
 .legend{justify-content:center;gap:26px;margin-top:18px;font-size:13px;color:#b0b7ca}
@@ -233,13 +222,10 @@ dialog::backdrop{background:#060712be;backdrop-filter:blur(4px)}
 .zoom .simulator{position:fixed;inset:0;border:0;border-radius:0;z-index:30;overflow-y:auto}
 .zoom .node .device{width:min(145px,17vh,15.8cqw)}
 .zoom .node button{max-height:none}
-.zoom .nodes{--row-gap:48px;max-width:1480px;width:100%;margin:auto}
 @container board (max-width:760px){
  .keybar{padding-left:17px;padding-right:17px;gap:12px}
- .nodes{--span:73%;--clear:2px}
 }
 @container board (max-width:665px){
- .nodes{--span:77%;--clear:2px}
  .controls{gap:8px}
  .node .value{font-size:12px}
 }
@@ -254,10 +240,9 @@ dialog::backdrop{background:#060712be;backdrop-filter:blur(4px)}
  .node.on button:before{top:6px;left:6px;width:5px;height:5px}
 }
 @container board (max-width:445px){
- .node button{min-height:98px}.nodes{--span:82%;--clear:1px;padding:0 .5%}
+ .node button{min-height:98px}
  .node .name{font-size:13px}.node .value{font-size:12px;max-width:100%;white-space:normal;line-height:1.1;overflow-wrap:anywhere}
  .node .device{width:15.8cqw}
- .wire{top:calc(34% - 5px)}
  .map{min-height:282px;padding:12px 0}
  .manual{gap:4px}.controls #prev,.controls #next{width:40px}
  .legend span{gap:5px}.legend{gap:12px}.legend span:before{width:6px;height:6px}
@@ -272,7 +257,7 @@ dialog::backdrop{background:#060712be;backdrop-filter:blur(4px)}
  :root{--pad:20px;--gap:16px}
  .top{height:61px}.heading{margin:21px 0 18px}
  .keybar{min-height:61px}
- .map{min-height:320px;padding:12px 0}.nodes{--row-gap:24px}
+ .map{min-height:320px;padding:12px 0}
  .node button{min-height:118px;padding:6px 0 8px}
  .node .device{width:min(10cqw,90px);margin:0 0 5px}
  .legend{margin-top:10px}
@@ -295,7 +280,6 @@ dialog::backdrop{background:#060712be;backdrop-filter:blur(4px)}
  .top{height:60px}.heading{margin:20px 0 16px}
  .course,nav .wide,#repo span{display:none}
  #repo{height:34px;width:35px;padding:0}
- .nodes{--row-gap:24px}
  .keybar{min-height:60px}
  .map{min-height:320px;padding:12px 0}
  .node button{min-height:115px;padding:7px 0 8px}
