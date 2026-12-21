@@ -409,9 +409,8 @@ p.finished{color:var(--green);margin-top:15px}
 .fileTitle h1{font:600 clamp(17px,2vw,21px)/1.4 var(--mono);margin:0;color:var(--ink);letter-spacing:0}
 #filePage .source-head{justify-content:space-between}
 #filePage .source-head label{max-width:450px}
-.changeNote{display:flex;align-items:center;flex-wrap:wrap;gap:0 7px;margin-top:8px;font-size:13px}
-.changeNote:before{content:"";width:14px;height:14px;border-radius:3px;background:var(--mark);border:1px solid var(--stripe)}
-.changeNote button{margin-left:auto;min-height:36px;color:var(--ac);font-size:13px}
+.changeNote{display:flex;align-items:center;gap:7px;margin-top:8px;font-size:13px}
+.changeNote:before{content:"";flex:none;width:14px;height:14px;border-radius:3px;background:var(--mark);border:1px solid var(--stripe)}
 #filePage pre.fullSource{max-height:max(280px,calc(var(--usable-height) - 335px));font-size:clamp(13px,1.15vw,15px)}
 #filePage pre .changed{background:var(--mark);border-inline-start:3px solid var(--stripe);padding-left:47px}
 #filePage pre .changed em{left:-3px}
@@ -419,7 +418,12 @@ p.finished{color:var(--green);margin-top:15px}
 #filePage pre .changed.hit{box-shadow:inset 4px 0 var(--ac);color:var(--ink)}
 @media(max-width:815px),(pointer:coarse){
  #filePage{margin-top:10px}
- #filePage pre.fullSource{max-height:max(240px,calc(var(--usable-height) - 345px))}
+ #blocks:has(> #filePage:not([hidden]) > pre.fullSource:last-child){padding-bottom:0}
+ #filePage:has(> .sourceNote:not([open]) ~ pre.fullSource:last-child){
+  display:flex;flex-direction:column;--code-height:none;
+  max-height:max(470px,calc(100dvh - var(--top-space) - var(--bottom-space) - 10px))
+ }
+ #filePage pre.fullSource{max-height:var(--code-height,max(240px,calc(var(--usable-height) - 345px)))}
 }
 pre.fullSource span{padding-left:50px}
 pre.fullSource em{width:48px}

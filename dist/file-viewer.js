@@ -51,38 +51,24 @@ export function fileRows(path,lines,highlight,start=1){
  }).join('')
 }
 
-function markChanges(src,path,reset){
+function markChanges(src,path){
  const origin=pathOrigin(path)
  if(!origin||changeRevision!==revision)return
  const added=origin==='added'
  const ranges=added?[[1,src.children.length]]:changedRanges[path]
  if(!ranges?.length)return
- const targets=[]
+ let hasVisibleChange=false
  for(const [start,end] of ranges){
-  let first
   for(let n=start;n<=end;n++){
    const row=src.children[n-1]
    row.classList.add('changed')
-   if(!row.hidden&&row.childNodes.length>1)first??=row
+   if(!row.hidden&&row.childNodes.length>1)hasVisibleChange=true
   }
-  if(first)targets.push(first)
  }
- if(!targets.length)return
+ if(!hasVisibleChange)return
  const note=document.createElement('div')
  note.className='changeNote'
  note.textContent=added?'Toàn bộ file được thêm mới':'Dòng thêm hoặc sửa so với xv6 gốc'
- if(!added&&src.scrollHeight>src.clientHeight){
-  const next=document.createElement('button')
-  next.type='button'
-  next.textContent='Thay đổi tiếp theo ↓'
-  next.onclick=()=>{
-   const atEnd=src.scrollTop+src.clientHeight>=src.scrollHeight-1
-   const target=(!atEnd&&targets.find(row=>row.offsetTop>src.scrollTop+21))||targets[0]
-   reset()
-   src.scrollTop=Math.max(0,target.offsetTop-20)
-  }
-  note.append(next)
- }
  src.before(note)
 }
 
@@ -144,8 +130,5 @@ export async function showFullFile(card,path,refs,highlight){
   select.onchange=()=>jump(refs[select.value])
  }else card.querySelector('.onlyRange').textContent=total
  jump()
- markChanges(src,path,()=>{
-  if(select)select.value='all'
-  jump()
- })
+ markChanges(src,path)
 }

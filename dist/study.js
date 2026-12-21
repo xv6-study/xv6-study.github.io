@@ -177,7 +177,7 @@ function explain(card,id,highlight,index=0,path){
  const step=({uart:2,plic:3,cpu:4,driver:5,echo:6,syscall:1,reader:8,interrupt:4})[id]
  const regLink=step?'<a href="#thanh-ghi/'+registerTargets[step-1]+'">'+icon('chip',16)+'Xem Registers</a>':''
  const quick=html=>html?'<div class="quick">'+html+'</div>':''
- const otherLinks=crossLink+also
+ const otherLinks=crossLink+(path==='kernel/console.c'?'':also)
  if(lesson){
   const links=lesson.relations.filter(([route])=>!otherLinks.includes('href="#so-do/'+route+'"'))
    .map(([route,label])=>blockLink(route,esc(label))).join('')

@@ -174,6 +174,12 @@ test('standalone source reader stays in the app and returns to the open tree',as
     assert.equal(await page.isVisible('#unitdialog'),false)
     if(path==='kernel/console.c'){
       assert.equal(await page.locator('#filePage .changed').count(),234)
+      assert.equal(await page.locator('#filePage .refPath').textContent(),path)
+      assert.equal(await page.locator('#filePage .quick').count(),0)
+      const code=await page.locator('#filePage pre').boundingBox()
+      const nav=await page.locator('header nav').boundingBox()
+      const gap=nav.y-code.y-code.height
+      assert.ok(gap>=0&&gap<40,'Khoảng trống dưới mã là '+gap+'px')
       await page.locator('.fileTitle a').tap()
     }else await page.goBack()
     await link.waitFor({state:'visible'})
