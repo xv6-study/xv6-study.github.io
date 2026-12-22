@@ -7,6 +7,8 @@ export const modes = {
 export const hex=b=>'0x'+b.toString(16).toUpperCase().padStart(2,'0')
 export const byteText=b=>({3:'^C',4:'^D',8:'BS',10:'\\n',13:'\\r',21:'^U',23:'^W',32:'␣',127:'DEL'})[b]||String.fromCharCode(b)
 export const keyText=b=>({3:'Ctrl+C',4:'Ctrl+D',8:'Ctrl+H',10:'Ctrl+J',13:'Enter',21:'Ctrl+U',23:'Ctrl+W',32:'Space',127:'Backspace'})[b]||String.fromCharCode(b).toUpperCase()
+// The byte as a C character literal, written the way console.c compares it.
+export const literal=b=>b===10?"'\\n'":b===13?"'\\r'":b===127?"'\\x7f'":b===39?"'\\''":b===92?"'\\\\'":b<32?"C('"+String.fromCharCode(b+64)+"')":"'"+String.fromCharCode(b)+"'"
 export const display=bytes=>bytes.map(b=>b===32?' ':byteText(b)).join('')
 export const blank=()=>({r:0,w:0,e:0,buf:Array(128).fill(null),screen:'',ink:'',reads:[],ended:false})
 export function bytes(s,a=s.r,b=s.e){
@@ -31,6 +33,7 @@ export function plan(s,b,m) {
   const commit=add && (!m.canon || c===10 || c===4 || s.e+1-s.r===128)
   return {kind,c,erase,commit,add,full:add && s.e+1-s.r===128}
 }
+// Part 4 always splits into the CPU and the Trap Handler.
 // Part 6 is expanded only when consputc actually writes to the UART.
 export function echoBytes(m,op){
   if(!m.echo)return []
@@ -38,7 +41,7 @@ export function echoBytes(m,op){
   return Array.from({length:op.erase},()=>[8,32,8]).flat()
 }
 export function traceFor(outgoing,end=8){
-  return [1,2,3,4,5,6,...(outgoing.length?['tx','display']:[]),7,8,...Array.from({length:end-8},(_,i)=>9+i)]
+  return [1,2,3,4,'trap',5,6,...(outgoing.length?['tx','display']:[]),7,8,...Array.from({length:end-8},(_,i)=>9+i)]
 }
 export function snapshot(prior,b,mode,step,phase='tty'){
   const m=modes[mode]

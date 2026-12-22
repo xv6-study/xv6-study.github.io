@@ -133,7 +133,7 @@ test('standalone can reopen a lesson offline, keep progress and navigate all tab
   assert.ok(await offline.isChecked('#passed'))
   await offline.click('nav [data-page="blocks"]')
   await offline.waitForSelector('#mapcontent .unit')
-  assert.equal(await offline.locator('a.fileRow[target="_self"]').count(),91)
+  assert.equal(await offline.locator('a.fileRow:not([target])').count(),91)
   await offline.goto(url+'#so-do/ma-nguon/file/user/usertests.c')
   await offline.waitForSelector('#filePage pre.fullSource')
   assert.equal(await offline.locator('#filePage pre.fullSource > span').count(),3538)
@@ -165,7 +165,7 @@ test('standalone source reader stays in the app and returns to the open tree',as
     await folder.locator('[data-kernel-group="'+name+'"] > summary').click()
   for(const path of ['kernel/console.c','kernel/trap.c']){
     const link=folder.locator('[data-file="'+path+'"]')
-    assert.equal(await link.getAttribute('target'),'_self')
+    assert.equal(await link.getAttribute('target'),null)
     assert.equal(await link.getAttribute('title'),path)
     await link.evaluate(el=>el.scrollIntoView({block:'center'}))
     const top=await page.evaluate(()=>window.scrollY)
@@ -221,16 +221,19 @@ test('app fullscreen covers the document across tabs and leaves diagram zoom ind
   await page.waitForSelector('#installApp')
 })
 
-test('source links follow fullscreen changes while the tree is open',async t=>{
-  const page=await browser.newPage(desktopSize)
-  t.after(()=>page.close())
+test('opening a source file keeps app fullscreen and adds no browser tab',async t=>{
+  const context=await browser.newContext(desktopSize)
+  t.after(()=>context.close())
+  const page=await context.newPage()
   page.setDefaultTimeout(6500)
   await page.goto(url+'#so-do/ma-nguon')
   await page.waitForSelector('.sourceTree')
   await page.click('#appFullscreen')
-  await page.waitForSelector('a.fileRow[target="_self"]',{state:'attached'})
-  await page.click('#appFullscreen')
-  await page.waitForSelector('a.fileRow[target="_blank"]',{state:'attached'})
+  await page.waitForSelector('#appFullscreen[data-mode="exit"]')
+  await page.click('[data-file="Makefile"]')
+  await page.waitForSelector('#filePage pre.fullSource')
+  assert.equal(context.pages().length,1)
+  assert.ok(await page.evaluate(()=>document.fullscreenElement===document.documentElement))
 })
 
 test('installed fullscreen, unavailable APIs and rejected requests keep the four tabs usable',async t=>{
@@ -264,7 +267,7 @@ test('installed fullscreen, unavailable APIs and rejected requests keep the four
   }
 })
 
-test('all eight steps form a single vertical path across rotations and zoom',async t=>{
+test('all nine nodes form a single vertical path across rotations and zoom',async t=>{
   const page=await browser.newPage(devices['iPhone 13'])
   t.after(()=>page.close())
   page.setDefaultTimeout(6000)
@@ -282,20 +285,20 @@ test('all eight steps form a single vertical path across rotations and zoom',asy
       const issues=await page.evaluate(({side,zoom})=>{
         const problems=[]
         const buttons=document.querySelectorAll('#nodes button')
-        if(buttons.length!==8)problems.push('count')
-        for(const button of buttons){
+        if(buttons.length!==9)problems.push('count')
+        for(const [index,button] of buttons.entries()){
           const box=button.getBoundingClientRect()
           const [icon,name,value]=[...button.children].map(el=>el.getBoundingClientRect())
           if([icon,name,value].some(r=>r.top<box.top-1||r.bottom>box.bottom+1||r.left<box.left-1||r.right>box.right+1)||
              icon.right>name.left||name.right>value.left&&name.bottom>value.top+1)problems.push(button.dataset.index)
-          const next=buttons[Number(button.dataset.index)]
+          const next=buttons[index+1]
           if(!next)continue
           const wire=button.parentElement.querySelector('.wire').getBoundingClientRect()
           const nextBox=next.getBoundingClientRect()
           const first=document.querySelector('#nodes .wire').getBoundingClientRect()
           if(wire.top<box.bottom||wire.bottom>nextBox.top||wire.height<12||Math.abs(first.x-wire.x)>1||
              wire.left<nextBox.left||wire.right>nextBox.right)problems.push('wire '+button.dataset.index)
-          const label=button.parentElement.querySelector('.trapLabel,.wakeLabel')?.getBoundingClientRect()
+          const label=button.parentElement.querySelector('.callLabel,.wakeLabel')?.getBoundingClientRect()
           if(label&&(label.top<box.bottom||label.bottom>nextBox.top||label.left<wire.right))problems.push('label '+button.dataset.index)
         }
         const area=document.querySelector(zoom?'.simulator':'header nav').getBoundingClientRect()
@@ -368,9 +371,9 @@ test('input and output share one stage, only wakeup has a dashed shaft, phones f
       const shaft=getComputedStyle(w,'::after')
       return shaft.backgroundImage.includes('repeating-linear-gradient')?'dashed':shaft.clipPath.startsWith('polygon')?'solid':'missing'
     }))
-    assert.deepEqual(arrows,[...Array(6).fill('solid'),'dashed'],name)
+    assert.deepEqual(arrows,[...Array(7).fill('solid'),'dashed'],name)
     // Step to the kernel echo (6b): the output strip must be on screen.
-    for(let i=0;i<6;i++)await page.click('#next')
+    for(let i=0;i<7;i++)await page.click('#next')
     await page.waitForSelector('#syncNode[aria-pressed="true"]')
     await page.waitForTimeout(700)
     const box=await page.locator('#syncNode').boundingBox()

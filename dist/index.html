@@ -63,9 +63,9 @@
           <div class="outputPath" id="outputPath" aria-label="Output">
             <section class="lane echoLane" aria-labelledby="echoTitle">
               <div class="laneHead"><span id="echoLabel"></span><strong id="echoTitle">Kernel Echo</strong><span id="echoFlag"></span></div>
-              <button id="consNode"><i data-icon="terminal"></i><b>consputc()</b><small>Phản hồi từ TTY</small></button>
+              <button id="consNode"><i data-icon="terminal"></i><b id="consCall">consputc()</b><small>Phản hồi từ TTY</small></button>
               <span class="callLink" aria-hidden="true"><span class="packet"></span></span>
-              <button id="syncNode"><i data-icon="chip"></i><b>uartputc_sync()</b><small>Chờ TX sẵn sàng</small></button>
+              <button id="syncNode"><i data-icon="chip"></i><b id="syncCall">uartputc_sync()</b><small>Chờ TX sẵn sàng</small></button>
             </section>
             <section class="lane appLane" aria-labelledby="appTitle">
               <div class="laneHead"><strong id="appTitle">Application Output</strong><span id="appFlag"></span></div>

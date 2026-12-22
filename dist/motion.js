@@ -47,6 +47,9 @@ export function animateStep(track,active,{op,results,m,tx,wokeReader},byte){
     case 4:
       track(get('.trap'),{opacity:[0,1,0],transform:['scale(.55)','scale(1.1)']},0,.6)
       break
+    case 'trap':
+      track(get('.dispatch'),{strokeDashoffset:[64,0],strokeDasharray:['64 64','64 64']},0,.4)
+      break
     case 5:
       track(get('.load'),{strokeDashoffset:[32,0],strokeDasharray:['32 32','32 32']},0,.44)
       break

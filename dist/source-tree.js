@@ -40,7 +40,7 @@ function file(path,en){
  const name=path.split('/').pop()
  const unit=lessons[path]?' data-unit="'+lessons[path]+'"':''
  const status=pathOrigin(path)
- return `<a class="fileRow" href="#so-do/ma-nguon/file/${esc(path)}" target="_blank" rel="noopener" data-file="${esc(path)}"${unit} title="${esc(path)} · ${en?'Open in new tab':'Mở trong tab mới'}">${icon('file',15)}<strong>${esc(name)}</strong>${status?originBadge(status,en):''}<span class="sr">${en?'Open in new tab':'Mở trong tab mới'}</span></a>`
+ return `<a class="fileRow" href="#so-do/ma-nguon/file/${esc(path)}" data-file="${esc(path)}"${unit} title="${esc(path)}">${icon('file',15)}<strong>${esc(name)}</strong>${status?originBadge(status,en):''}</a>`
 }
 // Display groups only, in suggested reading order. All Git paths stay directly
 // under kernel/. The levels match the Architecture diagram: the TTY Layer is part

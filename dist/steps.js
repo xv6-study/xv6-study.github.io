@@ -5,17 +5,23 @@ const span=(p,a,b,h=a,j=h)=>[repoPath(p),a,b,h,j]
 const con=(...args)=>span('console.c',...args)
 const short=x=>x.length>19?x.slice(0,16)+'…':x
 export const names=['Keyboard','UART RX','PLIC','CPU','UART Driver','TTY Layer','Input Buffer','read()']
+// Diagram order. The Trap Handler is part b of step 4, so later steps keep their numbers.
+export const nodes=[1,2,3,4,'trap',5,6,7,8]
+export const nodeName=id=>id==='trap'?'Trap Handler':names[id-1]
 export function lesson(frame,prior,byte,step){
   const {s,op,m,results}=frame
+  const handling=step>4||frame.phase==='trap'
   const {kind,c,commit,add,erase,full}=op
   const key=esc(keyText(byte)), ch=byteText(byte), value=hex(byte)
   const repr=byte===32?"' '":byte>=33&&byte<127?"'"+ch+"'":ch
   const raw=!m.canon, control=byte===3||byte===4||byte===21||byte===23||byte===127
+  // One value per entry of nodes.
   const values=[
     repr+' · '+value,
     step===1?'RX trống':step<=4?'RHR = '+value:'RX trống',
-    step<3?'IRQ 10':step===3?'Pending 10':step<7?'Claim = 10':'Complete 10',
-    step<4?'RISC-V':step<7?'devintr()':'IRQ complete',
+    step<3?'IRQ 10':!handling?'Pending 10':step<7?'Claim = 10':'Complete 10',
+    step===4&&!handling?'scause = 9':'RISC-V',
+    !handling||step>6?'devintr()':'IRQ = 10',
     step<5?'uart.c':step<7?'c = '+value:'uartintr()',
     step<6?'console.c':raw?'Raw':m.echo?'Cooked':'No-Echo',
     (s.e-s.r)+' / 128 byte',
@@ -38,10 +44,14 @@ export function lesson(frame,prior,byte,step){
     [['IRQ Source','UART0_IRQ = 10'],['Pending[10]','1'],['Enable[10]','1'],['Priority / Threshold','1 / 0']],
     [span('plic.c',11,30,15),span('plic.c',20,30,26,29),span('memlayout.h',32,38,33,38),span('start.c',28,35,33)],
     'plicinit() và plicinithart() cấu hình trước khi gõ. Pending là trạng thái phần cứng minh họa cho một yêu cầu duy nhất.')
-  if(step===4)return item('CPU xử lý Trap','CPU lưu địa chỉ trở về vào <code>sepc</code> và nhảy theo <code>stvec</code>. Tùy chế độ trước trap, <code>kerneltrap()</code> hoặc <code>usertrap()</code> gọi <code>devintr()</code>. Khi <code>plic_claim()</code> trả về <code>IRQ 10</code>, <code>devintr()</code> gọi <code>uartintr()</code>.','CPU và PLIC',
-    [['scause','0x8000000000000009'],['Interrupt Type','Supervisor External'],['Claim · ID','10'],['Pending[10]','0']],
-    [span('trap.c',194,219,199,206),span('plic.c',32,39,37),span('kernelvec.S',31,42,38),span('trap.c',143,161,156),span('trap.c',38,70,69),span('trampoline.S',81,98,97,98)],
-    'Minh họa CPU đang chạy kernel nên qua kernelvec rồi kerneltrap(). Nếu đang ở U-mode thì qua uservec và usertrap().')
+  if(step===4&&!handling)return item('CPU vào Trap','CPU ngừng luồng lệnh đang chạy, lưu địa chỉ trở về vào <code>sepc</code>, ghi nguyên nhân vào <code>scause</code> rồi nhảy tới địa chỉ trong <code>stvec</code>. Đây là phần việc của phần cứng. Từ lệnh kế tiếp, CPU chạy mã của kernel.','CPU Registers',
+    [['scause','0x8000000000000009'],['Interrupt Type','Supervisor External'],['stvec','kernelvec'],['Pending[10]','1']],
+    [span('trap.c',25,30,29),span('kernelvec.S',10,38,12),span('trap.c',45,52,47,52),span('trampoline.S',81,98,97,98)],
+    'Minh họa CPU đang chạy kernel nên stvec trỏ tới kernelvec. Nếu đang ở U-mode thì stvec trỏ tới uservec.')
+  if(step===4)return item('Trap Handler tìm nguồn ngắt','<code>kernelvec</code> lưu thanh ghi rồi gọi <code>kerneltrap()</code>. Hàm này gọi <code>devintr()</code>. Thấy <code>scause</code> là ngắt ngoài, <code>devintr()</code> hỏi PLIC bằng <code>plic_claim()</code>. Kết quả là <code>IRQ 10</code>, nên kernel gọi <code>uartintr()</code>.','trap.c · devintr()',
+    [['scause','0x8000000000000009'],['plic_claim()','10 · UART0_IRQ'],['Pending[10]','0'],['Gọi tiếp','uartintr()']],
+    [span('trap.c',194,219,199,206),span('trap.c',143,161,156),span('kernelvec.S',31,42,38),span('plic.c',32,39,37),span('trap.c',38,70,69)],
+    'Nếu ngắt đến khi CPU ở U-mode thì uservec và usertrap() gọi devintr(). Ổ đĩa và đồng hồ cũng đi qua hàm này.')
   if(step===5)return item('UART Driver đọc byte','<code>uartintr()</code> đọc ISR rồi gọi <code>uartgetc()</code>. Thấy RX_READY, driver đọc RHR và gọi <code>consoleintr('+value+')</code>. FIFO trong ví dụ đã hết byte.','Trạng thái sau khi đọc',
     [['Biến c',repr+' · '+value],['LSR[0] · RX_READY','0'],['RHR','Không còn byte'],['IRQ 10','Đang xử lý']],
     [span('uart.c',138,155,149,153),span('uart.c',122,133,128,129),con(278,296,285,290)],

@@ -79,6 +79,17 @@ function plic(){
   </g>
   ${glow('M28 58l12 6m3 1.5 4 2M73 68l20-10 M19 65l15 7.5M83 74l12-6','#6ffaff',1.8)}`
 }
+function trap(){
+  // One entry, several device handlers. Only the UART branch is taken here.
+  return `<g transform="translate(60 60) scale(.92) translate(-60 -55)">
+  ${base(4,'url(#pGlass)','#8968f9','url(#pSide)')}
+  ${base(-12,'url(#pFace)','#d1c1ff','url(#pSide)')}
+  <g transform="matrix(1 .5 -1 .5 60 29)" fill="none" stroke="white" stroke-width="4" stroke-linejoin="round">
+   <path d="M-2 0 14-15M-2 0 14 15" opacity=".5"/>
+   <path class="dispatch" d="M-22 0H20M12-7 20 0 12 7"/></g>
+  ${glow('M24 60l22 11m29-1 20-10','#bc9bff',1.4)}
+  </g>`
+}
 function driver(){
   return `<g transform="translate(60 60) scale(.92) translate(-60 -55)">
   ${base(8,'url(#pGlass)','#8968f9','url(#pSide)')}
@@ -120,5 +131,7 @@ function reader(){
     <g class="consume">${glow('M31 29l-12 10 12 10m21-20 12 10-12 10M45 26l-7 26','#7affd8',3.8)}</g>
   </g>`
 }
-export const drawings=[key(),uart(),plic(),cpu(),driver(),tty(),buffer(),reader()].map((d,i)=>`<svg viewBox="0 0 120 102" class="device device${i}" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`)
+const draw=(d,i)=>`<svg viewBox="0 0 120 102" class="device device${i}" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`
+export const drawings=[key(),uart(),plic(),cpu(),driver(),tty(),buffer(),reader()].map(draw)
+export const trapDrawing=draw(trap(),'Trap')
 

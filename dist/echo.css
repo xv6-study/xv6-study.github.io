@@ -216,8 +216,8 @@
  --axis:calc((100% - var(--lane-gap))/4);
  height:var(--row);justify-content:start
 }
-#nodes .node:nth-of-type(n+6){width:var(--column);--axis:50%}
-#nodes .node:nth-of-type(7){margin-bottom:calc(var(--wake) - var(--drop))}
+#nodes .node:nth-of-type(n+7){width:var(--column);--axis:50%}
+#nodes .node:nth-of-type(8){margin-bottom:calc(var(--wake) - var(--drop))}
 #nodes button{
  width:100%;height:100%;min-height:0;max-height:none;padding:2px clamp(6px,2cqw,16px);
  display:grid;grid-template-columns:clamp(36px,11cqw,53px) 1fr auto;
@@ -225,13 +225,13 @@
  column-gap:clamp(5px,2cqw,14px);border:1px solid var(--line);border-radius:12px;
  background:var(--panel);box-shadow:0 2px 4px #10295008
 }
-#nodes .node:nth-of-type(n+6) button{
+#nodes .node:nth-of-type(n+7) button{
  grid-template-columns:clamp(33px,10cqw,49px) minmax(0,1fr);
  grid-template-rows:1fr 1fr;padding-inline:clamp(4px,1.5cqw,14px);column-gap:clamp(4px,1.5cqw,12px)
 }
-#nodes .node:nth-of-type(n+6) .device{grid-row:1/3}
-#nodes .node:nth-of-type(n+6) .name{align-self:end}
-#nodes .node:nth-of-type(n+6) .value{align-self:start;margin-top:2px}
+#nodes .node:nth-of-type(n+7) .device{grid-row:1/3}
+#nodes .node:nth-of-type(n+7) .name{align-self:end}
+#nodes .node:nth-of-type(n+7) .value{align-self:start;margin-top:2px}
 #nodes .device{width:100%;max-height:calc(var(--row) - 9px);margin:0;filter:drop-shadow(0 2px 3px #23396225)}
 #nodes .name{font-size:clamp(13px,3.5cqw,16px);line-height:1.2;white-space:nowrap}
 #nodes .value{max-width:100%;margin:0;font-size:clamp(11px,3.1cqw,13px);line-height:1.18;letter-spacing:-.025em;color:var(--dim);white-space:nowrap}
@@ -245,31 +245,31 @@
  position:absolute;width:10px;pointer-events:none;color:var(--track)
 }
 .wire{left:calc(var(--axis) - 5px);top:calc(100% + 3px);height:calc(var(--drop) - 6px)}
-.node:nth-of-type(7) .wire{height:calc(var(--wake) - 6px)}
+.node:nth-of-type(8) .wire{height:calc(var(--wake) - 6px)}
 .node:is(.on,.past) .wire{color:var(--type)}
 #nodes :is(.waiting,.echoing) .wire{color:var(--connector);opacity:.4}
 .wire:after,.displayLink:after,.callLink:after,.txLink:after,#echoLink:after,
 .appLane:before,.appLane>button+button:before{
  content:'';position:absolute;inset:0;clip-path:var(--arrow-down);background:currentColor;pointer-events:none
 }
-.node:nth-of-type(7) .wire:after{
+.node:nth-of-type(8) .wire:after{
  clip-path:none;bottom:6px;left:4px;width:2px;
  background:repeating-linear-gradient(to bottom,currentColor 0 4px,transparent 4px 7px)
 }
-.node:nth-of-type(7) .wire:before{
+.node:nth-of-type(8) .wire:before{
  content:'';position:absolute;inset:auto 0 0;height:7px;background:currentColor;clip-path:polygon(0 0,100% 0,50% 100%)
 }
 .packet{
  position:absolute;opacity:0;border-radius:50%;width:7px;height:7px;left:1.5px;top:0;
  background:currentColor;box-shadow:0 0 0 1px var(--panel),0 0 6px currentColor;z-index:2
 }
-.node :is(.trapLabel,.wakeLabel){
+.node :is(.callLabel,.wakeLabel){
  position:absolute;left:calc(var(--axis) + 10px);top:calc(100% + var(--drop)/2);
  transform:translateY(-50%);font:600 clamp(11px,2.9cqw,13px)/1.17 var(--mono);
  white-space:nowrap;pointer-events:none;color:var(--dim)
 }
 .node .wakeLabel{top:calc(100% + var(--wake)/2)}
-.node:is(.on,.past) .trapLabel,.node:not(.waiting) .wakeLabel{color:var(--type)}
+.node:is(.on,.past) .callLabel,.node:not(.waiting) .wakeLabel{color:var(--type)}
 #echoLink{left:calc(100% + 3px);top:calc(50% - 5px);width:calc(var(--lane-gap) - 6px);height:10px}
 #echoLink:after{clip-path:var(--arrow-right)}
 #echoLink .packet{left:0;top:1.5px}
@@ -300,6 +300,8 @@
 #echoLabel{font:600 12px var(--mono);color:var(--stripe)}
 .echoLane button{height:auto;display:flex;flex-direction:column;gap:5px;padding:12px 2px}
 .echoLane button .icon{width:23px;height:23px}
+.echoLane button b{white-space:normal;line-height:1.2}
+.echoLane button b span{white-space:nowrap}
 .echoLane .laneHead{min-height:calc(var(--row) - 8px);margin-bottom:10px}
 .callLink{position:relative;height:calc(100% - 8px);place-self:center}
 .outputPath{--inputs:44px}
@@ -313,7 +315,6 @@
 .routeStage:has([data-stage=display])+.displayLink{color:var(--ac)}
 .routeStage:has([data-stage="14"])+.displayLink{color:var(--green)}
 @container board (max-width:590px){
- .wakeLabel span{display:block}
  .appLane button small{display:none}
  .lane button .icon{display:none}
  .echoLane button .icon{display:block}
@@ -323,7 +324,7 @@
 }
 @container board (max-width:350px){
  .simulator .map{--edge:6px;--lane-gap:20px}
- #nodes .node:nth-of-type(n+6) button{column-gap:3px;grid-template-columns:29px minmax(0,1fr)}
+ #nodes .node:nth-of-type(n+7) button{column-gap:3px;grid-template-columns:29px minmax(0,1fr)}
  #nodes .name,.laneHead strong{font-size:11.5px}
  #nodes .value,.node .wakeLabel{font-size:10px}
  .lane{padding:5px}

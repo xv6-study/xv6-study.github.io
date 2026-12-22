@@ -1,12 +1,12 @@
 import {viewport,reduced} from './ui-motion.js'
 import {bufferHTML} from './buffer.js'
-import {modes,blank,byteText,keyText,display,snapshot,bytes,traceFor,hex} from './model.js'
+import {modes,blank,byteText,keyText,display,snapshot,bytes,traceFor,hex,literal} from './model.js'
 import {createPlayback} from './playback.js'
 import {createSounds,stepCue} from './sound.js'
 import {sources} from './sources.js'
-import {lesson,esc,names,outputNames} from './steps.js'
+import {lesson,esc,names,outputNames,nodes,nodeName} from './steps.js'
 import {animateStep} from './motion.js'
-import {definitions,drawings} from './diagram.js'
+import {definitions,drawings,trapDrawing} from './diagram.js'
 import {icon} from './icons.js'
 import {initStudy} from './study.js'
 import {scope,base} from './learn.js'
@@ -26,11 +26,12 @@ const sounds=createSounds({unavailable:()=>{
 let reached=1
 let finished=false
 const sourceByStep=new Map()
-const position=()=>step===6&&phase!=='tty'?phase:step
+// Parts that share a step number with the node before them.
+const parts={trap:4,tx:6,display:6}
+const position=()=>phase==='tty'?step:phase
 function seek(target){
-  const sub=target==='tx'||target==='display'
-  phase=sub?target:'tty'
-  step=sub?6:target
+  phase=target in parts?target:'tty'
+  step=parts[target]??target
 }
 function adjacent(delta){
   const trace=traceFor(current.tx,end)
@@ -111,6 +112,11 @@ function echoView(){
   }
   $('consNode').setAttribute('aria-pressed',active===6&&!!tx.length)
   $('syncNode').setAttribute('aria-pressed',active==='tx')
+  // Erasing one character writes three bytes, all through the same call.
+  // On narrow screens the argument may move to a second line, but never splits.
+  const call=(name,arg)=>name+'(<wbr><span>'+(tx.length?esc(arg):'')+')</span>'
+  html('consCall',call('consputc',op.erase?'BACKSPACE':literal(op.c)))
+  html('syncCall',call('uartputc_sync',op.erase?"'\\b'":literal(op.c)))
   $('txNode').setAttribute('aria-pressed',active==='tx'||step===13)
   $('displayNode').setAttribute('aria-pressed',active==='display'||step===14)
   $('txValue').textContent=fromApp?'THR · '+hex(program.text.charCodeAt(0)):step>=9||!tx.length?'THR · —':!sent?'THR · chờ':op.erase?'THR · '+tx.length+' B':'THR · '+hex(op.c)
@@ -214,25 +220,26 @@ function render(){
   const letter=({3:'^C',127:'DEL',13:'CR',32:'␣',4:'^D',21:'^U',23:'^W'})[byte]||keyText(byte)
   keyLabel(letter)
   const active=position()
-  const output=step>8||phase!=='tty'
+  const output=step>8||parts[phase]===6
   $('nodes').classList.toggle('current',!output)
   $('outputPath').classList.toggle('current',output)
   const hasOutput=step===6&&current.tx.length>0
   const {s}=current
   const pending=bytes(s).map(byteText).join('')
-  if(pending)info.values[6]=pending.length>8?'…'+pending.slice(-7):pending
-  else info.values[6]='Trống'
+  info.values[nodes.indexOf(7)]=!pending?'Trống':pending.length>8?'…'+pending.slice(-7):pending
+  $('intrCall').textContent='consoleintr('+literal(byte)+')'
   all('.node').forEach((node,i)=>{
-    node.classList.toggle('signal',i===1||i===2)
-    node.classList.toggle('on',i+1===active)
-    node.classList.toggle('echoing',i===5&&hasOutput)
-    node.classList.toggle('waiting',i===6&&!current.wokeReader)
-    node.classList.toggle('past',i+1<step||i===5&&hasOutput&&active!==6)
-    node.querySelector('button').setAttribute('aria-pressed',i+1===active)
-    if(i===7)node.querySelector('button').title=current.wokeReader?'Bước 8 · read()':'Bước 8 · read() · SLEEPING trong consoleread()'
+    const id=nodes[i]
+    node.classList.toggle('signal',id===2||id===3)
+    node.classList.toggle('on',id===active)
+    node.classList.toggle('echoing',id===6&&hasOutput)
+    node.classList.toggle('waiting',id===7&&!current.wokeReader)
+    node.classList.toggle('past',(parts[id]??id)<step||id===4&&active==='trap'||id===6&&hasOutput&&active!==6)
+    node.querySelector('button').setAttribute('aria-pressed',id===active)
+    if(id===8)node.querySelector('button').title=current.wokeReader?'Bước 8 · read()':'Bước 8 · read() · SLEEPING trong consoleread()'
     node.querySelector('.value').textContent=info.values[i]
   })
-  const suffix=hasOutput?['a','b','c'][['tty','tx','display'].indexOf(phase)]:''
+  const suffix=step===4?(phase==='trap'?'b':'a'):hasOutput?['a','b','c'][['tty','tx','display'].indexOf(phase)]:''
   $('counter').textContent='Bước '+String(step).padStart(2,'0')+suffix+' / '+String(end).padStart(2,'0')
   all('#ticks button').forEach((tick,i)=>{tick.hidden=i>=end;tick.classList.toggle('filled',i<step)})
   $('prev').disabled=step<=1
@@ -404,15 +411,17 @@ function navigate(next){
 function init(){
   all('i[data-icon]').forEach(item=>item.outerHTML=icon(item.dataset.icon))
   const labels={
-    4:'<span class="trapLabel">trap → devintr()</span>',
-    7:'<span class="wakeLabel">wakeup · <span>consoleintr()</span></span>'
+    4:'<span class="callLabel">trap</span>',
+    trap:'<span class="callLabel">uartintr()</span>',
+    5:'<span class="callLabel" id="intrCall"></span>',
+    7:'<span class="wakeLabel">wakeup()</span>'
   }
-  html('nodes',definitions+drawings.map((d,i)=>`<div class="node ${['host','hw','hw','hw','os','os','os','us'][i]}"><button data-index="${i+1}" title="Bước ${i+1} · ${names[i]}">${d}<span class="name">${names[i]}</span><span class="value"></span></button>${labels[i+1]||''}${i<7?'<span class="wire" aria-hidden="true"><span class="packet"></span></span>':''}</div>`).join(''))
+  html('nodes',definitions+nodes.map((id,i)=>`<div class="node ${['host','hw','hw','hw','os','os','os','os','us'][i]}"><button data-index="${id}" title="Bước ${id==='trap'?'4b':id===4?'4a':id} · ${nodeName(id)}">${id==='trap'?trapDrawing:drawings[id-1]}<span class="name">${nodeName(id)}</span><span class="value"></span></button>${labels[id]||''}${id!==8?'<span class="wire" aria-hidden="true"><span class="packet"></span></span>':''}</div>`).join(''))
   document.querySelector('#nodes [data-index="6"]').parentElement.insertAdjacentHTML('beforeend',
     '<span id="echoLink" aria-hidden="true"><span class="packet"></span></span>')
   html('txChip',drawings[1])
   html('ticks',[...names,...outputNames].map((name,i)=>`<button data-index="${i+1}" aria-label="Bước ${i+1} · ${name}" title="${name}"></button>`).join(''))
-  all('[data-index]').forEach(b=>b.onclick=()=>jump(+b.dataset.index))
+  all('[data-index]').forEach(b=>b.onclick=()=>jump(b.dataset.index in parts?b.dataset.index:+b.dataset.index))
   all('[data-byte]').forEach(b=>b.onclick=()=>key(+b.dataset.byte))
   $('prev').onclick=()=>jump(adjacent(-1));$('next').onclick=()=>jump(adjacent(1))
   $('tryDemo').onclick=()=>tryDemo(true)

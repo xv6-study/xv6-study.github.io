@@ -6,7 +6,7 @@ const eq=assert.deepEqual
 const cooked=(p,b,step=8,phase)=>snapshot(p,b,'cooked',step,phase)
 const start=blank()
 const a=cooked(start,97)
-eq(traceFor(a.tx),[1,2,3,4,5,6,'tx','display',7,8])
+eq(traceFor(a.tx),[1,2,3,4,'trap',5,6,'tx','display',7,8])
 for(const [phase,sent,text] of [['tty',false,''],['tx',true,''],['display',true,'a']]){
   const part=cooked(start,97,6,phase)
   eq([part.sent,part.s.screen,bytes(part.s),part.results],[sent,text,[],[]])
@@ -33,7 +33,7 @@ eq(cooked(ab,4).tx,[4])
 eq(cooked(ab,4).results,[[97,98],[]])
 for(const mode of ['noecho','raw']){
   const out=snapshot(start,97,mode,8)
-  eq(traceFor(out.tx),[1,2,3,4,5,6,7,8])
+  eq(traceFor(out.tx),[1,2,3,4,'trap',5,6,7,8])
   eq(out.s.screen,'')
   eq(out.results,mode==='raw'?[[97]]:[])
   eq(snapshot(out.s,13,mode,8).results,mode==='raw'?[[13]]:[[97,10]])
