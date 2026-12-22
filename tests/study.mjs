@@ -160,16 +160,24 @@ assert(kernelFiles.every(path=>/^kernel\/[^/]+$/.test(path)))
 for(const name of ['defs.h','param.h','types.h','console.c','termios.h','uart.c','trap.c']){
  assert(kernelFiles.includes('kernel/'+name),name)
 }
-// Every kernel File belongs to one subsystem, and each note links to a real block.
+// Every kernel File belongs to a group, and each note links to a real block.
+// The levels follow Architecture: TTY Layer and Device Drivers are inside I/O Management.
 for(const html of [drawingsByView['ma-nguon'],en['ma-nguon']]){
  const kernelTree=html.slice(html.indexOf('data-dir="kernel/"'),html.indexOf('data-dir="user/"'))
- const subsystems=kernelTree.split('data-kernel-group="').slice(1)
- assert.equal(subsystems.length,11)
- assert.equal(subsystems.flatMap(part=>[...part.matchAll(/data-file=/g)]).length,48)
- for(const part of subsystems){
-  assert(!/<\/details>[^]*<a class="fileRow"/.test(part),'ungrouped File after '+part.slice(0,20))
-  assert(drawingsByView['kien-truc'].includes('data-unit="'+part.match(/#so-do\/kien-truc\/(\w+)/)[1]+'"'))
+ const nesting=[],open=[],placed=[]
+ for(const [tag,name,path] of kernelTree.matchAll(/<details[^>]*?(?:data-kernel-group="([^"]+)"[^>]*)?>|<\/details>|data-file="([^"]+)"/g)){
+  if(path){assert(open.length,'ungrouped '+path);placed.push(path)}
+  else if(tag==='</details>')open.pop()
+  else if(name){nesting.push([...open,name].join(' > '));open.push(name)}
  }
+ assert.deepEqual(nesting,['I/O Management','I/O Management > TTY Layer','I/O Management > Device Drivers',
+  'Processes &amp; Signals','Traps &amp; System Calls','File System','Memory',
+  'Shared Components','Shared Components > Locks','Shared Components > RISC-V',
+  'Shared Components > Kernel Library','Shared Components > Common Headers','Boot'])
+ assert.equal(placed.length,48)
+ const links=[...kernelTree.matchAll(/#so-do\/kien-truc\/(\w+)/g)].map(m=>m[1])
+ assert.deepEqual(links,['tty','drivers','process','syscall','files','memory','shared','core'])
+ for(const id of links)assert(drawingsByView['kien-truc'].includes('data-unit="'+id+'"'),id)
 }
 assert.equal(files.filter(p=>/^user\/[^/]+$/.test(p)).length,29)
 for(const path of files){
