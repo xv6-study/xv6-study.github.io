@@ -160,6 +160,17 @@ assert(kernelFiles.every(path=>/^kernel\/[^/]+$/.test(path)))
 for(const name of ['defs.h','param.h','types.h','console.c','termios.h','uart.c','trap.c']){
  assert(kernelFiles.includes('kernel/'+name),name)
 }
+// Every kernel File belongs to one subsystem, and each note links to a real block.
+for(const html of [drawingsByView['ma-nguon'],en['ma-nguon']]){
+ const kernelTree=html.slice(html.indexOf('data-dir="kernel/"'),html.indexOf('data-dir="user/"'))
+ const subsystems=kernelTree.split('data-kernel-group="').slice(1)
+ assert.equal(subsystems.length,11)
+ assert.equal(subsystems.flatMap(part=>[...part.matchAll(/data-file=/g)]).length,48)
+ for(const part of subsystems){
+  assert(!/<\/details>[^]*<a class="fileRow"/.test(part),'ungrouped File after '+part.slice(0,20))
+  assert(drawingsByView['kien-truc'].includes('data-unit="'+part.match(/#so-do\/kien-truc\/(\w+)/)[1]+'"'))
+ }
+}
 assert.equal(files.filter(p=>/^user\/[^/]+$/.test(p)).length,29)
 for(const path of files){
  const refs=fileRefs(path)

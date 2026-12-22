@@ -12,10 +12,6 @@ const lessons={
  'user/sh.c':'shell','user/ulib.c':'ulib','user/usys.pl':'stub','user/ttydemo.c':'demo',
  'mkfs/mkfs.c':'mkfs',Makefile:'build','DESIGN.md':'docs'
 }
-const topics={
- arch:'RISC-V',boot:'Boot',drivers:'Device Drivers',fs:'File System',lib:'Library',
- lock:'Locks',mm:'Memory',proc:'Processes',trap:'Traps & System Calls',tty:'TTY Layer'
-}
 const files=Object.keys(previews)
 // Resolve both shareable file URLs and older lesson links such as /ma-nguon/tty.
 export function fileTarget(target){
@@ -46,6 +42,43 @@ function file(path,en){
  const status=pathOrigin(path)
  return `<a class="fileRow" href="#so-do/ma-nguon/file/${esc(path)}" target="_blank" rel="noopener" data-file="${esc(path)}"${unit} title="${esc(path)} · ${en?'Open in new tab':'Mở trong tab mới'}">${icon('file',15)}<strong>${esc(name)}</strong>${status?originBadge(status,en):''}<span class="sr">${en?'Open in new tab':'Mở trong tab mới'}</span></a>`
 }
+// Display groups only, in suggested reading order. All Git paths stay directly
+// under kernel/. Each group links to its block in the Architecture diagram.
+const kernelGroups=[
+ ['TTY Layer','tty',['console.c','termios.h'],
+  'Nhận phím, sửa dòng, echo và gửi tín hiệu Ctrl-C, Ctrl-Z. Đọc console.c trước, termios.h định nghĩa các cờ và lệnh ioctl.',
+  'Handles keys, line editing, echo and the Ctrl-C and Ctrl-Z signals. Read console.c first; termios.h defines the flags and ioctl commands.'],
+ ['Processes & Signals','process',['proc.h','proc.c','signal.h','wait.h','sysproc.c','swtch.S','exec.c','elf.h'],
+  'Tạo, lập lịch, dừng và đánh thức tiến trình. Job Control dùng pgid và trạng thái STOPPED trong proc.h, xử lý tín hiệu trong proc.c.',
+  'Creates, schedules, stops and wakes processes. Job Control uses pgid and the STOPPED state in proc.h, with signal handling in proc.c.'],
+ ['Traps & System Calls','syscall',['trampoline.S','trap.c','syscall.c','syscall.h','kernelvec.S'],
+  'Cửa vào kernel. Trap từ User Space đi qua trampoline.S tới trap.c, system call đi tiếp tới syscall.c.',
+  'The way into the kernel. Traps from User Space go through trampoline.S to trap.c, and system calls continue to syscall.c.'],
+ ['Device Drivers','drivers',['uart.c','plic.c','virtio_disk.c','virtio.h'],
+  'Giao tiếp với phần cứng. uart.c nhận và gửi từng byte cho Terminal, plic.c quản lý ngắt, virtio_disk.c đọc ghi đĩa.',
+  'Talks to the hardware. uart.c moves Terminal bytes, plic.c manages interrupts and virtio_disk.c reads and writes the disk.'],
+ ['File System','files',['sysfile.c','file.c','file.h','pipe.c','fs.c','fs.h','log.c','bio.c','buf.h','fcntl.h','stat.h'],
+  'Đi từ System Call xuống đĩa: sysfile.c → file.c → fs.c → log.c → bio.c. Với thiết bị như Console, file.c gọi qua bảng devsw.',
+  'From System Calls down to the disk: sysfile.c → file.c → fs.c → log.c → bio.c. For devices such as the Console, file.c calls through the devsw table.'],
+ ['Memory','memory',['kalloc.c','vm.c','vm.h'],
+  'kalloc.c cấp phát từng trang vật lý. vm.c dựng Page Table và chép dữ liệu giữa User Space và kernel.',
+  'kalloc.c allocates physical pages. vm.c builds Page Tables and copies data between User Space and the kernel.'],
+ ['Locks','shared',['spinlock.c','spinlock.h','sleeplock.c','sleeplock.h'],
+  'Bảo vệ dữ liệu dùng chung. Spinlock chờ bằng vòng lặp, sleeplock cho tiến trình ngủ khi phải chờ lâu.',
+  'Protects shared data. A spinlock waits in a loop, while a sleeplock lets the process sleep during long waits.'],
+ ['Boot','core',['entry.S','start.c','main.c','kernel.ld'],
+  'Đọc theo thứ tự chạy: entry.S → start.c (M-mode) → main.c (S-mode). kernel.ld đặt kernel vào bộ nhớ.',
+  'Read in execution order: entry.S → start.c (M-mode) → main.c (S-mode). kernel.ld places the kernel in memory.'],
+ ['RISC-V','shared',['riscv.h','memlayout.h'],
+  'riscv.h chứa hàm đọc ghi thanh ghi. memlayout.h ghi địa chỉ RAM và các thiết bị MMIO.',
+  'riscv.h has the register accessors. memlayout.h lists RAM and MMIO device addresses.'],
+ ['Kernel Library','shared',['printk.c','string.c'],
+  'Hàm tiện ích cho toàn kernel: in thông báo, xử lý bộ nhớ và chuỗi.',
+  'Helpers for the whole kernel: printing messages, memory and string operations.'],
+ ['Common Headers','shared',['defs.h','param.h','types.h'],
+  'Khai báo chung mà hầu hết File trong kernel đều dùng. Tra cứu khi gặp tên hàm hoặc hằng số lạ.',
+  'Shared declarations used by most kernel files. Look here for unfamiliar functions or constants.']
+]
 // These are display groups only. All Git paths stay directly under user/.
 const userGroups={
  'Shell':['init.c','sh.c'],
@@ -57,15 +90,29 @@ const userGroups={
  'Build':['user.ld','usys.pl'],
  'Tests':['dorphan.c','forktest.c','forphan.c','grind.c','logstress.c','stressfs.c','usertests.c','zombie.c']
 }
-function branch(name,count,content,prefix){
+function branch(name,count,content,prefix,kind='user'){
  const main=prefix==='kernel/'||prefix==='user/'
- const attr=prefix?`data-dir="${prefix}"`:`data-user-group="${name}"`
+ const attr=prefix?`data-dir="${prefix}"`:`data-${kind}-group="${esc(name)}"`
  return `<div class="folderRow"><details class="sourceDir" ${attr}>
-  <summary>${icon('folder',18)}<strong>${name}${prefix?'/':''}</strong><span>${topics[name]||''}</span><small>${count}</small>${icon('down',16)}</summary>
+  <summary>${icon('folder',18)}<strong>${esc(name)}${prefix?'/':''}</strong><small>${count}</small>${icon('down',16)}</summary>
   <div class="fileList">${content}</div>
  </details>
   ${main?`<button class="dirInfo" data-unit="${name}" aria-label="${name}/ · Info">${icon('detail',18)}</button>`:''}
  </div>`
+}
+function kernelFolder(en){
+ const paths=group('kernel/')
+ const remaining=new Set(paths)
+ const groups=kernelGroups.map(([label,block,names,vi,english])=>{
+  const items=names.map(name=>'kernel/'+name).filter(path=>remaining.has(path))
+  for(const path of items)remaining.delete(path)
+  if(!items.length)return ''
+  const note=`<div class="groupNote"><p>${en?english:vi}</p><a href="#so-do/kien-truc/${block}">${icon('layers',15)}${en?'View in Architecture':'Xem trong Kiến trúc'}</a></div>`
+  return branch(label,items.length,note+items.map(path=>file(path,en)).join(''),'','kernel')
+ })
+ const heading=`<div class="groupHint">${en?'Grouped by subsystem':'Nhóm theo phân hệ'}</div>`
+ // A new File stays visible here until it is given a group.
+ return branch('kernel',paths.length,heading+groups.join('')+[...remaining].map(path=>file(path,en)).join(''),'kernel/')
 }
 function userFolder(en){
  const paths=group('user/')
@@ -92,7 +139,7 @@ function folder(prefix,en){
 export function sourceTree(en=false){
  return `<div class="sourceTree">
   ${originLegend(en)}
-  <div class="split"><div class="violet">${folder('kernel/',en)}</div><div class="green">${userFolder(en)}</div></div>
+  <div class="split"><div class="violet">${kernelFolder(en)}</div><div class="green">${userFolder(en)}</div></div>
   <div class="split gold">${folder('mkfs/',en)}${folder('.github/',en)}</div>
   <div class="rootLabel">${en?'Files at repository root':'File ở thư mục gốc'}</div>
   <div class="rootFiles sky">${files.filter(p=>!p.includes('/')).map(path=>file(path,en)).join('')}</div>

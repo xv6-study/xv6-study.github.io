@@ -161,6 +161,8 @@ test('standalone source reader stays in the app and returns to the open tree',as
   await page.goto(url+'#so-do/ma-nguon')
   const folder=page.locator('[data-dir="kernel/"]')
   await folder.locator(':scope > summary').click()
+  for(const name of ['TTY Layer','Traps & System Calls'])
+    await folder.locator('[data-kernel-group="'+name+'"] > summary').click()
   for(const path of ['kernel/console.c','kernel/trap.c']){
     const link=folder.locator('[data-file="'+path+'"]')
     assert.equal(await link.getAttribute('target'),'_self')

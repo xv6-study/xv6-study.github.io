@@ -698,7 +698,7 @@ test('rounded controls stay aligned across the four views, including reduced mot
   assert.equal(await page.locator('#mode span').first().evaluate(e=>getComputedStyle(e).transitionDuration),'0s')
 })
 
-test('source tree lists flat kernel files, keeps lesson links and opens individual User Space files',async t=>{
+test('source tree groups kernel files by subsystem, keeps lesson links and opens individual User Space files',async t=>{
  const page=await openLab(t)
  await page.setViewportSize({width:320,height:568})
  await page.emulateMedia({reducedMotion:'reduce'})
@@ -710,6 +710,13 @@ test('source tree lists flat kernel files, keeps lesson links and opens individu
  assert(paths.every(p=>/^kernel\/[^/]+$/.test(p)))
  assert(paths.includes('kernel/trap.c')&&paths.includes('kernel/uart.c'))
  assert.equal(await dir('kernel').locator('[data-dir]').count(),0)
+ const subsystem=name=>dir('kernel').locator('[data-kernel-group="'+name+'"]')
+ assert.equal(await dir('kernel').locator('[data-kernel-group]').count(),11)
+ await subsystem('File System').locator('summary').click()
+ assert.match(await subsystem('File System').locator('.groupNote').innerText(),/sysfile\.c → file\.c/)
+ assert.equal(await subsystem('File System').locator('.groupNote a').getAttribute('href'),'#so-do/kien-truc/files')
+ assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+ await subsystem('TTY Layer').locator('summary').click()
  await dir('kernel').locator(':scope > summary').click()
  await dir('user').locator(':scope > summary').click()
  const rootFile=page.locator('[data-file="Makefile"]')

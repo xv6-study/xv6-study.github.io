@@ -335,18 +335,20 @@ p.finished{color:var(--green);margin-top:15px}
 .sourceDir>summary,.sourceNote>summary{padding:10px 12px;min-height:46px;gap:8px}
 .sourceDir>summary{justify-content:start;color:var(--tone)}
 .sourceDir>summary strong{font:600 15px var(--mono)}
-.sourceDir>summary span{font-size:12px;color:var(--dim);font-weight:450}
 .sourceDir>summary small{margin-left:auto;font:13px var(--mono);color:var(--dim)}
 .sourceDir[open]>summary>.icon:first-child{transform:none}
 .folderRow:has(>.dirInfo)>.sourceDir>summary{margin-right:44px}
 .dirInfo{position:absolute;right:2px;top:2px;width:44px;height:44px;color:var(--tone);border-radius:50%}
 .dirInfo:is(:hover,[aria-pressed=true]){background:rgba(var(--rgb),.14)}
-.fileList{display:grid;gap:4px;margin:0 8px 8px 20px;padding-left:10px;border-left:1px solid rgba(var(--rgb),.36)}
+.fileList{display:grid;gap:4px;margin:0 8px 8px 20px;padding-left:11px}
 .fileList .sourceDir{border:0;background:transparent}
 .fileList .sourceDir>summary{padding:6px;min-height:42px;border-radius:var(--radius-key)}
 .fileList .sourceDir>summary:is(:hover,details[open]>summary){background:rgba(var(--rgb),.08)}
 .fileList .fileList{margin:4px 0 6px 14px}
 .groupHint,.rootLabel{font-size:12px;font-weight:520;color:var(--dim);padding:4px 6px}
+.groupNote{padding:2px 6px 6px;font-size:13px;line-height:1.5;color:var(--dim)}
+.groupNote p{margin:0}
+.groupNote a{display:inline-flex;align-items:center;gap:6px;min-height:36px;color:var(--tone);font-weight:520}
 .rootLabel{display:flex;align-items:center;gap:10px;padding:4px 0 0 12px}
 .rootLabel:after{content:"";flex:1;height:1px;background:var(--line)}
 .fileRow{
@@ -374,23 +376,29 @@ p.finished{color:var(--green);margin-top:15px}
 
 @media(hover:hover){.fileRow:hover{background-color:rgba(var(--rgb),.08)}}
 .fileList>.fileRow:before,.rootFiles>.fileRow:before{
- content:"";position:absolute;right:100%;width:var(--indent,10px);border-top:1px solid rgba(var(--rgb),.4)
+ content:"";position:absolute;top:50%;right:100%;width:var(--indent,10px);border-top:1px solid rgba(var(--rgb),.4)
 }
+/* Each row draws its part of the trunk, so the line ends at the last branch. */
+.fileList>*{position:relative}
+.fileList>:after{
+ content:"";position:absolute;top:0;bottom:-4px;right:calc(100% + var(--indent,10px));
+ border-left:1px solid rgba(var(--rgb),.36);pointer-events:none
+}
+.fileList>.fileRow:last-child:after{bottom:calc(50% - 1px)}
+.fileList>.folderRow:last-child:after{bottom:auto;height:21px}
 .rootFiles{
  display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,215px),1fr));
  margin-inline:20px 8px;column-gap:18px
 }
 .rootFiles>.fileRow{margin-left:10px}
-.rootFiles>.fileRow:before{height:100%;top:0;border:0;border-left:1px solid var(--line);
- background:linear-gradient(var(--line),var(--line)) left center/100% 1px no-repeat}
+/* Join each row to the one above. Clip the part above the first row. */
+.rootFiles{clip-path:inset(-4px -20px)}
+.rootFiles>.fileRow:before{height:100%;top:-50%;border:solid var(--line);border-width:0 0 1px 1px}
 @container blue (max-width:650px){
  .sourceTree .split{grid-template-columns:1fr}
- .fileList{margin-left:13px;--indent:7px;padding-left:var(--indent)}
+ .fileList{margin-left:13px;--indent:7px;padding-left:calc(var(--indent) + 1px)}
  .rootFiles{margin-left:13px}
  .sourceDir>summary{gap:6px}
-}
-@container blue (max-width:355px){
- .sourceDir>summary span{display:none}
 }
 .refPath{font:14px/1.45 var(--mono);color:var(--ac);margin:10px 0;overflow-wrap:anywhere}
 .sourceNote>summary{color:var(--ink);padding-inline:0;font-size:16px}
